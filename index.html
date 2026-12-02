@@ -949,7 +949,7 @@ async function api(u, o = {}) {
   }
 }
 </script>
-<style>#tabs button[data-t=io],#tg{display:none}</style><meta name="jei-build" content="1796203634"></head><body>
+<style>#tabs button[data-t=io],#tg{display:none}</style><meta name="jei-build" content="1796203718"></head><body>
 <style>
 /* 11/27 디자인 5번(주황) — 아래는 주간모드, 야간모드는 맨 끝 theme 스크립트가 이 색들을 어둡게 바꿔 줌 */
 :root{--navy:#231916;--gold:#E4742C;--gold2:#B4541A;--acc:#B4541A;--bg:#f8f5f3;--line:#e9e0da}
@@ -4177,7 +4177,7 @@ const cday=r=>{const m=String(r.title||'').match(/^\s*(\d\d)(\d\d)/);if(!m)retur
 const isE=r=>auto(r)==='전자홍보'?1:0;
 // 후보 = 가능 + 금액·호수 있음 + 아직 안 올린 매물
 function cands(){const o=openIds(),w=KEY.trim().toLowerCase().split(/\s+/).filter(Boolean);
- return ROWS.filter(r=>r.category!=='휴지통'&&r.ho&&isAvail(r.title)&&price(r)&&!o.has(r.id)&&(BANK||!/뱅크/.test(r.ad||''))).filter(r=>{if(!w.length)return true;const h=[r.danji,r.dong,r.ho,r.typ].join(' ').toLowerCase();return w.every(x=>h.includes(x))}).sort((x,y)=>isE(y)-isE(x)||cday(y)-cday(x))}
+ return ROWS.filter(r=>r.category!=='휴지통'&&r.ho&&isAvail(r.title)&&price(r)&&!o.has(r.id)&&!String(r.ad||'').split(',').some(x=>x.trim()==='대기')&&(BANK||!/뱅크/.test(r.ad||''))).filter(r=>{if(!w.length)return true;const h=[r.danji,r.dong,r.ho,r.typ].join(' ').toLowerCase();return w.every(x=>h.includes(x))}).sort((x,y)=>isE(y)-isE(x)||cday(y)-cday(x))}
 const marks=c=>c.stop.map(x=>`<em class="st">${E(x)}</em>`).join('')+c.warn.map(x=>`<em class="wn">${E(x)}</em>`).join('')+(c.stop.length+c.warn.length?'':'<em class="ok">통과</em>');
 // 11/30 촘촘한 표 + 줄마다 네이버 대조 (backend.js adqMatch)
 const catOf=r=>r.category||'오피스텔';
