@@ -449,7 +449,7 @@ const hoFloor = ho => { ho = String(ho || ''); if (HO_BS.test(ho)) { const m = /
 const floorOk = (fl, nfl, total) => { if (fl == null) return true; nfl = String(nfl); if (fl < 0) return /^(B|-|지하)/i.test(nfl); // 지하는 지상 층 광고와 안 맞춤
   if (/^\d+$/.test(nfl)) return +nfl === fl;
   if (!'저중고'.includes(nfl) || !nfl) return true; const t = parseInt(total); if (!t) return true;
-  const [lo, hi] = {'저': [1, t / 3], '중': [t / 3, t * 2 / 3], '고': [t * 2 / 3, t]}[nfl]; return lo - 2 <= fl && fl <= hi + 2 };
+  const [lo, hi] = {'저': [1, t / 3], '중': [t / 3, t * 2 / 3], '고': [t * 2 / 3, t]}[nfl]; return lo <= fl && fl <= hi };
 const DN_APT = {"센트럴파크": ["센트럴파크"], "래미안": ["래미안용산더센트럴"], "써밋": ["용산푸르지오써밋"], "호반": ["용산호반써밋에이디션"], "아스테리움": ["아스테리움용산"], "파크타워": ["파크타워"], "시티파크": ["용산시티파크1단지", "용산시티파크2단지"], "벽산메가트리움": ["한강로벽산메가트리움"]}, NSHORT_APT = {}; for (const [k, vs] of Object.entries(DN_APT)) for (const v of vs) NSHORT_APT[v] = k;
 const dnOf = cat => cat === '아파트' ? DN_APT : DN;
 const danjiMatch = (L, nd, map) => { const names = (map || dnOf(L.category))[L.danji || '']; if (!names || !names.includes(nd)) return false;
@@ -949,7 +949,7 @@ async function api(u, o = {}) {
   }
 }
 </script>
-<style>#tabs button[data-t=io],#tg{display:none}</style><meta name="jei-build" content="1796201699"></head><body>
+<style>#tabs button[data-t=io],#tg{display:none}</style><meta name="jei-build" content="1796201923"></head><body>
 <style>
 /* 11/27 디자인 5번(주황) — 아래는 주간모드, 야간모드는 맨 끝 theme 스크립트가 이 색들을 어둡게 바꿔 줌 */
 :root{--navy:#231916;--gold:#E4742C;--gold2:#B4541A;--acc:#B4541A;--bg:#f8f5f3;--line:#e9e0da}
