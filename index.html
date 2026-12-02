@@ -763,7 +763,7 @@ async function unitInfo(id) {
       for (const g of v.groups || []) { const ms = gRows(g, cid, v.name); if (!ms.length) continue; const r0 = ms[0];
         if (isEx ? !(exG.has(g) && floorOk(fl, r0['층'], r0['총층'])) : !(nm2.includes(r0['단지']) && danjiMatch(L, r0['단지'], dm) && dongOk(L, r0) && floorOk(fl, r0['층'], r0['총층']) && typeOk(L.typ, r0['타입'], lcat === '오피스텔' && L.pyeong, r0['전용㎡']))) continue;
         const ag = []; ms.forEach((x, i) => { const nm = (x['중개사'] || '').replace('공인중개사사무소', ''); if (nm && !ag.some(a => a.name === nm)) ag.push({name: nm, link: x['링크'], mine: (x['중개사'] || '').includes(ME), owner: x['집주인']}) });
-        const prices = [...new Set(ms.map(x => fmtPrice(adPrice(x))))]; const cf = ms.map((m, i) => (g.members[i] || {}).articleConfirmYmd).filter(Boolean).sort().pop();
+        const prices = [...new Set([...ms].sort((a, b) => { const x = adPrice(a), y = adPrice(b); return ((x[0] || 0) - (y[0] || 0)) || ((x[1] || 0) - (y[1] || 0)); }).map(x => fmtPrice(adPrice(x))))]; const cf = ms.map((m, i) => (g.members[i] || {}).articleConfirmYmd).filter(Boolean).sort().pop();
         gads.push({cid: isEx ? '' : cid, nos: ms.map(x => String(x.no)), '거래': r0['거래'], '가격': prices.join(' ~ '), pr: prices.length === 1 ? adPrice(ms[0]) : null, '동': r0['동'], '층': `${r0['층']}/${r0['총층']}`, '타입': r0['타입'], '방향': r0['방향'], '중개사': ag.map(a => a.name).join(', '), agents: ag, cnt: g.cnt || ag.length,
           '내광고': ag.some(a => a.mine), '확인일': ymd(cf), '링크': r0['링크']}) } }
     if (gads.length) { gads.sort((a, b) => a['거래'].localeCompare(b['거래']) || a['가격'].localeCompare(b['가격'])); ads.length = 0; ads.push(...gads) }
@@ -949,7 +949,7 @@ async function api(u, o = {}) {
   }
 }
 </script>
-<style>#tabs button[data-t=io],#tg{display:none}</style><meta name="jei-build" content="1796191906"></head><body>
+<style>#tabs button[data-t=io],#tg{display:none}</style><meta name="jei-build" content="1796197572"></head><body>
 <style>
 /* 11/27 디자인 5번(주황) — 아래는 주간모드, 야간모드는 맨 끝 theme 스크립트가 이 색들을 어둡게 바꿔 줌 */
 :root{--navy:#231916;--gold:#E4742C;--gold2:#B4541A;--acc:#B4541A;--bg:#f8f5f3;--line:#e9e0da}
