@@ -949,7 +949,7 @@ async function api(u, o = {}) {
   }
 }
 </script>
-<style>#tabs button[data-t=io],#tg{display:none}</style><meta name="jei-build" content="1796203522"></head><body>
+<style>#tabs button[data-t=io],#tg{display:none}</style><meta name="jei-build" content="1796203634"></head><body>
 <style>
 /* 11/27 디자인 5번(주황) — 아래는 주간모드, 야간모드는 맨 끝 theme 스크립트가 이 색들을 어둡게 바꿔 줌 */
 :root{--navy:#231916;--gold:#E4742C;--gold2:#B4541A;--acc:#B4541A;--bg:#f8f5f3;--line:#e9e0da}
@@ -2879,8 +2879,8 @@ function lzEnc(input){
 const NV_TR={'매매':'A1','전세':'B1','월세':'B2','단기임대':'B3'};
 const NV_BLD={'센트럴파크':[37.525937,126.967497],'호반':[37.526076,126.966123],'시티파크':[37.525118,126.969145],'DK':[37.525053,126.96446],'신세기한덕':[37.525571,126.964044],'KY빌딩':[37.524278,126.962829],'아스테리움':[37.527624,126.968857],'래미안':[37.529117,126.966988],'써밋':[37.528985,126.966864]};
 function nvMapUrl(bld,cat,tr){const c=NV_BLD[bld];if(!c)return '';const t=NV_TR[tr];return 'https://fin.land.naver.com/map?center='+c[1]+'-'+c[0]+'&zoom=19&tradeTypes='+(t||'A1-B1-B2-B3')+'&realEstateTypes='+(cat==='오피스'?'D01':'D02')}
-// 동 필터 번호(네이버 articleDongNumbers): 단지마다 다름, 확인된 것만 (12/02 래미안 오피스텔 A=2,B=1)
-const NV_DONG={'108627':{'A':2,'B':1}};
+// 동 필터 번호(네이버 articleDongNumbers): 단지마다 다름. 12/02 단지 화면의 동 목록(체크박스 번호)에서 18단지 수집·3곳 눌러 검증. 새 단지는 이 표에 추가
+const NV_DONG={"9398":{"101":1,"102":2},"17865":{"101":1050963,"102":683962,"103":1184715},"22022":{"1":1},"22023":{"103":956871},"22693":{"101":1,"102":2,"103":3,"104":4,"105":5,"106":6},"22694":{"103":139227},"26770":{"201":956871,"202":956872},"102053":{"B":1},"102658":{"A":1},"108625":{"102":1},"108627":{"A":2,"B":1},"108895":{"101":1},"109123":{"A":1,"B":2},"117804":{"101":1,"102":2,"103":3,"104":4,"105":5},"143900":{"1":1},"160782":{"101":1},"160818":{"101":1},"193557":{"1":1}};
 function nvUrl(cid,typ,tr,dong){if(!cid)return '';const sp={tab:'article'};const t=NV_TR[tr];if(t)sp.articleTradeTypes=t;const n=(NV_PYN[cid]||{})[String(typ||'').trim()];if(n)sp.articlePyeongTypeNumbers=String(n);const dn=(NV_DONG[cid]||{})[String(dong||'').replace(/동$/,'').trim().toUpperCase()];if(dn)sp.articleDongNumbers=String(dn);
  return 'https://fin.land.naver.com/map?layer='+lzEnc(JSON.stringify([{id:'complex_detail',params:{complexId:+cid},searchParams:sp}]))}
 async function adPriceApply(id,pr,tr){const l=ROWS.find(x=>x.id===id);if(!l||!pr)return;const [d,rt]=pr.split(',').map(x=>x===''?null:+x);if(d==null||isNaN(d))return;const ks=kinds(l.deal);let P={},nw='',old='';
