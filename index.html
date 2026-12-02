@@ -949,7 +949,7 @@ async function api(u, o = {}) {
   }
 }
 </script>
-<style>#tabs button[data-t=io],#tg{display:none}</style><meta name="jei-build" content="1796203718"></head><body>
+<style>#tabs button[data-t=io],#tg{display:none}</style><meta name="jei-build" content="1796204036"></head><body>
 <style>
 /* 11/27 디자인 5번(주황) — 아래는 주간모드, 야간모드는 맨 끝 theme 스크립트가 이 색들을 어둡게 바꿔 줌 */
 :root{--navy:#231916;--gold:#E4742C;--gold2:#B4541A;--acc:#B4541A;--bg:#f8f5f3;--line:#e9e0da}
@@ -1078,7 +1078,7 @@ document.addEventListener('change',e=>{const t=e.target;if(t&&t.classList&&t.cla
 (()=>{const fit=t=>{if(!t.offsetParent)return;const cs=getComputedStyle(t);t.style.height='auto';let h=t.scrollHeight;if(cs.boxSizing==='border-box')h+=parseFloat(cs.borderTopWidth)+parseFloat(cs.borderBottomWidth);else h-=parseFloat(cs.paddingTop)+parseFloat(cs.paddingBottom);t.style.height=h+'px'};const chk=()=>document.querySelectorAll('textarea').forEach(t=>{if(!t.offsetParent)return;const cs=getComputedStyle(t);const want=t.scrollHeight+(cs.boxSizing==='border-box'?parseFloat(cs.borderTopWidth)+parseFloat(cs.borderBottomWidth):-(parseFloat(cs.paddingTop)+parseFloat(cs.paddingBottom)));if(Math.abs(want-parseFloat(t.style.height||0))>3||!t.style.height)fit(t)});document.addEventListener('input',e=>{if(e.target.tagName==='TEXTAREA')fit(e.target)});document.addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.target.id==='tk-ti'||e.target.id==='q-t'))e.preventDefault()},true);setInterval(chk,700)})();
 const toast=(t,ms)=>{const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(e._t);e._t=setTimeout(()=>e.style.display='none',ms||2600)};
 let _dsT=null;const dSumLive=()=>{clearTimeout(_dsT);_dsT=setTimeout(()=>{try{if(!CUR||!CUR.id)return;const el=$('#d-sum');if(el)el.textContent=dSummary({...CUR,...collectForm()})}catch(_){}},150)};document.addEventListener('input',e=>{if(e.target.closest&&e.target.closest('#d-body'))dSumLive()});document.addEventListener('change',e=>{if(e.target.closest&&e.target.closest('#d-body'))dSumLive()});document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#d-body'))dSumLive()});
-const dSummary=r=>{const p=[];const a=askPrice(r);if(a)p.push(a);if(r.status)p.push(r.status);if(r.manki)p.push('만기 '+String(r.manki).slice(0,10).replace(/-/g,'.'));return p.join(' · ')};
+const dSummary=r=>{const p=[];if(r.typ)p.push(r.typ);if(r.pyeong)p.push(r.pyeong+'평');const a=askPrice(r);if(a)p.push(a);if(r.status)p.push(r.status);if(r.manki)p.push('만기 '+String(r.manki).slice(0,10).replace(/-/g,'.'));return p.join(' · ')};
 const won=v=>{if(v==null||v==='')return'';v=Math.round(v);const e=Math.floor(v/10000),m=v%10000;return e&&m?`${e}억 ${m.toLocaleString()}`:e?`${e}억`:m.toLocaleString()};
 const kinds=d=>{d=(d||'').replace('매매완료','');const k=[];if(/매매|급매/.test(d))k.push('매매');if(d.includes('임대전세'))k.push('전세');if(/임대월세|반전세|단기/.test(d))k.push('월세');return k};
 // ---- 실거래 연결 ----
