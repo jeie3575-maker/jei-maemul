@@ -655,7 +655,7 @@ async function recon() {
 const exRule = (L, v) => (v.rules || []).find(r => r[0] === (L.category || '오피스텔') && r[1] === (L.danji || '') && (!r[2] || new RegExp(r[2], 'i').test(L.dong || '')));
 // 외부 단지도 타입 글자가 다르면 면적이 비슷해도 안 붙임. 숫자만 적힌 장부('172')는 같은 숫자의 타입 전부
 const exType = (lt, nt, py, a2) => { if (typeOk(lt, nt, py, a2)) return true; const a = typeCode(lt); return !!a && !!a[1] && !a[2] && typeCode(nt)?.[1] === a[1] };
-const exDong = (L, rule, n) => { if (!rule[2]) return dongOk(L, n); const m = /([A-Za-z]|\d+)\s*동(?!자)/.exec(L.dong || ''), b = normDong(n['동']); return !m || !b || m[1].toUpperCase().replace(/^0+/, '') === b.replace(/^0+/, '') };
+const exDong = (L, rule, n) => { if (!rule[2]) return dongOk(L, n); const m = /([A-Za-z]|\d+)\s*동(?!자)/.exec(L.dong || ''), b = normDong(n['동']); const a = m && m[1].toUpperCase().replace(/^0+/, ''), bb = b && b.replace(/^0+/, ''); return !m || !b || a === bb || (/^\d{3,}$/.test(a) && String(+a.slice(0, -2)) === bb) };
 const exList = async () => Object.entries((await loadRef('naver_extra').catch(() => ({rows: {}}))).rows || {}).filter(([k, v]) => /^\d+$/.test(k) && v);
 const exAds = (L, ex, kind) => { const out = [];
   for (const [cid, v] of ex) { const rule = exRule(L, v); if (!rule) continue;
@@ -949,7 +949,7 @@ async function api(u, o = {}) {
   }
 }
 </script>
-<style>#tabs button[data-t=io],#tg{display:none}</style><meta name="jei-build" content="1796198448"></head><body>
+<style>#tabs button[data-t=io],#tg{display:none}</style><meta name="jei-build" content="1796198917"></head><body>
 <style>
 /* 11/27 디자인 5번(주황) — 아래는 주간모드, 야간모드는 맨 끝 theme 스크립트가 이 색들을 어둡게 바꿔 줌 */
 :root{--navy:#231916;--gold:#E4742C;--gold2:#B4541A;--acc:#B4541A;--bg:#f8f5f3;--line:#e9e0da}
