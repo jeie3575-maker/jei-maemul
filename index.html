@@ -762,7 +762,7 @@ async function unitInfo(id) {
         if (isEx ? !(exG.has(g) && floorOk(fl, r0['층'], r0['총층'])) : !(nm2.includes(r0['단지']) && danjiMatch(L, r0['단지'], dm) && dongOk(L, r0) && floorOk(fl, r0['층'], r0['총층']) && typeOk(L.typ, r0['타입'], lcat === '오피스텔' && L.pyeong, r0['전용㎡']))) continue;
         const ag = []; ms.forEach((x, i) => { const nm = (x['중개사'] || '').replace('공인중개사사무소', ''); if (nm && !ag.some(a => a.name === nm)) ag.push({name: nm, link: x['링크'], mine: (x['중개사'] || '').includes(ME), owner: x['집주인']}) });
         const prices = [...new Set(ms.map(x => fmtPrice(adPrice(x))))]; const cf = ms.map((m, i) => (g.members[i] || {}).articleConfirmYmd).filter(Boolean).sort().pop();
-        gads.push({nos: ms.map(x => String(x.no)), '거래': r0['거래'], '가격': prices.join(' ~ '), '동': r0['동'], '층': `${r0['층']}/${r0['총층']}`, '타입': r0['타입'], '방향': r0['방향'], '중개사': ag.map(a => a.name).join(', '), agents: ag, cnt: g.cnt || ag.length,
+        gads.push({cid: isEx ? '' : cid, nos: ms.map(x => String(x.no)), '거래': r0['거래'], '가격': prices.join(' ~ '), pr: prices.length === 1 ? adPrice(ms[0]) : null, '동': r0['동'], '층': `${r0['층']}/${r0['총층']}`, '타입': r0['타입'], '방향': r0['방향'], '중개사': ag.map(a => a.name).join(', '), agents: ag, cnt: g.cnt || ag.length,
           '내광고': ag.some(a => a.mine), '확인일': ymd(cf), '링크': r0['링크']}) } }
     if (gads.length) { gads.sort((a, b) => a['거래'].localeCompare(b['거래']) || a['가격'].localeCompare(b['가격'])); ads.length = 0; ads.push(...gads) }
   } catch (e) { console.warn('묶음 광고 합치기 실패', e) }
@@ -932,7 +932,7 @@ async function api(u, o = {}) {
   }
 }
 </script>
-<style>#tabs button[data-t=io],#tg{display:none}</style><meta name="jei-build" content="1796180633"></head><body>
+<style>#tabs button[data-t=io],#tg{display:none}</style><meta name="jei-build" content="1796181914"></head><body>
 <style>
 /* 11/27 디자인 5번(주황) — 아래는 주간모드, 야간모드는 맨 끝 theme 스크립트가 이 색들을 어둡게 바꿔 줌 */
 :root{--navy:#231916;--gold:#E4742C;--gold2:#B4541A;--acc:#B4541A;--bg:#f8f5f3;--line:#e9e0da}
@@ -2494,7 +2494,7 @@ function _renderSub(u){const tb=(rows,cols)=>rows.length?`<table><tr>${cols.map(
  $('#d-sub').innerHTML=`<h3>상담일지 <span class="mut">(임대인·소유자·현임차인 · ${u.logs.length}건 · 노션 댓글 포함)</span></h3>
  <div style="display:flex;gap:6px;margin-bottom:8px"><textarea id="log-new" rows="2" style="flex:1" placeholder="상담 내용 입력 (⌘+Enter 저장)"></textarea><input id="log-author" placeholder="작성자" style="width:110px" value="${esc(localStorage.author||'')}"><button class="b p" id="log-add">추가</button></div>
  ${u.logs.map(l=>`<div style="border-left:3px solid ${l.source==='notion'?'#c9d1e0':'var(--acc)'};padding:4px 10px;margin:6px 0;white-space:pre-wrap"><div class="mut" style="font-size:12px" data-logtext="${esc(l.text)}">${esc(l.at)} · ${esc(l.author||'')} ${l.source==='notion'?'· 노션 ':''}· <a href="#" data-edit="${l.id}">수정</a> · <a href="#" data-del="${l.id}">삭제</a></div>${esc(l.text)}</div>`).join('')}
- <h3>네이버 동일·유사 광고 <span class="mut">(같은 단지·동·층대·타입 · 수집 ${esc(nvWhen(u.naver_time))})</span></h3>${u.ads.length?`<table><tr><th>거래</th><th>가격</th><th>동</th><th>층</th><th>타입</th><th>방향</th><th>중개사</th><th>확인일</th><th>이 매물 광고?</th></tr>${u.ads.map(a=>`<tr style="${a.내광고?'background:var(--yel)':''}"><td>${a.거래}</td><td>${esc(a.가격)}</td><td>${esc(a.동)}</td><td>${esc(a.층)}</td><td>${esc(a.타입)}</td><td>${esc(a.방향)}</td><td>${a.agents?a.agents.map(g=>(g.link?`<a href="${esc(g.link)}" target="_blank">${esc(g.name)}</a>`:esc(g.name))+(g.mine?' ⭐':'')).join(', ')+(a.cnt>a.agents.length?` <span class="mut">외 ${a.cnt-a.agents.length}곳</span>`:'')+` <span class="mut">(${a.cnt}곳)</span>`:(a.링크?`<a href="${esc(a.링크)}" target="_blank">${esc(a.중개사)}</a>`:esc(a.중개사))+(a.내광고?' ⭐':'')}</td><td>${esc(a.확인일)}</td><td>${a.nos&&CUR?.id?`<div>${adBtns(CUR.id,a.nos)}</div>`:''}</td></tr>`).join('')}</table>`:'<p class="mut">없음</p>'}
+ <h3>네이버 동일·유사 광고 <span class="mut">(같은 단지·동·층대·타입 · 수집 ${esc(nvWhen(u.naver_time))})</span></h3>${u.ads.length?`<table><tr><th>거래</th><th>가격</th><th>동</th><th>층</th><th>타입</th><th>방향</th><th>중개사</th><th>확인일</th><th>이 매물 광고?</th></tr>${u.ads.map(a=>`<tr style="${a.내광고?'background:var(--yel)':''}"><td>${a.거래}</td><td>${esc(a.가격)}</td><td>${esc(a.동)}</td><td>${esc(a.층)}</td><td>${a.cid?`<a href="${esc(nvUrl(a.cid,a.타입,a.거래))}" target="_blank" title="네이버 부동산을 이 단지·타입·거래유형으로 열기">${esc(a.타입)} ↗</a>`:esc(a.타입)}</td><td>${esc(a.방향)}</td><td>${a.agents?a.agents.map(g=>(g.link?`<a href="${esc(g.link)}" target="_blank">${esc(g.name)}</a>`:esc(g.name))+(g.mine?' ⭐':'')).join(', ')+(a.cnt>a.agents.length?` <span class="mut">외 ${a.cnt-a.agents.length}곳</span>`:'')+` <span class="mut">(${a.cnt}곳)</span>`:(a.링크?`<a href="${esc(a.링크)}" target="_blank">${esc(a.중개사)}</a>`:esc(a.중개사))+(a.내광고?' ⭐':'')}</td><td>${esc(a.확인일)}</td><td>${a.nos&&CUR?.id?`<div>${adBtns(CUR.id,a.nos,a.pr,a.거래)}</div>`:''}</td></tr>`).join('')}</table>`:'<p class="mut">없음</p>'}
 <h3>이 호실로 추정되는 실거래 <span class="mut">(국토부 실거래 × 층·전용면적 → 예상호실)</span></h3>${CUR?.category==='아파트'?aptRtHtml():tb(u.exact,rtc)}
  <h3>같은 평형 실거래</h3>${CUR?.category==='아파트'?'<p class="mut">아파트는 위 신고 표(같은 층·전용면적 후보)를 보세요</p>':(()=>{const t=RTIDX&&CUR.id?rtFor(ROWS.find(x=>x.id===CUR.id)):null;if(!t||!t.area)return '<p class="mut">전용평형이 없어 비교할 수 없습니다</p>';return `<p class="mut" style="margin:4px 0">전용 ${t.area.toFixed(1)}㎡ ±1㎡ · 최근 1년 ${t.n1}건 중간값: ${esc(t.sum||'없음')}</p>${tb(t.same.slice(0,30),rtc)}`})()}
  <h3>같은 층 실거래</h3>${CUR?.category==='아파트'?'<p class="mut">아파트는 위 신고 표를 보세요</p>':tb(u.same_floor.slice(0,15),rtc)}
@@ -2801,11 +2801,50 @@ var RCSHOW=false;
 function nvWhen(s){const m=/(?:(\d{4})-)?(\d\d)[-\/](\d\d) (\d\d):(\d\d)/.exec(s||'');if(!m)return s||'';const now=new Date();let d=new Date(+(m[1]||now.getFullYear()),m[2]-1,+m[3],+m[4],+m[5]);if(!m[1]&&d-now>864e5)d.setFullYear(d.getFullYear()-1);const h=Math.max(0,Math.floor((now-d)/36e5));return `${m[2]}/${m[3]}(${'일월화수목금토'[d.getDay()]}) ${m[4]}:${m[5]} · ${h<1?'방금':h<24?h+'시간 전':Math.floor(h/24)+'일 전'}`}
 // 광고 연결 '맞음/아님' — 매물의 extra 에 광고 번호를 저장
 function adState(id,nos){const e=(ROWS.find(x=>x.id===id)||{}).extra||{},has=k=>(e[k]||[]).some(x=>nos.includes(String(x)));return has('광고확정')?1:has('광고제외')?0:null}
-function adBtns(id,nos){const s=adState(id,nos),b=(v,t)=>`<button type="button" class="b" data-am="${v}" data-id="${id}" data-nos="${nos.join(',')}" style="font-size:12px;padding:2px 8px;white-space:nowrap">${t}</button>`;return s===null?b(1,'맞음')+' '+b(0,'아님'):`<b>${s?'✓ 맞음':'✕ 아님'}</b> ${b('x','취소')}`}
+function adBtns(id,nos,pr,tr){const s=adState(id,nos),b=(v,t)=>`<button type="button" class="b" data-am="${v}" data-id="${id}" data-nos="${nos.join(',')}" ${pr&&v===1?`data-pr="${pr.map(x=>x??'').join(',')}" data-tr="${esc(tr||'')}"`:''} style="font-size:12px;padding:2px 8px;white-space:nowrap">${t}</button>`;return s===null?b(1,'맞음')+' '+b(0,'아님'):`<b>${s?'✓ 맞음':'✕ 아님'}</b> ${b('x','취소')}`}
+// 네이버 '맞음' → 광고 가격이 장부 희망가와 다르면 물어보고 희망가(매매·전세·보증금/월세)만 바꿈. 현재 임차 금액은 안 건드림
+const NV_PYN={"108627":{"91A":1,"98B":2,"102C1":3,"102C2":4,"102C3":5,"104D":6,"107E":7,"109F":8,"111G":9,"114H":10,"120I":11,"121J":12,"154K":13,"154L":14,"159M":15,"167N":16,"182O":17},"108625":{"61A11":1,"61A10":2,"64A21":3,"66A32":4,"66A30":5,"66A31":6,"69C1":7,"69A41":8,"69A40":9,"74A51":10,"74A50":11,"87C2":12,"88C3":13,"101B10":14,"102C4":15,"106B20":16,"109B30":17,"109B31":18,"110C5":19,"111D":20,"112B40":21,"114C6":22,"115B50":23,"115B51":24,"121B60":25,"122B61":26},"160818":{"93":1,"96B":2,"97A":3,"103":4,"116A":5,"116B":6,"117C":7,"120":8,"172":9,"179A":10,"180B":11},"143900":{"45A":1,"45E":2,"46C":3,"51D":4,"52B":5},"22022":{"80":1,"85":2,"97":3,"101":4,"115":5,"120":6,"134A":7,"137B":8,"146":9,"176":10,"186A":11,"187B":12,"189C":13,"199A":14,"202B":15},"22023":{"93":1,"108":2,"128":3,"132":4,"146":5,"168":6,"184":7,"237":8},"22694":{"170":1,"202":2,"249":3,"304":4},"102053":{"123A":1,"124B":2,"124C":3},"193557":{"42F":1,"42A":2,"42B":3,"43C":4,"43E":5,"43C1":6,"43D":7},"117804":{"128C":1,"128B":2,"130A":3,"142":4,"158B":5,"160A":6,"188":7,"307P":8,"316P":9,"334P":10},"109123":{"175":1,"175T":2,"204":3,"204T":4,"227":5,"227T":6,"300D1":7,"300D2":8,"312E1":9,"316E2":10,"316E3":11},"108895":{"142E":1,"150F":2,"157G":3,"174H":4,"188A":5,"193I":6,"214C":7,"214B":8,"240D":9,"347J":10},"160782":{"120A":1,"121B":2,"151A":3,"153B":4,"175":5},"102658":{"155":1,"166":2,"179":3,"198":4,"216":5,"241":6},"22693":{"99":1,"118":2,"122":3,"126B":4,"127A":5,"150":6,"156":7,"158B":8,"158A":9,"160":10,"167":11,"170B":12,"172B":14,"172C":15,"174":16,"190":17,"194B":18,"196A":19,"222":20,"252":21,"309A":22,"309B":23},"17865":{"137A":1,"140B":2,"172":3,"174A":4,"176B":5,"176C":6,"214":7,"219":8,"281":9,"292":10},"26770":{"142":1,"150":2,"176A":3,"176B":4,"181A":5,"181B":6,"223A":7,"223B":8},"9398":{"109A":1,"109B":2,"109":3,"113":4,"114":5,"148":6,"160":7}};
+function lzEnc(input){
+ const K='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+-$';
+ if(input==null)return '';
+ let out=[],val=0,pos=0;const dict={},create={};let w='',en=2,dsz=3,nb=2;
+ const wb=b=>{val=(val<<1)|b;if(pos==5){out.push(K[val]);pos=0;val=0}else pos++};
+ const wbits=(n,v)=>{for(let i=0;i<n;i++){wb(v&1);v>>=1}};
+ const dec=()=>{if(--en==0){en=1<<nb;nb++}};
+ const emit=()=>{
+  if(Object.prototype.hasOwnProperty.call(create,w)){
+   const c=w.charCodeAt(0);
+   if(c<256){wbits(nb,0);wbits(8,c)}else{wbits(nb,1);wbits(16,c)}
+   dec();delete create[w];
+  }else wbits(nb,dict[w]);
+  dec();
+ };
+ for(const ch of input){
+  if(!Object.prototype.hasOwnProperty.call(dict,ch)){dict[ch]=dsz++;create[ch]=true}
+  const wc=w+ch;
+  if(Object.prototype.hasOwnProperty.call(dict,wc))w=wc;
+  else{emit();dict[wc]=dsz++;w=ch}
+ }
+ if(w!==''){emit()}
+ wbits(nb,2);
+ while(true){val<<=1;if(pos==5){out.push(K[val]);break}else pos++}
+ return out.join('');
+}
+const NV_TR={'매매':'A1','전세':'B1','월세':'B2','단기임대':'B3'};
+function nvUrl(cid,typ,tr){if(!cid)return '';const sp={tab:'article'};const t=NV_TR[tr];if(t)sp.articleTradeTypes=t;const n=(NV_PYN[cid]||{})[String(typ||'').trim()];if(n)sp.articlePyeongTypeNumbers=String(n);
+ return 'https://fin.land.naver.com/map?layer='+lzEnc(JSON.stringify([{id:'complex_detail',params:{complexId:+cid},searchParams:sp}]))}
+async function adPriceApply(id,pr,tr){const l=ROWS.find(x=>x.id===id);if(!l||!pr)return;const [d,rt]=pr.split(',').map(x=>x===''?null:+x);if(d==null||isNaN(d))return;const ks=kinds(l.deal);let P={},nw='',old='';
+ if(/월세|반전세|단기/.test(tr)){if(!ks.includes('월세'))return toast('장부 거래유형에 월세가 없어 가격은 안 바꿨어요');P={deposit:d,rent:rt||0};if(+l.deposit===d&&(+l.rent||0)===(rt||0))return;nw='월 '+won(d)+'/'+(rt||0);old='월 '+won(l.deposit)+'/'+(l.rent??'')}
+ else if(/전세/.test(tr)){if(!ks.includes('전세'))return toast('장부 거래유형에 전세가 없어 가격은 안 바꿨어요');P={jeonse:d};if(+l.jeonse===d)return;nw='전 '+won(d);old='전 '+won(l.jeonse)}
+ else if(/매매|급매|분양/.test(tr)){if(!ks.includes('매매'))return toast('장부 거래유형에 매매가 없어 가격은 안 바꿨어요');P={sale:d};if(+l.sale===d)return;nw='매 '+won(d);old='매 '+won(l.sale)}
+ else return;
+ if(!confirm('네이버 광고 가격이 장부와 달라요.\n\n장부 희망가: '+(old||'(없음)')+'\n네이버 광고: '+nw+'\n\n희망가를 네이버 광고 가격으로 바꿀까요?\n(현재 임차 금액은 안 바뀌어요)'))return;
+ const body=$('#d-body');for(const [k,v] of Object.entries(P)){const i=body&&body.querySelector('[data-k="'+k+'"]');if(i){i.value=v;i.dispatchEvent(new Event('input',{bubbles:true}))}}
+ await api('/api/listings',{method:'POST',body:JSON.stringify({id,category:l.category,...P})});Object.assign(l,P);if(typeof CUR!=='undefined'&&CUR?.id===id)Object.assign(CUR,P);toast('희망가를 '+nw+'로 바꿨어요')}
 async function adMark(id,nos,v){const l=ROWS.find(x=>x.id===id);if(!l)return;const ex={...(l.extra||{})};for(const [k,on] of [['광고확정',v==='1'],['광고제외',v==='0']]){const a=(ex[k]||[]).map(String).filter(x=>!nos.includes(x));if(on)a.push(...nos);if(a.length)ex[k]=a;else delete ex[k]}
  const ext=Object.keys(ex).length?ex:null;await api('/api/listings',{method:'POST',body:JSON.stringify({id,category:l.category,extra:ext})});l.extra=ext;if(typeof CUR!=='undefined'&&CUR?.id===id)CUR.extra=ext;RECON=null;window.adqClear?.();toast(v==='x'?'취소했어요':'저장했어요')}
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-am]');if(!b)return;e.preventDefault();e.stopPropagation();const id=+b.dataset.id,nos=b.dataset.nos.split(','),box=b.parentElement,inRecon=!!b.closest('#recon');b.disabled=true;
- try{await adMark(id,nos,b.dataset.am);if(inRecon)await loadRecon(true);else box.innerHTML=adBtns(id,nos)}catch(err){b.disabled=false;alert('저장 실패: '+err.message)}},true);
+ try{const pr=b.dataset.pr,tr=b.dataset.tr;await adMark(id,nos,b.dataset.am);if(b.dataset.am==='1'&&pr&&!inRecon)await adPriceApply(id,pr,tr);if(inRecon)await loadRecon(true);else box.innerHTML=adBtns(id,nos)}catch(err){b.disabled=false;alert('저장 실패: '+err.message)}},true);
 async function loadRecon(force){if(!RECON||force){$('#recon').innerHTML='<p class="mut">대조 중…</p>';RECON=await api('/api/recon')}
  {const t=Object.entries((RECON.times||{})[RCATG]||{});$('#recon-info').title=t.map(([k,v])=>k+' '+nvWhen(v)).join('\n')}
  $('#recon-info').textContent=`네이버 수집 ${nvWhen(RECON.naver_time)}${(()=>{const t=Object.entries((RECON.times||{})[RCATG]||{}).sort((a,b)=>a[1].localeCompare(b[1]));return t.length&&t[0][1].slice(0,10)!==t[t.length-1][1].slice(0,10)?` (가장 오래된 단지 ${t[0][0]} ${nvWhen(t[0][1])})`:''})()} · 내 광고 ${RECON.my_ads}건 · 장부의 진행 중 매물과 비교`;
