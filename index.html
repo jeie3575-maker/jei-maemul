@@ -952,7 +952,7 @@ async function api(u, o = {}) {
   }
 }
 </script>
-<style>#tabs button[data-t=io],#tg{display:none}</style><meta name="jei-build" content="1796204817"></head><body>
+<style>#tabs button[data-t=io],#tg{display:none}</style><meta name="jei-build" content="1796205727"></head><body>
 <style>
 /* 11/27 디자인 5번(주황) — 아래는 주간모드, 야간모드는 맨 끝 theme 스크립트가 이 색들을 어둡게 바꿔 줌 */
 :root{--navy:#231916;--gold:#E4742C;--gold2:#B4541A;--acc:#B4541A;--bg:#f8f5f3;--line:#e9e0da}
@@ -2549,7 +2549,7 @@ function _renderSub(u){const tb=(rows,cols,hi)=>rows.length?`<table><tr>${cols.m
 <h3>이 호실로 추정되는 실거래 <span class="mut">(국토부 실거래 × 층·전용면적 → 예상호실)</span></h3>${CUR?.category==='아파트'?aptRtHtml():tb(u.exact,rtc)}
  <h3>같은 평형 실거래</h3>${CUR?.category==='아파트'?'<p class="mut">아파트는 위 신고 표(같은 층·전용면적 후보)를 보세요</p>':(()=>{const t=RTIDX&&CUR.id?rtFor(ROWS.find(x=>x.id===CUR.id)):null;if(!t||!t.area)return '<p class="mut">전용평형이 없어 비교할 수 없습니다</p>';return `<p class="mut" style="margin:4px 0">전용 ${t.area.toFixed(1)}㎡ ±1㎡ · 최근 1년 ${t.n1}건 중간값: ${esc(t.sum||'없음')}</p>${tb(t.same.slice(0,30),rtc,(()=>{const ex=new Set(t.exact),h=new Set(),seen={};for(const x of t.same){if(ex.has(x)&&!seen[x['거래']]){seen[x['거래']]=1;h.add(x)}}return h})())}`})()}
  <h3>같은 층 실거래</h3>${CUR?.category==='아파트'?'<p class="mut">아파트는 위 신고 표를 보세요</p>':tb(u.same_floor.slice(0,15),rtc)}
- <h3>수정 이력 <span class="mut">(${u.history.length}건)</span></h3><div>${u.history.length?(window.__HIST=u.history).map((h,i)=>`<div class="mut">${h.at} · ${({update:'수정',insert:'등록',create:'등록',delete:'삭제'})[h.action]||h.action} ${histKeys(h).length?`<button type="button" class="b hist-undo" data-hi="${i}" style="font-size:12px;padding:2px 8px;margin-right:4px">되돌리기</button>`:''}${h.action==='update'?'':esc(histSum(h)[0])}${h.action==='update'?'<div style="margin:2px 0 4px 10px;color:#444">'+histSum(h).map(x=>'· '+esc(x)).join('<br>')+'</div>':''}</div>`).join(''):'<p class="mut">없음</p>'}</div>`;
+ <h3>수정 이력 <span class="mut">(${u.history.length}건)</span></h3><div>${u.history.length?(window.__HIST=u.history).map((h,i)=>`<div class="mut" style="margin:1px 0;line-height:1.5">${h.at} · ${({update:'수정',insert:'등록',create:'등록',delete:'삭제'})[h.action]||h.action} ${histKeys(h).length?`<button type="button" class="b hist-undo" data-hi="${i}" style="font-size:12px;padding:2px 8px;margin-right:4px">되돌리기</button>`:''}${h.action==='update'?'<span style="color:#444">'+histSum(h).map(x=>'· '+esc(x)).join(' ')+'</span>':esc(histSum(h)[0])}</div>`).join(''):'<p class="mut">없음</p>'}</div>`;
 }
 async function addLog(){const t=$('#log-new').value.trim();if(!t)return;localStorage.author=$('#log-author').value;
  await api('/api/log',{method:'POST',body:JSON.stringify({listing_id:CUR.id,text:t,author:$('#log-author').value})});ROWS=await api('/api/listings');renderSub(await api('/api/unit?id='+CUR.id));toast('상담일지 추가')}
