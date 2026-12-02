@@ -932,7 +932,7 @@ async function api(u, o = {}) {
   }
 }
 </script>
-<style>#tabs button[data-t=io],#tg{display:none}</style><meta name="jei-build" content="1796182527"></head><body>
+<style>#tabs button[data-t=io],#tg{display:none}</style><meta name="jei-build" content="1796184109"></head><body>
 <style>
 /* 11/27 디자인 5번(주황) — 아래는 주간모드, 야간모드는 맨 끝 theme 스크립트가 이 색들을 어둡게 바꿔 줌 */
 :root{--navy:#231916;--gold:#E4742C;--gold2:#B4541A;--acc:#B4541A;--bg:#f8f5f3;--line:#e9e0da}
@@ -2722,11 +2722,11 @@ async function renderCall(){if(!RECON){$('#call').innerHTML='<p class="mut">불�
  let cards=[...g.values()].map(c=>{const rs=[...c.rows.values()];const all=rs.flatMap(x=>x.qs);const p=Math.min(...all.map(q=>q.p));const dd=Math.min(...all.map(q=>q.dd));
   let last=null;for(const x of rs){const l=callLast(x.r);if(l&&(!last||l.d>=last.d))last=l}
   const isToday=last&&mmdd(last.d)===today,ago=last?Math.round((new Date(now.toDateString())-new Date(last.d.toDateString()))/864e5):99;
-  const avOK=rs.every(x=>isAvail(x.r.title));const done=avOK||(last&&['매물 받음','안 내놓음'].includes(last.res)&&ago<=30);const absent=!done&&last&&['부재','나중에','발송'].includes(last.res)&&ago<7;
+  const avOK=rs.every(x=>isAvail(x.r.title));const done=avOK||(last&&['매물 받음','안 내놓음'].includes(last.res)&&ago<=30);const absent=!done&&last&&['부재','나중에','발송'].includes(last.res)&&ago<(last.res==='발송'?3:7);
   const st=done?'done':absent?'absent':'todo';
   const amb=all.every(q=>q.cand);const r0=rs[0].r;const names=[...new Set(rs.map(x=>x.r.owner).filter(Boolean))];return {...c,rs,p,dd,last,st,absent,ago,names,amb,tel:c.tel?String(r0.owner_tel||'').match(/01[016789][\d\- ]{7,10}|0\d{1,2}[\- ]?\d{3,4}[\- ]?\d{4}/)[0].trim():''}});
  const sc={todo:0,absent:0,done:0};cards.filter(c=>!c.amb).forEach(c=>{sc[c.st]++});
- $('#call-st').innerHTML=[['todo','안 한 곳'],['absent','부재·나중에·문자 (1주 대기)'],['done','완료']].map(([k,l])=>`<span class="chip ${CALLST===k?'on':''}" data-k="${k}">${l}<i>${sc[k]}</i></span>`).join('');
+ $('#call-st').innerHTML=[['todo','안 한 곳'],['absent','부재·나중에·문자 (대기: 문자 3일·부재 1주)'],['done','완료']].map(([k,l])=>`<span class="chip ${CALLST===k?'on':''}" data-k="${k}">${l}<i>${sc[k]}</i></span>`).join('');
  $('#call-st').querySelectorAll('.chip').forEach(c=>c.onclick=()=>{CALLST=c.dataset.k;renderCall()});
  const cc={};CI.forEach(it=>{const c=it.r.category||'오피스텔';cc[c]=(cc[c]||0)+1});
  $('#call-cat').innerHTML=CATS.filter(c=>cc[c]).map(c=>`<span class="chip ${CALLCAT.has(c)?'on':''}" data-v="${esc(c)}">${esc(c)}</span>`).join('');
