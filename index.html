@@ -933,7 +933,7 @@ async function api(u, o = {}) {
   }
 }
 </script>
-<style>#tabs button[data-t=io],#tg{display:none}</style><meta name="jei-build" content="1796184317"></head><body>
+<style>#tabs button[data-t=io],#tg{display:none}</style><meta name="jei-build" content="1796184477"></head><body>
 <style>
 /* 11/27 디자인 5번(주황) — 아래는 주간모드, 야간모드는 맨 끝 theme 스크립트가 이 색들을 어둡게 바꿔 줌 */
 :root{--navy:#231916;--gold:#E4742C;--gold2:#B4541A;--acc:#B4541A;--bg:#f8f5f3;--line:#e9e0da}
@@ -1516,7 +1516,7 @@ function csMatchBind(phone){const M=document.getElementById('cs-match');if(!M)re
    document.getElementById('cs-one-pv').innerHTML=[['이름',p.name],['☎',p.ph&&p.ph.replace(/(\d{3})(\d{3,4})(\d{4})/,'$1-$2-$3')],['거래',p.deal],['보증금·예산',p.dep],['월세',p.rent],['평형',p.py],['입주',p.move],['지역·메모',p.region]].filter(x=>x[1]).map(x=>`<span class="pc">${x[0]} ${esc(x[1])}</span>`).join('')});
   o.addEventListener('keydown',e=>{if(e.key==='Enter')e.preventDefault()})}
  draw()}
-async function ensureCS(force){if(!force&&window.__csAt&&Date.now()-window.__csAt<300000)return;try{CSL=await api('/api/consult_list');const st=await api('/api/consult_stage');CST={};for(const x of st)CST[x.phone]=x;window.__csAt=Date.now()}catch(e){}}
+async function ensureCS(force){if(!force&&window.__csAt&&Date.now()-window.__csAt<300000)return;try{CSL=await api('/api/consult_list');const st=await api('/api/consult_stage');CST={};for(const x of st)CST[x.phone]=x;window.__csAt=Date.now()}catch(e){}if(!CSMY){try{const u=(await sb.auth.getUser()).data.user;CSMY=/daepyo/i.test((u&&u.email)||'')?'대표':'박윤진 실장'}catch(_){}}}
 function condsFromCSL(){const by={};(CSL||[]).forEach(x=>{(by[x.phone]=by[x.phone]||[]).push(x)});const out={};for(const p in by){const L=by[p],f=k=>{for(const x of L)if(x[k])return x[k];return ''};
  out[p]={phone:p,name:f('client_name'),deal:f('want_deal'),dep:moneyP(f('want_deposit')),rent:moneyP(f('want_rent')),move:f('move_in'),cat:(L.find(x=>x.kind==='cat')||{}).text||'',text:f('cond')+' '+f('agent_memo'),last:L[0].at,L}}return out}
 async function guestsFor(id){await ensureCS();const r=ROWS.find(x=>x.id===id);const box=document.getElementById('d-body');if(!r||!box)return;document.getElementById('d-guests')?.remove();derive(r);
@@ -1530,7 +1530,7 @@ function takeItems(){const it=[],now=new Date(),td=new Date(now.getFullYear(),no
  const lsD=(()=>{try{return JSON.parse(localStorage.takeDone||'[]')}catch(e){return []}})(),done=(r,k)=>((r.extra||{})['챙김확인']||[]).includes(k),recent=r=>{derive(r);return isAvail(r.title)&&r._chk&&(td-new Date(r._chk))/864e5<=7};
  const ev=[];ROWS.forEach(r=>{const src=String((r.extra||{})['챙길것']||'')+'\n'+String(r.memo||'');src.split(/\n/).forEach(ln=>{const m=/^\s*(\d{1,2})[\/.](\d{1,2})\s*(.*)$/.exec(ln);if(!m)return;const d=dd(new Date(now.getFullYear(),+m[1]-1,+m[2]));if(d!=null&&d>=-1&&d<=14&&!done(r,'ev:'+m[1]+'/'+m[2]+m[3].trim().slice(0,12)))ev.push({r,d,t:m[3].trim().slice(0,24),key:'ev:'+m[1]+'/'+m[2]+m[3].trim().slice(0,12)})})});
  ev.sort((a,b)=>a.d-b.d).slice(0,6).forEach(x=>it.push({i:'📝',t:`${x.t||'챙길 것'} · ${cpUnit(x.r)}`,d:x.d<=0?'오늘':'D-'+x.d,hot:x.d<=3,go:'row:'+x.r.id,rid:x.r.id,key:x.key}));
- const C=condsFromCSL();Object.values(C).forEach(c=>{const st=(CST[c.phone]||{}).stage||'상담중';if(st==='계약완료'||st==='상담종료')return;const days=Math.floor((now-new Date(c.last))/864e5);if(st==='상담중'&&days>=14){const k='old:'+c.phone+':'+String(c.last).slice(0,10);if(!lsD.includes(k))it.push({i:'📞',t:`연락 오래 못 함 · ${c.name||fmtPh(c.phone)}`,d:days+'일',go:'cs:'+c.phone,key:k})};
+ const C=condsFromCSL();const _stf={};(CSL||[]).forEach(x=>{if(x.kind==='staff'&&!(x.phone in _stf))_stf[x.phone]=x.text});Object.values(C).forEach(c=>{if(CSMY&&_stf[c.phone]!==CSMY)return;const st=(CST[c.phone]||{}).stage||'상담중';if(st==='계약완료'||st==='상담종료')return;const days=Math.floor((now-new Date(c.last))/864e5);if(st==='상담중'&&days>=14){const k='old:'+c.phone+':'+String(c.last).slice(0,10);if(!lsD.includes(k))it.push({i:'📞',t:`연락 오래 못 함 · ${c.name||fmtPh(c.phone)}`,d:days+'일',go:'cs:'+c.phone,key:k})};
   let dv={};for(const x of c.L)if(x.kind==='deal'){try{dv=JSON.parse(x.text)}catch(e){}break}
   [['dd','계약금 입금'],['cd','계약서 작성'],['bal','잔금']].forEach(([kk,l])=>{if(!dv[kk])return;const d=dd(dv[kk]);const k='dl:'+c.phone+':'+kk+dv[kk];if(d!=null&&d>=0&&d<=7&&!lsD.includes(k))it.push({i:'📑',t:`${l} · ${c.name||fmtPh(c.phone)}`,d:d?'D-'+d:'오늘',hot:d<=2,go:'cs:'+c.phone,key:k})})});
  return it}
@@ -2723,11 +2723,11 @@ async function renderCall(){if(!RECON){$('#call').innerHTML='<p class="mut">불�
  let cards=[...g.values()].map(c=>{const rs=[...c.rows.values()];const all=rs.flatMap(x=>x.qs);const p=Math.min(...all.map(q=>q.p));const dd=Math.min(...all.map(q=>q.dd));
   let last=null;for(const x of rs){const l=callLast(x.r);if(l&&(!last||l.d>=last.d))last=l}
   const isToday=last&&mmdd(last.d)===today,ago=last?Math.round((new Date(now.toDateString())-new Date(last.d.toDateString()))/864e5):99;
-  const avOK=rs.every(x=>isAvail(x.r.title));const done=avOK||(last&&['매물 받음','안 내놓음'].includes(last.res)&&ago<=30);const absent=!done&&last&&['부재','나중에','발송'].includes(last.res)&&ago<(last.res==='발송'?3:7);
+  const avOK=rs.every(x=>isAvail(x.r.title));const done=avOK||(last&&['매물 받음','안 내놓음'].includes(last.res)&&ago<=30);const absent=!done&&last&&['부재','나중에','발송'].includes(last.res)&&ago<7;
   const st=done?'done':absent?'absent':'todo';
   const amb=all.every(q=>q.cand);const r0=rs[0].r;const names=[...new Set(rs.map(x=>x.r.owner).filter(Boolean))];return {...c,rs,p,dd,last,st,absent,ago,names,amb,tel:c.tel?String(r0.owner_tel||'').match(/01[016789][\d\- ]{7,10}|0\d{1,2}[\- ]?\d{3,4}[\- ]?\d{4}/)[0].trim():''}});
  const sc={todo:0,absent:0,done:0};cards.filter(c=>!c.amb).forEach(c=>{sc[c.st]++});
- $('#call-st').innerHTML=[['todo','안 한 곳'],['absent','부재·나중에·문자 (대기: 문자 3일·부재 1주)'],['done','완료']].map(([k,l])=>`<span class="chip ${CALLST===k?'on':''}" data-k="${k}">${l}<i>${sc[k]}</i></span>`).join('');
+ $('#call-st').innerHTML=[['todo','안 한 곳'],['absent','부재·나중에·문자 (1주 대기)'],['done','완료']].map(([k,l])=>`<span class="chip ${CALLST===k?'on':''}" data-k="${k}">${l}<i>${sc[k]}</i></span>`).join('');
  $('#call-st').querySelectorAll('.chip').forEach(c=>c.onclick=()=>{CALLST=c.dataset.k;renderCall()});
  const cc={};CI.forEach(it=>{const c=it.r.category||'오피스텔';cc[c]=(cc[c]||0)+1});
  $('#call-cat').innerHTML=CATS.filter(c=>cc[c]).map(c=>`<span class="chip ${CALLCAT.has(c)?'on':''}" data-v="${esc(c)}">${esc(c)}</span>`).join('');
