@@ -777,7 +777,7 @@ function mankiText(months = 3) {
   const today = new Date(new Date().toDateString()), lim = new Date(today); lim.setDate(lim.getDate() + 31 * months);
   const from = new Date(today); from.setDate(from.getDate() - 31); const iso = d => d.toISOString().slice(0, 10);
   const rs = (_cache.listings || []).filter(r => r.manki && r.manki <= iso(lim) && r.manki >= iso(from)).sort((a, b) => a.manki < b.manki ? -1 : 1);
-  return `📅 만기 (${months}개월 이내 ${rs.length}건)\n` + rs.slice(0, 40).map(r => { const mon = /-01$/.test(r.manki), e = new Date(r.manki); if (mon) e.setMonth(e.getMonth() + 1, 0);  // 1일 = 월만 아는 만기
+  return `📅 만기 (${months}개월 이내 ${rs.length}건)\n` + rs.slice(0, 40).map(r => { const mon = /-01$/.test(r.manki) && !(r.extra && r.extra['만기정확']), e = new Date(r.manki); if (mon) e.setMonth(e.getMonth() + 1, 0);  // 1일 = 월만 아는 만기
     const d = Math.round((e - today) / 864e5);
     return `• ${d < 0 ? '지남' : mon ? (e.getMonth() + 1) + '월' : 'D-' + d} ${unitName(r)} ${r.typ || ''}` }).join('\n');
 }
@@ -932,7 +932,7 @@ async function api(u, o = {}) {
   }
 }
 </script>
-<style>#tabs button[data-t=io],#tg{display:none}</style><meta name="jei-build" content="1796178196"></head><body>
+<style>#tabs button[data-t=io],#tg{display:none}</style><meta name="jei-build" content="1796180205"></head><body>
 <style>
 /* 11/27 디자인 5번(주황) — 아래는 주간모드, 야간모드는 맨 끝 theme 스크립트가 이 색들을 어둡게 바꿔 줌 */
 :root{--navy:#231916;--gold:#E4742C;--gold2:#B4541A;--acc:#B4541A;--bg:#f8f5f3;--line:#e9e0da}
@@ -1043,7 +1043,7 @@ let MYED=null;async function loadMyEd(){try{const a=await api('/api/my_edits');c
 function kdate(u){u=String(u||'');if(!u)return '';if(/T|\+/.test(u)){const t=Date.parse(u);return isNaN(t)?u.slice(0,10):kday(t)}return u.slice(0,10)}
 function myEdDate(r,a,b){const L=(MYED||{})[r.id]||[];let best='';for(const d of L)if((!a||d>=a)&&(!b||d<=b)&&d>best)best=d;return best}
 function updDate(r){const u=String(r.updated||'');if(!u)return '';if(/T|\+/.test(u)){const t=Date.parse(u);return isNaN(t)?u.slice(0,10):kday(t)}return u.slice(0,10)}
-window.dtNorm=v=>{const s=String(v==null?'':v).trim();if(/^\d{4}-\d\d-\d\d/.test(s))return s.slice(0,10);const ym=/^(\d{4})-(\d\d)$/.exec(s);if(ym&&+ym[2]>=1&&+ym[2]<=12)return ym[1]+'-'+ym[2]+'-01';const d=s.replace(/\D/g,'');const ok=(mo,da)=>mo>=1&&mo<=12&&da>=1&&da<=31;if(d.length===6){const yy=d.slice(0,2),mm=d.slice(2,4),dd=d.slice(4,6);if(ok(+mm,+dd))return (2000+ +yy)+'-'+mm+'-'+dd;const y4=d.slice(0,4),m2=d.slice(4,6);if(+y4>=1990&&+y4<=2099&&+m2>=1&&+m2<=12)return y4+'-'+m2+'-01';return s}if(d.length===8){const y=d.slice(0,4),m=d.slice(4,6),dd=d.slice(6,8);return ok(+m,+dd)?y+'-'+m+'-'+dd:s}if(d.length===4){const yy=d.slice(0,2),mm=d.slice(2,4);if(+mm>=1&&+mm<=12)return (2000+ +yy)+'-'+mm+'-01'}return s};
+window.dtNorm=v=>{const s=String(v==null?'':v).trim();if(/^\d{4}-\d\d-\d\d/.test(s))return s.slice(0,10);const ym=/^(\d{4})-(\d\d)$/.exec(s);if(ym&&+ym[2]>=1&&+ym[2]<=12)return ym[1]+'-'+ym[2]+'-01';const d=s.replace(/\D/g,'');const ok=(mo,da)=>mo>=1&&mo<=12&&da>=1&&da<=31;if(d.length===6){const yy=d.slice(0,2),mm=d.slice(2,4),dd=d.slice(4,6);if(dd==='00'&&+mm>=1&&+mm<=12)return (2000+ +yy)+'-'+mm+'-01';if(ok(+mm,+dd))return (2000+ +yy)+'-'+mm+'-'+dd;const y4=d.slice(0,4),m2=d.slice(4,6);if(+y4>=1990&&+y4<=2099&&+m2>=1&&+m2<=12)return y4+'-'+m2+'-01';return s}if(d.length===8){const y=d.slice(0,4),m=d.slice(4,6),dd=d.slice(6,8);if(dd==='00'&&+m>=1&&+m<=12)return y+'-'+m+'-01';return ok(+m,+dd)?y+'-'+m+'-'+dd:s}if(d.length===4){const yy=d.slice(0,2),mm=d.slice(2,4);if(+mm>=1&&+mm<=12)return (2000+ +yy)+'-'+mm+'-01'}return s};
 document.addEventListener('input',e=>{const t=e.target;if(t&&t.classList&&t.classList.contains('dt-in')&&/^\d{8}$/.test(t.value.trim()))t.value=dtNorm(t.value)});document.addEventListener('focusout',e=>{const t=e.target;if(t&&t.classList&&t.classList.contains('dt-in')){const n=dtNorm(t.value);if(n!==t.value)t.value=n;const pk=t.parentElement&&t.parentElement.querySelector('.dtpick');if(pk&&/^\d{4}-\d\d-\d\d$/.test(n))pk.value=n}});
 window.dtBox=(attrs,v,cls,st)=>{v=v==null?'':String(v);const ok=/^\d{4}-\d\d-\d\d$/.test(v);return `<span style="display:flex;gap:6px;align-items:center;${st||'flex:1;min-width:0;width:100%'}"><input ${attrs} class="${cls?cls+' ':''}dt-in" type="text" inputmode="numeric" placeholder="261206" value="${v.replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;')}" style="flex:1;min-width:0"><span style="position:relative;flex:none;width:34px;height:30px;line-height:30px;text-align:center;border:1px solid #c5ccd8;border-radius:6px;background:#fcf9f5;cursor:pointer;font-size:14px" title="달력에서 고르기">📅<input type="date" class="dtpick" tabindex="-1" value="${ok?v:''}" style="position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;padding:0;border:0" onchange="var t=this.parentElement.parentElement.querySelector('.dt-in');t.value=this.value;t.dispatchEvent(new Event('input',{bubbles:true}));t.dispatchEvent(new Event('change',{bubbles:true}))"></span></span>`};
 document.addEventListener('keydown',e=>{const t=e.target;if(e.key==='Enter'&&t&&t.classList&&t.classList.contains('dt-in')){const n=dtNorm(t.value);if(n!==t.value){t.value=n;t.dispatchEvent(new Event('change',{bubbles:true}))}}},true);
@@ -1112,11 +1112,11 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-our]
 const askPrice=r=>{const k=kinds(r.deal),o=[];if(k.includes('매매')&&r.sale)o.push('매 '+won(r.sale));if(k.includes('전세'))o.push('전 '+won(r.jeonse||r.deposit));if(k.includes('월세'))o.push('월 '+won(r.deposit)+'/'+(r.rent??''));return o.join(' · ')};
 const dday=s=>s?Math.round((new Date(s)-new Date(new Date().toDateString()))/864e5):null;
 // 만기가 1일 = 월만 아는 것(12/01 확인): '2026년 12월'로 보이고 말일까지는 지남이 아님. 저장값은 그대로
-const mkMon=s=>/^\d{4}-\d\d-01/.test(s||'');
-const mkEnd=s=>mkMon(s)?s.slice(0,8)+new Date(+s.slice(0,4),+s.slice(5,7),0).getDate():s;
-const mkT=s=>mkMon(s)?`${s.slice(0,4)}년 ${+s.slice(5,7)}월`:s;
-const mkd=s=>dday(mkEnd(s));
-const ddHtml=s=>{const d=mkd(s);if(d==null)return'';let t=d<0?'지남 '+(-d)+'일':'D-'+d;if(mkMon(s)&&d>=0){const n=new Date(),m=(+s.slice(0,4)-n.getFullYear())*12+(+s.slice(5,7)-1-n.getMonth());t=m<=0?'이번 달':m+'개월 남음'}return `<span class="dd ${d<0?'r':d<=31?'r':d<=92?'o':''}">${t}</span>`};
+const mkMon=(s,r)=>/^\d{4}-\d\d-01/.test(s||'')&&!(r&&r.extra&&r.extra['만기정확']);  // extra['만기정확']=진짜 1일 만기
+const mkEnd=(s,r)=>mkMon(s,r)?s.slice(0,8)+new Date(+s.slice(0,4),+s.slice(5,7),0).getDate():s;
+const mkT=(s,r)=>mkMon(s,r)?`${s.slice(0,4)}년 ${+s.slice(5,7)}월`:s;
+const mkd=(s,r)=>dday(mkEnd(s,r));
+const ddHtml=(s,r)=>{const d=mkd(s,r);if(d==null)return'';let t=d<0?'지남 '+(-d)+'일':'D-'+d;if(mkMon(s,r)&&d>=0){const n=new Date(),m=(+s.slice(0,4)-n.getFullYear())*12+(+s.slice(5,7)-1-n.getMonth());t=m<=0?'이번 달':m+'개월 남음'}return `<span class="dd ${d<0?'r':d<=31?'r':d<=92?'o':''}">${t}</span>`};
 
 document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{if(!window.__inPop&&!window.__noTabPush&&((history.state||{}).t!==b.dataset.t||(history.state||{}).jv!=='tab')){try{history.pushState({jv:'tab',t:b.dataset.t},'')}catch(_){}}window.__noTabPush=false;if(!window.__keepScroll)window.scrollTo(0,0);document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x===b));
  document.querySelectorAll('main>section').forEach(s=>s.hidden=s.id!=='t-'+b.dataset.t);({today:renderToday,recon:loadRecon,manki:renderManki,list:renderList,co:renderCo,rta:renderRta,call:renderCall,cs:renderCS,sise:renderSise})[b.dataset.t]?.()});
@@ -1209,7 +1209,7 @@ function drawTable(el,rs,cat,srt,rerender,setSort){const hasEx=rs.some(r=>exShow
  
  if(!cat||cat==='전체')COLS2.unshift(['category','분류']);el.innerHTML=`<table><thead><tr>${COLS2.map(([k,l,t])=>`<th data-k="${k}" class="${t||''}">${k==='pyeong'&&cat==='아파트'?'공급평':l}${srt.k===k?(srt.d>0?' ▲':' ▼'):''}</th>`).join('')}</tr></thead><tbody></tbody></table>${rs.length>1500?'<p class="mut">1,500건까지만 표시합니다. 검색으로 좁혀 주세요.</p>':''}`;
  const rowHtml=r=>`<tr data-id="${r.id}" class="g-${esc((r._avs||[r._avail])[0])}${r._skel?' skel':''}">${COLS2.map(([k,,t])=>{if(k==='_early'){const e=r.extra||{};const v=e['중도퇴실']||'';return `<td data-exk="중도퇴실" class="${/중도퇴실/.test(v)?'':'mut'}" title="더블클릭해서 수정">${v?(/중도퇴실/.test(v)?'<b style="color:#c0392b">'+esc(v)+'</b>':esc(v)):''}${(()=>{const d=e['퇴실일']&&e['퇴실일']!=='협의'?String(e['퇴실일']).slice(2).replace(/-/g,'.'):'',h=e['퇴실협의']||e['퇴실일']==='협의';return d||h?' · '+esc((d+(h?' 협의':'')).trim()):''})()}</td>`}if(['_jibun','_yeon','_daeji','_addr','_room'].includes(k)){const ek={_jibun:'지분/평단가',_yeon:'연면적평',_daeji:'대지지분(평)',_addr:'주소',_room:'구조'}[k];const v=(r.extra||{})[ek]??'';return `<td data-exk="${ek}">${esc(v)}</td>`}if(k==='_extra'){const e=exShown(r.extra,r.category).map(([a,b])=>`${a}: ${b}`).join(' · ');return `<td class="memo mut" title="${esc(e)}">${esc(e)}</td>`}if(k==='_avail')return `<td>${avHtml(r._avail)}${/급매/.test((r.deal||'')+(r._avail||''))?'<span class="gm">급매</span>':''}${(r.extra||{})['전속']?'<span class="jsk">전속</span>':''}</td>`;if(k==='_lease'){const t=leaseFor(r);return t?`<td class="${t.old?'mut':''}" title="${esc(t.tip)}">${t.html}</td>`:'<td></td>'}if(k==='_rtx'){const t=RTIDX?rtFor(r):{};return `<td title="${t.exact?.length||0}건">${esc(t.last||'')}</td>`}if(k==='_rta'){const t=RTIDX?rtFor(r):{};return `<td class="mut" title="최근 1년 ${t.n1||0}건 중간값">${esc(t.sum||'')}</td>`}if(k==='_mk')return `<td><button type="button" class="b mk-act" data-mk="${r.id}">처리</button></td>`;if(k==='category')return `<td><b>${esc(r.category||'오피스텔')}</b></td>`;if(k==='_chk'){const a=r._age,c=a==null?'':a>30?'age3':a>14?'age2':a>7?'age1':'';return `<td class="mut ${c}">${r._chk?r._chk.slice(2).replace(/-/g,'.'):''}${(r.extra||{})['광고근거']?.chk===r._chk&&r._chk?` <span title="${esc(r.extra['광고근거'].by+' · '+r.extra['광고근거'].ev)}">📢</span>`:''}${a!=null&&a>7?` <small>${a}일</small>`:''}${a!=null&&a>=14?` <button type="button" class="ok-btn" data-ok="${r.id}" title="지금도 가능한 것 확인함 → 오늘 날짜로 갱신">✔</button>`:''}</td>`}
-  if(k==='_log')return `<td class="mut" title="${esc((r.log_txt||'').slice(0,300))}">${r.log_n?`💬${r.log_n} ${String(r.log_last||'').slice(2,10)}`:''}</td>`;let v=k==='_ask'?askPrice(r):k==='dong'?dongT(r[k]):k==='ho'?hoT(r[k]):r[k];if(['cur_deposit'].includes(k))v=won(v);if(k==='manki')v=r.manki?`${mkT(r.manki)} ${ddHtml(r.manki)}`:'';else v=k==='_ask'?esc(v):esc(v);
+  if(k==='_log')return `<td class="mut" title="${esc((r.log_txt||'').slice(0,300))}">${r.log_n?`💬${r.log_n} ${String(r.log_last||'').slice(2,10)}`:''}</td>`;let v=k==='_ask'?askPrice(r):k==='dong'?dongT(r[k]):k==='ho'?hoT(r[k]):r[k];if(['cur_deposit'].includes(k))v=won(v);if(k==='manki')v=r.manki?`${mkT(r.manki,r)} ${ddHtml(r.manki,r)}`:'';else v=k==='_ask'?esc(v):esc(v);
   return `<td ${INLINE.includes(k)?`data-ek="${k}"`:''} class="${t||''} ${k==='memo'?'memo':''}" ${k==='memo'?`title="${esc(r.memo)}"`:''}>${v??''}${k==='ho'?ourHtml(r)+ownHtml(r)+telChkHtml(r):''}</td>`}).join('')}</tr>`;
  const tb=el.querySelector('tbody');lazyMore(el,tb,rs,rowHtml);
  el.querySelectorAll('th').forEach(th=>th.onclick=()=>{const k=th.dataset.k==='_ask'?'sale':th.dataset.k;setSort({k,d:srt.k===k?-srt.d:1});rerender()});
@@ -1227,7 +1227,7 @@ function renderCards(rs,EL){EL=EL||$('#list');const tel=r=>{const m=String(r.own
  const cardHtml=r=>{const e=r.extra||{},tn=tel(r),fl=flTxt(r),ls=CAT==='아파트'&&typeof leaseFor==='function'?leaseFor(r):null;
   return `<div class="mc g-${esc((r._avs||[r._avail])[0])}" data-id="${r.id}"><div class="l1">${esc(unitName(r))}${r.typ?` <span class="mut" style="font-weight:500">· ${esc(r.typ)}</span>`:''} ${avHtml(r._avail)}${/급매/.test((r.deal||'')+(r._avail||''))?'<span class="gm">급매</span>':''}${(r.extra||{})['전속']?'<span class="jsk">전속</span>':''}${ourHtml(r)}</div>
   <div class="l2"><span class="dl">${esc(r.deal||'')}</span>${esc(big(r))}</div>
-  <div class="l3">${[r.pyeong!=null&&r.pyeong!==''?`${r.pyeong}평`:'',fl,r.direction?`${r.direction}향`:'',r.manki?`만기 ${mkT(r.manki)}`:'',e['중도퇴실']?`<b style="color:#c0392b">${esc(e['중도퇴실'])}${(()=>{const d=e['퇴실일']&&e['퇴실일']!=='협의'?e['퇴실일']:'',h=e['퇴실협의']||e['퇴실일']==='협의';return d||h?' '+esc((d+(h?' 협의':'')).trim()):''})()}</b>`:'',ls?'신고 '+ls.html:''].filter(Boolean).join(' · ')}</div>
+  <div class="l3">${[r.pyeong!=null&&r.pyeong!==''?`${r.pyeong}평`:'',fl,r.direction?`${r.direction}향`:'',r.manki?`만기 ${mkT(r.manki,r)}`:'',e['중도퇴실']?`<b style="color:#c0392b">${esc(e['중도퇴실'])}${(()=>{const d=e['퇴실일']&&e['퇴실일']!=='협의'?e['퇴실일']:'',h=e['퇴실협의']||e['퇴실일']==='협의';return d||h?' '+esc((d+(h?' 협의':'')).trim()):''})()}</b>`:'',ls?'신고 '+ls.html:''].filter(Boolean).join(' · ')}</div>
   <div class="l4"><span>${esc(r.owner||'')}</span>${tn?`<a href="tel:${tn}" class="mtel">📞 전화</a>`:''}</div>
   ${lastLog(r)?`<div class="l5">💬 ${esc(lastLog(r))}</div>`:''}</div>`};
  EL.innerHTML='<div></div>'+(rs.length>1500?'<p class="mut">1,500건까지만 표시합니다. 검색으로 좁혀 주세요.</p>':'');
@@ -1981,7 +1981,7 @@ async function memOpen(){
  nav.querySelectorAll('button[data-t]').forEach(b=>b.addEventListener('click',()=>setTimeout(sync,0)));
  document.addEventListener('click',e=>{if(menu&&!menu.contains(e.target))closeMenu()});addEventListener('resize',closeMenu);
  // 만기 임박(1개월 내·지남) 건수 배지
- const badge=()=>{try{if(typeof ROWS==='undefined'||!ROWS.length)return;let n=0;ROWS.forEach(r=>{const d=mkd(r.manki);if(d!=null&&d<=31&&d>=-31)n++});window.__mk=n;const t=gb[0].querySelector('.tbadge');t.textContent=n;t.hidden=!n}catch(e){}};
+ const badge=()=>{try{if(typeof ROWS==='undefined'||!ROWS.length)return;let n=0;ROWS.forEach(r=>{const d=mkd(r.manki,r);if(d!=null&&d<=31&&d>=-31)n++});window.__mk=n;const t=gb[0].querySelector('.tbadge');t.textContent=n;t.hidden=!n}catch(e){}};
  setInterval(badge,5000);setTimeout(badge,1500);sync()})();
 
 // ---- 11/17 날짜 선택 달력: 마우스 휠로 월 이동, 년·월 선택 ----
@@ -2359,7 +2359,7 @@ async function openDrawer(id,tpl){if(FORM0!==null&&$('#drawer').classList.contai
   const tel=k==='owner_tel'||k==='tenant_tel'?(String(v).match(/0\d{1,2}[\d\- ]{7,10}\d/)||[''])[0]:'';
   const extra=tel?`<span class="telb"><a class="b" href="tel:${tel.replace(/\D/g,'')}">📞 전화</a><button class="b" type="button" onclick="navigator.clipboard.writeText('${tel}').then(()=>toast('번호를 복사했어요')).catch(()=>prompt('번호','${tel}'))">복사</button></span>`:'';
   const lab=`<label class="${WIDE[k]||''} ${String(k==='ad'?(String(v).split(', ').filter(x=>AD_OK.includes(x)).join('')):v).trim()===''?'emp':''}">${({co_office:'공동중개부동산',pyeong:cat==='아파트'?'평형(공급)':'평형(전용)',cur_deposit:'보증금(현)',cur_rent:'월세(현)',status:'(현)상태',manki:'만기일',owner_units:'임대인 소유물건',ho:'호실',coagent:'메모',memo:'비고'})[k]||n}${inp}${extra}</label>`;
-  if(k==='manki')return lab.replace(/<\/label>$/,'<button type="button" class="b" data-renew style="margin-top:4px" title="만기일을 다음 해로 넘기고 계약 연장으로 표시해요">🔁 갱신 (+1년)</button><span class="mut" style="font-size:12px">월만 알면 1일로 넣어요 (\'○월\'로 보여요)</span></label>')+`<label class="${E['중도퇴실']?'':'emp'}">중도퇴실여부<select class="exk-in" data-key="중도퇴실"><option value=""></option>${EARLY.map(o=>`<option ${o===(E['중도퇴실']||'')?'selected':''}>${o}</option>`).join('')}</select></label><label class="${E['퇴실일']||E['퇴실협의']?'':'emp'}">중도퇴실날짜<span style="display:flex;align-items:center;gap:8px;font-weight:400">${dtBox('id="ts-in" data-key="퇴실일"',E['퇴실일']&&E['퇴실일']!=='협의'?E['퇴실일']:'','exk-in','width:auto')}<span style="white-space:nowrap;display:inline-flex;align-items:center;gap:3px"><input type="checkbox" id="ts-hy" ${E['퇴실협의']||E['퇴실일']==='협의'?'checked':''} onchange="document.getElementById('ts-hv').value=this.checked?'Y':''"> 협의</span><input type="hidden" class="exk-in" data-key="퇴실협의" id="ts-hv" value="${E['퇴실협의']||E['퇴실일']==='협의'?'Y':''}"></span></label>`;
+  if(k==='manki')return lab.replace(/<\/label>$/,'<button type="button" class="b" data-renew style="margin-top:4px" title="만기일을 다음 해로 넘기고 계약 연장으로 표시해요">🔁 갱신 (+1년)</button><span class="mut" style="font-size:12px">월만 알면 261200 처럼 넣어요 (\'○월\'로 보여요) · 진짜 1일이면 아래 "정확한 1일" 선택</span></label>')+`<label class="${E['만기정확']?'':'emp'}">1일 만기 확정<select class="exk-in" data-key="만기정확"><option value=""></option><option ${E['만기정확']?'selected':''}>정확한 1일</option></select></label>`+`<label class="${E['중도퇴실']?'':'emp'}">중도퇴실여부<select class="exk-in" data-key="중도퇴실"><option value=""></option>${EARLY.map(o=>`<option ${o===(E['중도퇴실']||'')?'selected':''}>${o}</option>`).join('')}</select></label><label class="${E['퇴실일']||E['퇴실협의']?'':'emp'}">중도퇴실날짜<span style="display:flex;align-items:center;gap:8px;font-weight:400">${dtBox('id="ts-in" data-key="퇴실일"',E['퇴실일']&&E['퇴실일']!=='협의'?E['퇴실일']:'','exk-in','width:auto')}<span style="white-space:nowrap;display:inline-flex;align-items:center;gap:3px"><input type="checkbox" id="ts-hy" ${E['퇴실협의']||E['퇴실일']==='협의'?'checked':''} onchange="document.getElementById('ts-hv').value=this.checked?'Y':''"> 협의</span><input type="hidden" class="exk-in" data-key="퇴실협의" id="ts-hv" value="${E['퇴실협의']||E['퇴실일']==='협의'?'Y':''}"></span></label>`;
   return lab};
  const exk=k=>`<label class="w2 ${String(E[k]??'').trim()===''?'emp':''}">${esc(k)}<textarea class="exk-in grow" rows="1" data-key="${esc(k)}">${esc(E[k]??'')}</textarea></label>`;
  const sec=(t,html)=>html.replace(/\s/g,'')?`<div class="dsec"><h4>${t}</h4><div class="form">${html}</div></div>`:'';
@@ -2683,8 +2683,8 @@ function callItems(){const by=new Map(ROWS.filter(r=>!(r.extra||{})['전화제�
    for(const id of ids){const r=by.get(id);if(!r)continue;items.push({r,kind:x.kind,p:0,dd:999,tag:x.cat.startsWith('타사')?'타사광고':'허위의심',cand:ids.length>1,q:`다른 부동산이 ${x.kind} ${x.ad_price}로 광고 중${x.comp_low_agent?` (${x.comp_low_agent.split(',')[0]} 등)`:''} → 우리한테도 내놓을지${ids.length>1?` · 같은 층 후보 ${ids.length}곳 중 하나`:''}`,link:x.ad_link})}}
   else if(x.cat==='광고누락'&&x.id&&by.get(x.id))items.push({r:by.get(x.id),kind:x.kind,p:2,dd:999,tag:'광고누락',q:`${x.kind} 아직 가능한지 (네이버에 우리 광고 없음)`});
   else if(x.cat==='가격다름'&&x.id&&by.get(x.id))items.push({r:by.get(x.id),kind:x.kind,p:2,dd:999,tag:'가격다름',q:`${x.kind} 가격 ${x.ad_price} 맞는지 (장부 ${x.ledger_price||'-'})`,link:x.ad_link})}
- for(const r of ROWS){const d=mkd(r.manki);if(d==null||d<-31||d>31)continue;const e=r.extra||{};if(e['전화제외'])continue;if(e['중도퇴실']==='계약 연장')continue;
-  const md=mkMon(r.manki)?+r.manki.slice(5,7)+'월':r.manki.slice(5).replace('-','/').replace(/^0/,'').replace('/0','/');items.push({r,p:1,dd:d,tag:d<0?'만기지남':'만기',q:`만기 ${md}${mkMon(r.manki)&&d>=0?'':` (${d<0?'D+'+(-d):'D-'+d})`}${e['중도퇴실']?' · '+e['중도퇴실']:''} → 재계약/퇴실 여부, 다시 내놓을지`})}
+ for(const r of ROWS){const d=mkd(r.manki,r);if(d==null||d<-31||d>31)continue;const e=r.extra||{};if(e['전화제외'])continue;if(e['중도퇴실']==='계약 연장')continue;
+  const md=mkMon(r.manki,r)?+r.manki.slice(5,7)+'월':r.manki.slice(5).replace('-','/').replace(/^0/,'').replace('/0','/');items.push({r,p:1,dd:d,tag:d<0?'만기지남':'만기',q:`만기 ${md}${mkMon(r.manki,r)&&d>=0?'':` (${d<0?'D+'+(-d):'D-'+d})`}${e['중도퇴실']?' · '+e['중도퇴실']:''} → 재계약/퇴실 여부, 다시 내놓을지`})}
  {const gm=new Map();for(const r of ROWS){if((r.extra||{})['전화제외'])continue;const k=callKey(r);if(!k)continue;if(!gm.has(k))gm.set(k,[]);gm.get(k).push(r)}
   const cand=[],nowT=Date.now();for(const [k,rs] of gm){const lt=rs.reduce((m,r)=>(r.log_last||'')>m?(r.log_last||''):m,'');const days=lt?Math.floor((nowT-new Date(lt.replace(' ','T')+':00+09:00'))/864e5):9999;if(days<90)continue;cand.push({rs,days})}
   cand.sort((a,b)=>b.rs.length-a.rs.length||b.days-a.days);for(const c of cand.slice(0,80))for(const r of c.rs.slice(0,6))items.push({r,p:3,dd:999,tag:'장기 미연락',q:`마지막 상담 기록 ${c.days>=9999?'없음':Math.round(c.days/30)+'개월 전'} → 임대·매매 가능한 호실이 있는지 안부 겸 확인`})}
@@ -2743,11 +2743,11 @@ async function renderCall(){if(!RECON){$('#call').innerHTML='<p class="mut">불�
  document.querySelectorAll('#call details[data-d]').forEach(d=>d.addEventListener('toggle',()=>{d.open?CALLOPEN.add(d.dataset.d):CALLOPEN.delete(d.dataset.d)}));
  qaCall('[data-sms]').forEach(b=>b.onclick=async e=>{e.stopPropagation();const c=cards0.find(x=>x.k===b.dataset.sms);if(!c)return;
   const nm0=(c.names[0]||'').match(/[가-힣]{2,4}/),nm=nm0?nm0[0]:'',us=c.rs.map(x=>unitName(x.r)),wh=us[0]+(us.length>1?` 외 ${us.length-1}건`:'');
-  const mq=c.rs.flatMap(x=>x.qs).find(q=>q.p===1),mr=mq&&c.rs.find(x=>x.qs.includes(mq)).r,md=mr&&mr.manki?`${+mr.manki.slice(5,7)}월${mkMon(mr.manki)?'':` ${+mr.manki.slice(8,10)}일`}`:'';
+  const mq=c.rs.flatMap(x=>x.qs).find(q=>q.p===1),mr=mq&&c.rs.find(x=>x.qs.includes(mq)).r,md=mr&&mr.manki?`${+mr.manki.slice(5,7)}월${mkMon(mr.manki,mr)?'':` ${+mr.manki.slice(8,10)}일`}`:'';
   let tp={};try{tp=((await api('/api/sms_tpl_get'))||{}).tpl||{}}catch(_){}
-  const dd0=mr&&mr.manki?Math.round((new Date(mkEnd(mr.manki)+'T00:00:00')-new Date(new Date().toDateString()))/864e5):null;
+  const dd0=mr&&mr.manki?Math.round((new Date(mkEnd(mr.manki,mr)+'T00:00:00')-new Date(new Date().toDateString()))/864e5):null;
   let def=(mq?(tp.omk2||SMS_DEF.omk2):(tp.oask||SMS_DEF.oask));
-  if(mq){if(dd0!=null&&dd0>=15)def=def.replace(/\{개월\}/g,Math.max(1,Math.round(dd0/30)));else def=def.replace(/\{개월\}개월 후(입니다)?/g,(mkMon(mr.manki)&&dd0>=0?`${md}입니다`:`${md}(${dd0<0?'지남':'D-'+dd0})입니다`)).replace(/\{개월\}/g,'')}
+  if(mq){if(dd0!=null&&dd0>=15)def=def.replace(/\{개월\}/g,Math.max(1,Math.round(dd0/30)));else def=def.replace(/\{개월\}개월 후(입니다)?/g,(mkMon(mr.manki,mr)&&dd0>=0?`${md}입니다`:`${md}(${dd0<0?'지남':'D-'+dd0})입니다`)).replace(/\{개월\}/g,'')}
   def=def.replace(/\{이름\}님 ?/g,nm?nm+'님 ':'').replace(/\{이름\}/g,nm).replace(/\{물건\}/g,wh).replace(/\{날짜\}/g,md);
   const tx=await textDlg(`💬 문자 보내기 → ${nm||c.names[0]||''} ${c.tel}\n(누르면 바로 발송돼요)`,def,'📨 문자 보내기');if(tx==null)return;const t=tx.trim();if(!t)return;
   const lb=mq?'만기일 안내':'가능여부 확인';try{let ch='';try{ch=localStorage.smch||''}catch(_){}await api('/api/sms_send',{method:'POST',body:JSON.stringify({phone:'',to:c.tel.replace(/\D/g,''),text:t,ch,lids:c.rs.map(x=>x.r.id),nm,wh,lb})});
@@ -2856,7 +2856,7 @@ async function renderSise(){
  const rows=Object.values(G).sort((p,q)=>p.dj<q.dj?-1:p.dj>q.dj?1:p.a-q.a);
  $('#sise').innerHTML=rows.length?`<table><thead><tr><th>단지</th><th class="n">전용㎡(평)</th><th class="n">매매</th><th class="n">전세</th><th class="n">월세 보증/월</th></tr></thead><tbody>${rows.map(g=>`<tr style="cursor:default"><td>${esc(g.dj)}</td><td class="n">${g.a}㎡ (${(g.a/3.3058).toFixed(1)}평)</td>${cell(g.t.매매,'매매')}${cell(g.t.전세,'전세')}${cell(g.t.월세,'월세')}</tr>`).join('')}</tbody></table>`:'<div class="empty">최근 6개월 신고가 없어요</div>'}
 let MKCAT=new Set(),MKSORT={k:'manki',d:1};
-function renderManki(){ROWS.forEach(derive);const b=r=>{const d=mkd(r.manki);if(d==null)return null;if(d<0){if(['만기 퇴실','중도퇴실 완료'].includes((r.extra||{})['중도퇴실']))return null;return d>=-180?'만기지남':null}if(d<=31)return'1개월내';if(d<=92)return'3개월내';if(d<=184)return'6개월내';return null};
+function renderManki(){ROWS.forEach(derive);const b=r=>{const d=mkd(r.manki,r);if(d==null)return null;if(d<0){if(['만기 퇴실','중도퇴실 완료'].includes((r.extra||{})['중도퇴실']))return null;return d>=-180?'만기지남':null}if(d<=31)return'1개월내';if(d<=92)return'3개월내';if(d<=184)return'6개월내';return null};
  const MC=['오피스텔','아파트','상가','오피스','주택·빌딩·토지'];const cc={};ROWS.forEach(r=>{if(b(r)){const c=r.category||'오피스텔';cc[c]=(cc[c]||0)+1}});
  $('#manki-cat').innerHTML=MC.map(c=>`<span class="chip ${MKCAT.has(c)?'on':''}" data-v="${esc(c)}">${esc(c)}<i>${cc[c]||0}</i></span>`).join('');
  $('#manki-cat').querySelectorAll('.chip').forEach(c=>c.onclick=()=>{const v=c.dataset.v;MKCAT.has(v)?MKCAT.delete(v):MKCAT.add(v);renderManki()});
@@ -3735,14 +3735,14 @@ function bulkOpen(id){const r=ROWS.find(x=>x.id===id);if(!r)return;const k=callK
 document.addEventListener('click',e=>{const b=e.target.closest('[data-bulk]');if(!b)return;e.preventDefault();e.stopPropagation();if(typeof CUR!=='undefined'&&CUR&&CUR.id)bulkOpen(CUR.id)},true);
 function mkPop(id){const r=ROWS.find(x=>x.id===id);if(!r)return;const el=document.createElement('div');el.className='mkpop';const td=new Date(TD()+'T00:00:00');
  const nx=n=>{const d=new Date((r.manki||TD())+'T00:00:00');do{d.setFullYear(d.getFullYear()+1)}while(d<=td);for(let i=1;i<n;i++)d.setFullYear(d.getFullYear()+1);return ymd(d)};
- el.innerHTML=`<div><b>${esc(unitName(r))}</b><div class="mut" style="margin:4px 0 10px">만기 ${esc(mkT(r.manki)||'-')} · ${esc(r.tenant||'')}</div>
- <button class="b" data-a="y1">🔁 재계약 1년 → ${mkT(nx(1))}</button><button class="b" data-a="y2">🔁 재계약 2년 → ${mkT(nx(2))}</button>
+ el.innerHTML=`<div><b>${esc(unitName(r))}</b><div class="mut" style="margin:4px 0 10px">만기 ${esc(mkT(r.manki,r)||'-')} · ${esc(r.tenant||'')}</div>
+ <button class="b" data-a="y1">🔁 재계약 1년 → ${mkT(nx(1),r)}</button><button class="b" data-a="y2">🔁 재계약 2년 → ${mkT(nx(2),r)}</button>
  <div style="display:flex;gap:6px;margin:6px 0"><input type="date" id="mk-d" style="flex:1"><button class="b" data-a="d" style="width:auto;margin:0">날짜로 재계약</button></div>
  <button class="b" data-a="out" style="color:#c0392b">🚪 퇴실 확정 (만기 알림에서 뺌)</button><button class="b" data-a="x">닫기</button></div>`;
  document.body.appendChild(el);el.onclick=async e=>{if(e.target===el)return el.remove();const a=e.target.closest('[data-a]');if(!a)return;const k=a.dataset.a;if(k==='x')return el.remove();
   const ex={...(r.extra||{})};let patch={};let msg='';
   if(k==='out'){ex['중도퇴실']='만기 퇴실';ex['퇴실일']=r.manki||TD();msg='퇴실 처리했어요 (만기 알림에서 빠져요)'}
-  else{const nd=k==='y1'?nx(1):k==='y2'?nx(2):document.getElementById('mk-d').value;if(!/^\d{4}-\d\d-\d\d$/.test(nd))return alert('날짜를 골라 주세요');patch.manki=nd;delete ex['퇴실일'];ex['중도퇴실']='계약 연장';msg='재계약 처리 → 새 만기 '+mkT(nd)}
+  else{const nd=k==='y1'?nx(1):k==='y2'?nx(2):document.getElementById('mk-d').value;if(!/^\d{4}-\d\d-\d\d$/.test(nd))return alert('날짜를 골라 주세요');patch.manki=nd;delete ex['퇴실일'];ex['중도퇴실']='계약 연장';msg='재계약 처리 → 새 만기 '+mkT(nd,r)}
   try{await api('/api/listings',{method:'POST',body:JSON.stringify({id:r.id,category:r.category,...patch,extra:Object.keys(ex).length?ex:null})});Object.assign(r,patch,{extra:ex});delete r._d;derive(r);el.remove();toast(msg);renderManki()}catch(err){alert('저장 실패: '+err.message)}}}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-renew]');if(!b)return;e.preventDefault();e.stopPropagation();const body=b.closest('#d-body')||document,mi=body.querySelector('[data-k="manki"]');if(!mi)return;const v=(mi.value||'').trim();if(!/^\d{4}-\d\d-\d\d$/.test(v))return alert('만기일을 먼저 입력해 주세요 (예: 2026-12-06)');
  const td=new Date(TD()+'T00:00:00'),d=new Date(v+'T00:00:00'),m0=d.getMonth();do{d.setFullYear(d.getFullYear()+1);if(d.getMonth()!==m0)d.setDate(0)}while(d<=td);const nv=ymd(d);
@@ -3755,7 +3755,7 @@ document.addEventListener('click',e=>{const o=e.target.closest('[data-ok]');if(o
 const fresh=t=>{const m=/(\d\d)-(\d\d) (\d\d):(\d\d)/.exec(t||'');if(!m)return null;const d=new Date(new Date().getFullYear(),+m[1]-1,+m[2],+m[3],+m[4]);if(d>new Date())d.setFullYear(d.getFullYear()-1);return (Date.now()-d)/36e5};
 window.renderToday=async function(){const T=document.getElementById('t-today');if(!T)return;if(typeof ROWS==="undefined"||!ROWS.length){T.innerHTML='<div class="mut" style="padding:20px">불러오는 중…</div>';return}
  ROWS.forEach(derive);const today=TD();
- const mk={p:0,m1:0,m3:0};ROWS.forEach(r=>{const d=mkd(r.manki);if(d==null||r.category==='휴지통')return;if(d<0){if(['만기 퇴실','중도퇴실 완료'].includes((r.extra||{})['중도퇴실']))return;if(d>=-180)mk.p++}else if(d<=31)mk.m1++;else if(d<=92)mk.m3++});
+ const mk={p:0,m1:0,m3:0};ROWS.forEach(r=>{const d=mkd(r.manki,r);if(d==null||r.category==='휴지통')return;if(d<0){if(['만기 퇴실','중도퇴실 완료'].includes((r.extra||{})['중도퇴실']))return;if(d>=-180)mk.p++}else if(d<=31)mk.m1++;else if(d<=92)mk.m3++});
  const st={};let stn=0,skel=0;ROWS.forEach(r=>{if(r.category==='휴지통')return;if(r._skel)skel++;if(isAvail(r.title)&&(r._age==null||r._age>=14)){const c=r.category||'오피스텔';st[c]=(st[c]||0)+1;stn++}});
  const card=(cls,lab,n,sub,go)=>`<div class="tc ${cls}" data-go="${go}"><span class="mut">${lab}</span><b class="n">${n}</b><small>${sub}</small></div>`;
  const sec=(t,d)=>`<div style="margin:18px 0 8px;padding:8px 12px;border-left:5px solid #E4742C;background:#fff0e5;border-radius:8px"><b style="font-size:16px">${t}</b> <span class="mut" style="font-size:12.5px">${d}</span></div>`;
@@ -3846,7 +3846,7 @@ window.contractOpen=async function(phone,step,host){let T,L=[];try{T=(await api(
  const hn=v=>{const m=String(v||'').match(/[가-힣]{2,4}/);return m?m[0]:''};
  const remind=()=>{const keys=RK[cur],k=keys.some(x=>x[0]===rk)?rk:keys[0][0];rk=k;const d=k.startsWith('cd')?dv.cd:k==='mid3'?dv.mid:k==='mk2'?endDate():F('잔금일'),tm=k.startsWith('cd')?dv.cdt:(k==='bal3'||k==='mv1')?dv.balt:'',nm=who==='o'?hn(r&&r.owner):name,key=(who==='o'?'o':'')+k;
   let t=TPL[key]||SMS_DEF[key]||TPL[k]||SMS_DEF[k]||'';if(!nm)t=t.replace('{이름}님 ','').replace('{이름}님','');const ok=/^\d{4}-\d\d-\d\d$/.test(d||''),x=ok?new Date(d+'T00:00:00'):null,n=ok?Math.round((x-new Date(new Date().toDateString()))/864e5):null;
-  const v={이름:nm,손님:name,물건:F('물건'),날짜:ok?(x.getMonth()+1)+'월'+(k==='mk2'&&x.getDate()===1&&d===String(r&&r.manki||'').slice(0,10)?'':' '+x.getDate()+'일'+(tm?' '+tm:'')):'',일수:n==null?'':String(n),개월:n==null?'':String(Math.max(1,Math.round(n/30))),거래:dv.tp||'',금액:dv.amt||'',계약일:dv.cd?kd(dv.cd):'',입주일:F('잔금일')?kd(F('잔금일')):''};
+  const v={이름:nm,손님:name,물건:F('물건'),날짜:ok?(x.getMonth()+1)+'월'+(k==='mk2'&&x.getDate()===1&&!(r&&r.extra&&r.extra['만기정확'])&&d===String(r&&r.manki||'').slice(0,10)?'':' '+x.getDate()+'일'+(tm?' '+tm:'')):'',일수:n==null?'':String(n),개월:n==null?'':String(Math.max(1,Math.round(n/30))),거래:dv.tp||'',금액:dv.amt||'',계약일:dv.cd?kd(dv.cd):'',입주일:F('잔금일')?kd(F('잔금일')):''};
   return String(t).replace(/\{이름\}/g,nm).replace(/\{([^{}]+)\}/g,(m,key)=>v[key]?v[key]:m)};
  const make=w=>{if(RK[cur]){who=w||'g';return remind()}if(cur==='prep')return T.prep[prepK]||'';if(cur==='terms')return clauses();
   if(cur==='fee'){const t=T.fee[feeK]||{},n=+String(fee).replace(/\D/g,'')||0,vat=Math.round(n*.1),v={물건:F('물건'),수수료:n?n.toLocaleString():'',부가세:n?vat.toLocaleString():'',총액:n?(n+vat).toLocaleString():'',계좌:t.acct};return String(t.msg||'').replace(/\{([^{}]+)\}/g,(m,k)=>v[k]?v[k]:m)}
@@ -3942,7 +3942,7 @@ function items(tpl){const out=[],today=new Date(new Date().toDateString()),from=
    out.push({key:`${k}:${ph}:${v[f]}`,send,grp,label,k,who:'임차인',name:nm,to:ph,unit,phone:ph,text:text(k,false,nm,unit,when,n,'')});
    const on=nums(r&&r.owner_tel)[0];if(on){const o=hn(r.owner);out.push({key:`o${k}:${ph}:${v[f]}`,send,grp,label,k,who:'임대인',name:o,to:on,unit,phone:ph,text:text(k,true,o,unit,when,n,'')})}}}
  for(const r of ROWS){const d=D(String(r.manki||'').slice(0,10));if(!d||d<today)continue;const send=new Date(d.getFullYear(),d.getMonth()-2,1);send.setDate(Math.min(d.getDate(),new Date(d.getFullYear(),d.getMonth()-1,0).getDate()));if(send<from||send>to)continue;const unit=unitName(r);
-  for(const [pre,who,tel,nf] of [['','임차인',r.tenant_tel,r.tenant],['o','임대인',r.owner_tel,r.owner]]){const n=nums(tel)[0];if(!n)continue;const nm=hn(nf);out.push({key:`${pre}mk2:${r.id}:${String(r.manki).slice(0,10)}`,send,grp:'만기',label:'만기 2개월 전',k:'mk2',who,name:nm,to:n,unit,lid:r.id,text:text('mk2',!!pre,nm,unit,d.getDate()===1?(d.getMonth()+1)+'월':md(d),'',2)})}}
+  for(const [pre,who,tel,nf] of [['','임차인',r.tenant_tel,r.tenant],['o','임대인',r.owner_tel,r.owner]]){const n=nums(tel)[0];if(!n)continue;const nm=hn(nf);out.push({key:`${pre}mk2:${r.id}:${String(r.manki).slice(0,10)}`,send,grp:'만기',label:'만기 2개월 전',k:'mk2',who,name:nm,to:n,unit,lid:r.id,text:text('mk2',!!pre,nm,unit,d.getDate()===1&&!(r.extra&&r.extra['만기정확'])?(d.getMonth()+1)+'월':md(d),'',2)})}}
  return out.sort((a,b)=>a.send-b.send||a.unit.localeCompare(b.unit,'ko',{numeric:true}))}
 window.smsBoxOpen=async function(){const el=simpleModal('📨 문자함','<div id="sb-b" class="mut">불러오는 중…</div>');el.querySelector('.box').style.cssText+=';width:min(980px,96vw)';const B=el.querySelector('#sb-b');
  let tpl={},marks={};try{await ensureCS(true);tpl=((await api('/api/sms_tpl_get'))||{}).tpl||{};marks=(await api('/api/smsmark_list'))||{}}catch(e){B.textContent='불러오지 못했어요: '+e.message;return}
@@ -3969,7 +3969,7 @@ window.smsBoxOpen=async function(){const el=simpleModal('📨 문자함','<div i
 const ST=[['av','가능','#E4742C','#fff'],['due','만기 90일 안','#f6c1b8','#7a1f10'],['js','전세 거주','#cfe0fa','#173f73'],['ws','월세 거주','#d5edd2','#1f5a22'],['in','입주(자가 등)','#e6d9f5','#4b2a73'],['em','공실','#fbe9a6','#6a5200'],['no','정보 없음','#eee8e3','#8a8078']];
 const SM=Object.fromEntries(ST.map(x=>[x[0],x]));
 const days=s=>/^\d{4}-\d\d-\d\d/.test(s||'')?Math.round((new Date(s.slice(0,10)+'T00:00:00')-new Date(new Date().toDateString()))/864e5):null;
-function stOf(r){if(isAvail(r.title))return'av';const d=days(mkEnd(r.manki));if(d!=null&&d>=0&&d<=90)return'due';const s=String(r.status||'');if(/전세/.test(s))return'js';if(/월세/.test(s))return'ws';if(/입주/.test(s))return'in';if(/공실/.test(s)&&!/없음/.test(s))return'em';return'no'}
+function stOf(r){if(isAvail(r.title))return'av';const d=days(mkEnd(r.manki,r));if(d!=null&&d>=0&&d<=90)return'due';const s=String(r.status||'');if(/전세/.test(s))return'js';if(/월세/.test(s))return'ws';if(/입주/.test(s))return'in';if(/공실/.test(s)&&!/없음/.test(s))return'em';return'no'}
 const num=r=>{const m=/^\s*(\d{3,4})\s*호?/.exec(String(r.ho||''));return m?+m[1]:null};
 const gkey=r=>r.danji==='기타'?String(r.dong||'기타'):String(r.danji||'');
 window.boardOpen=function(){let cat=localStorage.bdCat||'오피스텔',dj=localStorage.bdDj||'',only='';
