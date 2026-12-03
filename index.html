@@ -952,7 +952,7 @@ async function api(u, o = {}) {
   }
 }
 </script>
-<style>#tabs button[data-t=io],#tg{display:none}</style><meta name="jei-build" content="1796275636"></head><body>
+<style>#tabs button[data-t=io],#tg{display:none}</style><meta name="jei-build" content="1796277677"></head><body>
 <style>
 /* 11/27 디자인 5번(주황) — 아래는 주간모드, 야간모드는 맨 끝 theme 스크립트가 이 색들을 어둡게 바꿔 줌 */
 :root{--navy:#231916;--gold:#E4742C;--gold2:#B4541A;--acc:#B4541A;--bg:#f8f5f3;--line:#e9e0da}
@@ -1561,7 +1561,7 @@ function csMatchBind(phone){const M=document.getElementById('cs-match');if(!M)re
  let T;const draw=()=>{clearTimeout(T);T=setTimeout(()=>renderMatch(M,live()),150)};
  ['cs-deal','cs-dep','cs-rent','cs-note','cs-cat'].forEach(i=>{const e=document.getElementById(i);if(e){e.addEventListener('input',draw);e.addEventListener('change',draw)}});
  const o=document.getElementById('cs-one');if(o){const set=(i,x)=>{const e=document.getElementById(i);if(e&&x!=null&&x!==''){e.value=x;e.dispatchEvent(new Event('input',{bubbles:true}))}};
-  o.addEventListener('input',()=>{const p=parseOne(o.value);set('cs-name',p.name);set('cs-ph',p.ph);if(p.deal){const sel=document.getElementById('cs-deal');if([...sel.options].some(x=>x.value===p.deal)){sel.value=p.deal;sel.dispatchEvent(new Event('change',{bubbles:true}))}}set('cs-move',p.move);set('cs-dep',p.dep);set('cs-rent',p.rent);set('cs-note',[p.region,p.py].filter(Boolean).join(' '));
+  o.addEventListener('input',()=>{const p=parseOne(o.value);set('cs-name',p.name);set('cs-ph',p.ph);if(p.deal){const sel=document.getElementById('cs-deal');if(sel&&['매매','전세','월세','전세,월세'].includes(p.deal)){sel.value=p.deal;sel.dispatchEvent(new Event('input',{bubbles:true}));sel.dispatchEvent(new Event('change',{bubbles:true}))}}set('cs-move',p.move);set('cs-dep',p.dep);set('cs-rent',p.rent);set('cs-note',[p.region,p.py].filter(Boolean).join(' '));
    document.getElementById('cs-one-pv').innerHTML=[['이름',p.name],['☎',p.ph&&p.ph.replace(/(\d{3})(\d{3,4})(\d{4})/,'$1-$2-$3')],['거래',p.deal],['보증금·예산',p.dep],['월세',p.rent],['평형',p.py],['입주',p.move],['지역·메모',p.region]].filter(x=>x[1]).map(x=>`<span class="pc">${x[0]} ${esc(x[1])}</span>`).join('')});
   o.addEventListener('keydown',e=>{if(e.key==='Enter')e.preventDefault()})}
  draw()}
@@ -2213,7 +2213,7 @@ async function drawCSDetail(phone,fromPop){CSP=phone;const el=$('#cs-detail');if
   <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px;align-items:end">
   <label>손님 이름 <span class="mut">(손님 페이지엔 '김○○ 님')</span><input id="cs-name" value="${esc(name)}" style="width:100%"></label>
   ${phone?'':`<label>전화번호 <b style="color:var(--acc,#c00)">필수</b><input id="cs-ph" inputmode="tel" placeholder="010-1234-5678" style="width:100%"></label>`}
-  ${phone?`<input type="hidden" id="cs-cat" value="${esc(csLast(L,'cat'))}">`:`<label>희망분류<select id="cs-cat" style="width:100%">${['',...CS_CATS].map(v=>`<option value="${v}" ${v&&v===csLast(L,'cat')?'selected':''}>${v||'-'}</option>`).join('')}</select></label>`}<label>희망거래유형<select id="cs-deal" style="width:100%">${['','매매','전세','월세','전세,월세'].map(v=>`<option value="${v}" ${v===(live?.want_deal||last('want_deal'))?'selected':''}>${v||'-'}</option>`).join('')}</select></label>
+  ${phone?`<input type="hidden" id="cs-cat" value="${esc(csLast(L,'cat'))}">`:`<label>희망분류<select id="cs-cat" style="width:100%">${['',...CS_CATS].map(v=>`<option value="${v}" ${v&&v===csLast(L,'cat')?'selected':''}>${v||'-'}</option>`).join('')}</select></label>`}<label>희망거래유형<span class="dealchk" style="display:flex;gap:12px;align-items:center;height:34px"><input type="text" id="cs-deal" hidden value="${esc(String(live?.want_deal||last('want_deal')||'').replace(/\s/g,''))}">${['매매','전세','월세'].map(v=>`<label style="display:inline-flex;align-items:center;gap:4px;font-weight:600;margin:0"><input type="checkbox" class="dealck" value="${v}" style="width:auto;margin:0"> ${v}</label>`).join('')}</span></label>
   ${phone?'':`<label>담당자 <select id="cs-staff" style="width:100%"><option value="">-</option>${CS_STAFF.map(t=>`<option>${t}</option>`).join('')}</select></label>
   <label>단계 <select id="cs-stage" style="width:100%">${CS_STAGES.map(t=>`<option>${t}</option>`).join('')}</select></label>
   <label id="cs-stl" hidden>계약 매물 <input id="cs-stq" list="cs-stq-dl" placeholder="단지 동 호" style="width:100%"><datalist id="cs-stq-dl"></datalist></label>`}
@@ -2252,7 +2252,7 @@ ${phone?'':`<div class="csec"><h4>👤 손님 정보·조건</h4><div style="dis
  const recRow=(r,on)=>`<div style="display:flex;gap:8px;align-items:center;padding:6px 8px;border-bottom:1px solid var(--line)${on?';background:#fff8dc':''}"><span data-recopen="${r.id}" style="flex:1;cursor:pointer"><b>${esc(cpUnit(r))}</b> <span class="mut">${esc([r.typ,r.pyeong?r.pyeong+'평':'',r.direction].filter(Boolean).join(' · '))}</span></span><span style="font-weight:800">${esc(askPrice(r))}</span><button class="b${on?'':' p'}" data-rectog="${r.id}">${on?'빼기':'담기'}</button></div>`;
  window.__csDrawB=drawB;drawB();
  {let T2;const dr=()=>{clearTimeout(T2);T2=setTimeout(drawRec,150)};['cs-deal','cs-dep','cs-rent','cs-note','cs-cat'].forEach(i=>{const e=document.getElementById(i);if(e){e.addEventListener('input',dr);e.addEventListener('change',dr)}});window.__csRec=drawRec}
- csMatchBind(phone);const csF=()=>({nm:$('#cs-name').value.trim(),move_in:$('#cs-move').value.trim(),deal:$('#cs-deal').value,deposit:$('#cs-dep').value.trim(),rent:$('#cs-rent').value.trim(),memo:last('agent_memo'),note:$('#cs-note').value.trim()});const F0=phone?csF():{};
+ (()=>{const h=$('#cs-deal'),cks=[...el.querySelectorAll('.dealck')];const sync=()=>{const v=h.value.split(',');cks.forEach(c=>c.checked=v.includes(c.value))};sync();h.addEventListener('input',sync);cks.forEach(c=>c.addEventListener('change',()=>{h.value=cks.filter(x=>x.checked).map(x=>x.value).join(',');h.dispatchEvent(new Event('change',{bubbles:true}));drawRec&&drawRec()}))})();csMatchBind(phone);const csF=()=>({nm:$('#cs-name').value.trim(),move_in:$('#cs-move').value.trim(),deal:$('#cs-deal').value,deposit:$('#cs-dep').value.trim(),rent:$('#cs-rent').value.trim(),memo:last('agent_memo'),note:$('#cs-note').value.trim()});const F0=phone?csF():{};
  el.querySelectorAll('[data-pick-tp]').forEach(b=>b.onclick=()=>{$('#cs-d-tp').value=b.dataset.pickTp;$('#cs-d-amt').value=b.dataset.pickAmt;toast('계약 거래유형·금액을 넣었어요 (저장은 위 [저장])')});
  const dlF=()=>$('#cs-d-bal')?{bal:dtNorm($('#cs-d-bal').value),amt:$('#cs-d-amt').value.trim(),dd:dtNorm($('#cs-d-dd').value),cd:dtNorm($('#cs-d-cd').value),mid:dtNorm($('#cs-d-mid').value),tp:$('#cs-d-tp').value,cdt:$('#cs-d-cdt').value,balt:$('#cs-d-balt').value}:null,D0=dlF();
  el.querySelectorAll('[data-cal]').forEach(b=>b.onclick=()=>{const k=b.dataset.cal,bal=$('#cs-d-bal').value;let d=k==='cd'?$('#cs-d-cd').value:k==='mid'?$('#cs-d-mid').value:bal;if(!d)return alert(k==='cd'?'계약서 작성일을 먼저 넣어 주세요':k==='mid'?'중도금일을 먼저 넣어 주세요':'입주일(잔금일)을 먼저 넣어 주세요');
