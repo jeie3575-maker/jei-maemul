@@ -952,7 +952,7 @@ async function api(u, o = {}) {
   }
 }
 </script>
-<style>#tabs button[data-t=io],#tg{display:none}</style><meta name="jei-build" content="1796290998"></head><body>
+<style>#tabs button[data-t=io],#tg{display:none}</style><meta name="jei-build" content="1796291568"></head><body>
 <style>
 /* 11/27 디자인 5번(주황) — 아래는 주간모드, 야간모드는 맨 끝 theme 스크립트가 이 색들을 어둡게 바꿔 줌 */
 :root{--navy:#231916;--gold:#E4742C;--gold2:#B4541A;--acc:#B4541A;--bg:#f8f5f3;--line:#e9e0da}
@@ -2201,13 +2201,13 @@ function csPagesBind(el,phone){const re=()=>drawCSDetail(phone);
 const MSD={open:null,sc:0};
 document.addEventListener('click',e=>{if(MSD.open&&!e.target.closest('.msd')){MSD.open=null;document.querySelectorAll('.msd-p').forEach(p=>p.hidden=true)}});
 window.addEventListener('scroll',e=>{if(MSD.open&&!(e.target.closest&&e.target.closest('.msd-p'))){MSD.open=null;document.querySelectorAll('.msd-p').forEach(p=>p.hidden=true)}},true);
-function msdHtml(key,items,ph,sm){const on=items.filter(i=>i.on).map(i=>i.t);return `<span class="msd" data-k="${esc(key)}" data-ph="${esc(ph)}"><button type="button" class="msd-b ${sm?'sm':''}"><span class="msd-t">${esc(on.join(', ')||ph)}</span><span class="msd-a">▼</span></button><span class="msd-p" ${MSD.open===key?'':'hidden'}>${items.map(i=>`<label class="msd-i"><input type="checkbox" value="${esc(i.v)}" ${i.on?'checked':''}><span>${esc(i.t)}</span>${i.n!=null?`<i>${i.n}</i>`:''}</label>`).join('')}</span></span>`}
+function msdHtml(key,items,ph,sm){const on=items.filter(i=>i.on&&i.v!=='__all').map(i=>i.t);return `<span class="msd" data-k="${esc(key)}" data-ph="${esc(ph)}"><button type="button" class="msd-b ${sm?'sm':''}"><span class="msd-t">${esc(on.join(', ')||ph)}</span><span class="msd-a">▼</span></button><span class="msd-p" ${MSD.open===key?'':'hidden'}>${items.map(i=>`<label class="msd-i"><input type="checkbox" value="${esc(i.v)}" ${i.on?'checked':''}><span>${esc(i.t)}</span>${i.n!=null?`<i>${i.n}</i>`:''}</label>`).join('')}</span></span>`}
 function msdBind(root,key,onChange){const w=[...root.querySelectorAll('.msd')].find(x=>x.dataset.k===key);if(!w)return;const b=w.querySelector('.msd-b'),p=w.querySelector('.msd-p'),t=w.querySelector('.msd-t');
  const place=()=>{const r=b.getBoundingClientRect();p.style.top=(r.bottom+2)+'px';p.style.left=Math.max(4,Math.min(r.left,innerWidth-p.offsetWidth-8))+'px'};
  b.onclick=e=>{e.preventDefault();e.stopPropagation();const o=p.hidden;document.querySelectorAll('.msd-p').forEach(x=>x.hidden=true);p.hidden=!o;MSD.open=o?key:null;MSD.sc=0;if(o)place()};
  if(!p.hidden){place();p.scrollTop=MSD.sc}
  p.addEventListener('scroll',()=>{MSD.sc=p.scrollTop});
- p.querySelectorAll('input').forEach(c=>c.onchange=()=>{const all=[...p.querySelectorAll('input:checked')].map(x=>x.value);t.textContent=all.join(', ')||w.dataset.ph;onChange(c.value,c.checked,all)})}
+ p.querySelectorAll('input').forEach(c=>c.onchange=()=>{const all=[...p.querySelectorAll('input:checked')].map(x=>x.value);t.textContent=all.filter(x=>x!=='__all').join(', ')||w.dataset.ph;onChange(c.value,c.checked,all)})}
 const catList=s=>String(s||'').split(',').map(x=>x.trim()).filter(Boolean);
 const CSDRAFT={},CS_KEEP=['cs-name','cs-ph','cs-cat','cs-deal','cs-staff','cs-stage','cs-stq','cs-first','cs-move','cs-dep','cs-rent','cs-text','cs-note','cs-pw','cs-d-tp','cs-d-amt','cs-d-dd','cs-d-cd','cs-d-cdt','cs-d-mid','cs-d-bal','cs-d-balt'];
 function csKeep(el){const k=el.dataset.csk;if(!k)return;for(const i of CS_KEEP){const e=el.querySelector('#'+i);if(!e||e.type==='hidden')continue;const d=e.options?(([...e.options].find(o=>o.defaultSelected)||e.options[0])||{}).value:e.defaultValue,m=CSDRAFT[k]||(CSDRAFT[k]={});if(e.value!==d)m[i]=e.value;else delete m[i]}}
@@ -3206,7 +3206,7 @@ function mk(k){const w=D.createElement('span');w.className='nc';w.dataset.k=k;
  else w.querySelector('select').onchange=e=>setVal(k,e.target.value);
  w.querySelector(':scope>button').onclick=()=>{if(k==='py'){NF.py1=NF.py2=''}else if(k==='price'){NF.pr1=NF.pr2='';w.querySelectorAll('input').forEach(i=>i.value='')}else setVal(k,'');NFA=NFA.filter(x=>x!==k);save();renderList()};return w}
 function fill(k){const w=els[k],v=val(k);if(k==='price'){w.classList.toggle('on',priceOn());const s=w.querySelector('select');if(D.activeElement!==s)s.value=NF.pk;const f=t=>{if(!t)return'';const n=priceNum(t,NF.pk);return n==null?'?':NF.pk==='rent'?n.toLocaleString()+'만':(won(n)||'0')};const a=f(NF.pr1),b=f(NF.pr2);w.querySelector('.prh').textContent=a||b?`${a}~${b}`:(NF.pk==='rent'?'(만원)':'(예: 10억)');return}w.classList.toggle('on',k==='py'?(NF.py1!==''||NF.py2!==''):!!v);if(k==='py')return;
- if(k==='danji'){const o=opts('danji'),h=w.querySelector('.dsel');F.danji.forEach(v=>{if(!o.some(([x])=>x===v))o.push([v,0])});h.innerHTML=msdHtml('dj',o.map(([x,n])=>({v:x,t:x,n,on:F.danji.has(x)})),'전체');msdBind(h,'dj',(v,ck)=>{ck?F.danji.add(v):F.danji.delete(v);NF.dong=NF.ho=NF.typ='';renderList()});w.classList.toggle('on',F.danji.size>0);return}
+ if(k==='danji'){const o=opts('danji'),h=w.querySelector('.dsel');F.danji.forEach(v=>{if(!o.some(([x])=>x===v))o.push([v,0])});h.innerHTML=msdHtml('dj',[{v:'__all',t:'전체 선택',on:o.length>0&&o.every(([x])=>F.danji.has(x))},...o.map(([x,n])=>({v:x,t:x,n,on:F.danji.has(x)}))],'전체');msdBind(h,'dj',(v,ck)=>{if(v==='__all'){F.danji.clear();if(ck)o.forEach(([x])=>F.danji.add(x))}else ck?F.danji.add(v):F.danji.delete(v);NF.dong=NF.ho=NF.typ='';renderList()});w.classList.toggle('on',F.danji.size>0);return}
  const s=w.querySelector('select');if(D.activeElement===s)return;
  const o=opts(k),tot=o.reduce((a,b)=>a+b[1],0);s.innerHTML=`<option value="">전체</option>`+o.map(([x,n])=>`<option value="${esc(x)}">${esc(String(x).slice(0,20))} ${n}</option>`).join('');if(v&&!o.some(([x])=>x===v))s.insertAdjacentHTML('beforeend',`<option value="${esc(v)}">${esc(v)} 0</option>`);s.value=v}
 function draw(){const f=G('f-kind');if(!f||typeof META==='undefined'||!META||typeof ROWS==='undefined'||!ROWS.length)return;let w=G('nf');
