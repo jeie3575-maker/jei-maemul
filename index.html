@@ -952,7 +952,7 @@ async function api(u, o = {}) {
   }
 }
 </script>
-<style>#tabs button[data-t=io],#tg{display:none}</style><meta name="jei-build" content="1796277677"></head><body>
+<style>#tabs button[data-t=io],#tg{display:none}</style><meta name="jei-build" content="1796277762"></head><body>
 <style>
 /* 11/27 디자인 5번(주황) — 아래는 주간모드, 야간모드는 맨 끝 theme 스크립트가 이 색들을 어둡게 바꿔 줌 */
 :root{--navy:#231916;--gold:#E4742C;--gold2:#B4541A;--acc:#B4541A;--bg:#f8f5f3;--line:#e9e0da}
@@ -1089,7 +1089,7 @@ document.addEventListener('change',e=>{const t=e.target;if(t&&t.classList&&t.cla
 (()=>{const fit=t=>{if(!t.offsetParent)return;const cs=getComputedStyle(t);t.style.height='auto';let h=t.scrollHeight;if(cs.boxSizing==='border-box')h+=parseFloat(cs.borderTopWidth)+parseFloat(cs.borderBottomWidth);else h-=parseFloat(cs.paddingTop)+parseFloat(cs.paddingBottom);t.style.height=h+'px'};const chk=()=>document.querySelectorAll('textarea').forEach(t=>{if(!t.offsetParent)return;const cs=getComputedStyle(t);const want=t.scrollHeight+(cs.boxSizing==='border-box'?parseFloat(cs.borderTopWidth)+parseFloat(cs.borderBottomWidth):-(parseFloat(cs.paddingTop)+parseFloat(cs.paddingBottom)));if(Math.abs(want-parseFloat(t.style.height||0))>3||!t.style.height)fit(t)});document.addEventListener('input',e=>{if(e.target.tagName==='TEXTAREA')fit(e.target)});document.addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.target.id==='tk-ti'||e.target.id==='q-t'))e.preventDefault()},true);setInterval(chk,700)})();
 const toast=(t,ms)=>{const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(e._t);e._t=setTimeout(()=>e.style.display='none',ms||2600)};
 let _dsT=null;const dSumLive=()=>{clearTimeout(_dsT);_dsT=setTimeout(()=>{try{if(!CUR||!CUR.id)return;const el=$('#d-sum');if(el)el.textContent=dSummary({...CUR,...collectForm()})}catch(_){}},150)};document.addEventListener('input',e=>{if(e.target.closest&&e.target.closest('#d-body'))dSumLive()});document.addEventListener('change',e=>{if(e.target.closest&&e.target.closest('#d-body'))dSumLive()});document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#d-body'))dSumLive()});
-const dSummary=r=>{const p=[];if(r.typ)p.push(r.typ);if(r.pyeong)p.push(r.pyeong+'평');const a=askPrice(r);if(a)p.push(a);if(r.status)p.push(r.status);if(r.manki)p.push('만기 '+String(r.manki).slice(0,10).replace(/-/g,'.'));return p.join(' · ')};
+const areaChk=r=>{const d=+(r.extra||{})['대장평'],p=+r.pyeong;return d&&p&&Math.abs(p/d-1)>.03?d:0};const areaChkTag=r=>{const d=areaChk(r);return d?`<b style="color:#d00;margin-left:4px" title="장부 평수가 건축물대장과 달라요. 확인 후 평수를 고치면 표시가 사라져요">⚠대장 ${d}평 확인</b>`:''};const dSummary=r=>{const p=[];if(r.typ)p.push(r.typ);if(r.pyeong)p.push(r.pyeong+'평');const a=askPrice(r);if(a)p.push(a);if(r.status)p.push(r.status);if(r.manki)p.push('만기 '+String(r.manki).slice(0,10).replace(/-/g,'.'));return p.join(' · ')};
 function mtDate(v){const n=String(v||'').replace(/\D/g,'');let y,m,d;const Y=new Date().getFullYear();if(n.length===8){y=n.slice(0,4);m=n.slice(4,6);d=n.slice(6)}else if(n.length===6){y='20'+n.slice(0,2);m=n.slice(2,4);d=n.slice(4)}else if(n.length===4){y=Y;m=n.slice(0,2);d=n.slice(2)}else return '';const t=new Date(+y,+m-1,+d);if(t.getFullYear()!==+y||t.getMonth()!==+m-1||t.getDate()!==+d)return '';return y+'-'+m+'-'+d}
 const won=v=>{if(v==null||v==='')return'';v=Math.round(v);const e=Math.floor(v/10000),m=v%10000;return e&&m?`${e}억 ${m.toLocaleString()}`:e?`${e}억`:m.toLocaleString()};
 const kinds=d=>{d=(d||'').replace('매매완료','');const k=[];if(/매매|급매/.test(d))k.push('매매');if(d.includes('임대전세'))k.push('전세');if(/임대월세|반전세|단기/.test(d))k.push('월세');return k};
@@ -1119,7 +1119,7 @@ const EXCOL={'전자상가':['지분/평단가'],'주택·빌딩·토지':['연�
 const ROOMS=['단층','복층','원룸','1.5룸','분리형','투룸','쓰리룸 이상'];const roomCat=c=>['오피스텔','주택·빌딩·토지'].includes(c);
 const ROOMRE={'단층':/단층/,'복층':/복층/,'원룸':/원룸|(^|[^\d.])1룸/,'1.5룸':/1\.5룸/,'분리형':/분리형/,'투룸':/투룸|(^|[^\d.])2룸/,'쓰리룸 이상':/쓰리룸|(^|[^\d.])[3-9]룸/};
 const roomHas=(r,o)=>ROOMRE[o].test(String((r.extra||{})['구조']||''));
-const EX_HIDE=[...new Set([...Object.values(EXCOL).flat(),'중도퇴실','퇴실일','퇴실협의','임대인메모','전속','전속만료','우리계약','소유자(대장)','소유변동일','소유확인일','챙김확인','광고확인','전화제외','광고내려감','광고근거','광고거절','광고번호','광고가','광고확정','광고제외','광고부재','주소','구조'])];const EARLY=['만기 퇴실','중도퇴실 예정','중도퇴실 완료','계약 연장'];// 분류 전용 칸(EXCOL)은 그 분류에서만 숨기고, 다른 분류에서는 추가정보에 보이게
+const EX_HIDE=[...new Set([...Object.values(EXCOL).flat(),'중도퇴실','퇴실일','퇴실협의','임대인메모','전속','전속만료','우리계약','소유자(대장)','소유변동일','소유확인일','챙김확인','광고확인','전화제외','광고내려감','광고근거','광고거절','광고번호','광고가','대장평','광고확정','광고제외','광고부재','주소','구조'])];const EARLY=['만기 퇴실','중도퇴실 예정','중도퇴실 완료','계약 연장'];// 분류 전용 칸(EXCOL)은 그 분류에서만 숨기고, 다른 분류에서는 추가정보에 보이게
 const exHid=(k,c)=>EX_HIDE.includes(k)&&((EXCOL[c]||[]).includes(k)||!Object.values(EXCOL).flat().includes(k));const exShown=(e,c)=>Object.entries(e||{}).filter(([a])=>!exHid(a,c));
 const AVAIL=['가능','공동','공동가능','연락안됨','보류','급매','전속','계약완료','급매가능','공실','퇴거예정','가능?','가계약','홀딩','모집보류','계약','표시없음'];const AVW=['가능','가능?','공동','연락안됨','보류','확인중'];
 // 가능 판정 한 곳: '가능'(단 '가능?' 제외) 또는 '공동' 포함. '공동가능'·'급매가능'도 가능. 연락안됨·보류·가능?는 가능 아님
@@ -1281,7 +1281,7 @@ function renderCards(rs,EL){EL=EL||$('#list');const tel=r=>{const m=String(r.own
  const cardHtml=r=>{const e=r.extra||{},tn=tel(r),fl=flTxt(r),ls=CAT==='아파트'&&typeof leaseFor==='function'?leaseFor(r):null;
   return `<div class="mc g-${esc((r._avs||[r._avail])[0])}" data-id="${r.id}"><div class="l1">${esc(unitName(r))}${r.typ?` <span class="mut" style="font-weight:500">· ${esc(r.typ)}</span>`:''} ${avHtml(r._avail)}${/급매/.test((r.deal||'')+(r._avail||''))?'<span class="gm">급매</span>':''}${(r.extra||{})['전속']?'<span class="jsk">전속</span>':''}${ourHtml(r)}</div>
   <div class="l2"><span class="dl">${esc(r.deal||'')}</span>${esc(big(r))}</div>
-  <div class="l3">${[r.pyeong!=null&&r.pyeong!==''?`${r.pyeong}평`:'',fl,r.direction?`${r.direction}향`:'',r.manki?`만기 ${mkT(r.manki,r)}`:'',e['중도퇴실']?`<b style="color:#c0392b">${esc(e['중도퇴실'])}${(()=>{const d=e['퇴실일']&&e['퇴실일']!=='협의'?e['퇴실일']:'',h=e['퇴실협의']||e['퇴실일']==='협의';return d||h?' '+esc((d+(h?' 협의':'')).trim()):''})()}</b>`:'',ls?'신고 '+ls.html:''].filter(Boolean).join(' · ')}</div>
+  <div class="l3">${[r.pyeong!=null&&r.pyeong!==''?`${r.pyeong}평`+areaChkTag(r):'',fl,r.direction?`${r.direction}향`:'',r.manki?`만기 ${mkT(r.manki,r)}`:'',e['중도퇴실']?`<b style="color:#c0392b">${esc(e['중도퇴실'])}${(()=>{const d=e['퇴실일']&&e['퇴실일']!=='협의'?e['퇴실일']:'',h=e['퇴실협의']||e['퇴실일']==='협의';return d||h?' '+esc((d+(h?' 협의':'')).trim()):''})()}</b>`:'',ls?'신고 '+ls.html:''].filter(Boolean).join(' · ')}</div>
   <div class="l4"><span>${esc(r.owner||'')}</span>${tn?`<a href="tel:${tn}" class="mtel">📞 전화</a>`:''}</div>
   ${lastLog(r)?`<div class="l5">💬 ${esc(lastLog(r))}</div>`:''}</div>`};
  EL.innerHTML='<div></div>'+(rs.length>1500?'<p class="mut">1,500건까지만 표시합니다. 검색으로 좁혀 주세요.</p>':'');
