@@ -952,7 +952,7 @@ async function api(u, o = {}) {
   }
 }
 </script>
-<style>#tabs button[data-t=io],#tg{display:none}</style><meta name="jei-build" content="1796292025"></head><body>
+<style>#tabs button[data-t=io],#tg{display:none}</style><meta name="jei-build" content="1796292570"></head><body>
 <style>
 /* 11/27 디자인 5번(주황) — 아래는 주간모드, 야간모드는 맨 끝 theme 스크립트가 이 색들을 어둡게 바꿔 줌 */
 :root{--navy:#231916;--gold:#E4742C;--gold2:#B4541A;--acc:#B4541A;--bg:#f8f5f3;--line:#e9e0da}
@@ -3269,7 +3269,7 @@ const t=setInterval(()=>{if(typeof META!=='undefined'&&META&&typeof ROWS!=='unde
 #evm{position:fixed;inset:0;background:rgba(20,25,40,.45);z-index:9999;display:flex;align-items:center;justify-content:center}#evm .bx{background:#fcf9f5;border-radius:12px;padding:16px 18px;width:min(440px,94vw);max-height:92vh;overflow:auto;box-shadow:0 10px 40px rgba(0,0,0,.3)}#evm label.l{display:block;font-size:12.5px;color:#555;margin:9px 0 2px}#evm input[type=text],#evm input[type=date],#evm input[type=time],#evm textarea,#evm select{box-sizing:border-box;padding:6px 8px;border:1px solid #c5ccd8;border-radius:6px;font:inherit;font-size:14px}#evm .ttl{width:100%;font-size:18px!important;border:0!important;border-bottom:2px solid #1a73e8!important;border-radius:0!important;padding:6px 0!important}#evm .cc{display:flex;gap:7px;flex-wrap:wrap;margin-top:4px}#evm .cc i{width:22px;height:22px;border-radius:50%;cursor:pointer;border:3px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.25)}#evm .cc i.on{box-shadow:0 0 0 2px #222}
 @media(max-width:1250px){.rz{display:none}#cal-wrap{flex-wrap:wrap}#cal-main{flex:1 1 calc(100% - 260px)}#stk{width:100%;max-height:none}}
 @media(max-width:900px){#cal-side{width:100%}#cal-main{flex:1 1 100%}.gc-m .c{min-height:72px}.gc-sc{max-height:60vh}}`;document.head.appendChild(css);
- const who=async()=>{try{const u=(await sb.auth.getUser()).data.user;UID=u?u.id:'';ME=/daepyo/i.test((u&&u.email)||'')?'대표':/eunwoo/i.test((u&&u.email)||'')?'은우':'박윤진 실장';try{const a=u&&u.email?await sb.from('allowed_users').select('name').ilike('email',u.email).maybeSingle():null;const nm=a&&a.data&&a.data.name;if(nm)ME=nm==='정은우'?'은우':nm}catch(_){}try{const rb=await sb.rpc('is_boss');BOSSME=!!rb.data}catch(_){}}catch(_){}ADM=true};
+ const who=async()=>{try{const u=(await sb.auth.getUser()).data.user;UID=u?u.id:'';ME=/daepyo/i.test((u&&u.email)||'')?'대표':/eunwoo/i.test((u&&u.email)||'')?'은우':'박윤진 실장';try{const a=u&&u.email?await sb.from('allowed_users').select('name').ilike('email',u.email).maybeSingle():null;const nm=a&&a.data&&a.data.name;if(nm)ME=nm==='정은우'?'은우':nm}catch(_){}try{const rb=await sb.rpc('is_boss');BOSSME=!!rb.data}catch(_){}try{if(BOSSME&&!localStorage.calWorkOff){localStorage.calWorkOff='1';LY.work=false;localStorage.caly=JSON.stringify(LY)}}catch(_){}}catch(_){}ADM=true};
  // ----- 범위·제목 -----
  const wkS=d=>addD(d,-d.getDay());
  const range=()=>{if(SQ){const t=new Date();t.setHours(0,0,0,0);return [addD(t,-90),addD(t,300)]}if(V==='month'){const f=new Date(cur.getFullYear(),cur.getMonth(),1),s=wkS(f);return [s,addD(s,42)]}if(V==='week'){const s=wkS(cur);return [s,addD(s,7)]}if(V==='agenda')return [cur,addD(cur,30)];return [cur,addD(cur,1)]};
