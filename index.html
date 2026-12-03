@@ -952,7 +952,7 @@ async function api(u, o = {}) {
   }
 }
 </script>
-<style>#tabs button[data-t=io],#tg{display:none}</style><meta name="jei-build" content="1796274638"></head><body>
+<style>#tabs button[data-t=io],#tg{display:none}</style><meta name="jei-build" content="1796275636"></head><body>
 <style>
 /* 11/27 디자인 5번(주황) — 아래는 주간모드, 야간모드는 맨 끝 theme 스크립트가 이 색들을 어둡게 바꿔 줌 */
 :root{--navy:#231916;--gold:#E4742C;--gold2:#B4541A;--acc:#B4541A;--bg:#f8f5f3;--line:#e9e0da}
@@ -1119,7 +1119,7 @@ const EXCOL={'전자상가':['지분/평단가'],'주택·빌딩·토지':['연�
 const ROOMS=['단층','복층','원룸','1.5룸','분리형','투룸','쓰리룸 이상'];const roomCat=c=>['오피스텔','주택·빌딩·토지'].includes(c);
 const ROOMRE={'단층':/단층/,'복층':/복층/,'원룸':/원룸|(^|[^\d.])1룸/,'1.5룸':/1\.5룸/,'분리형':/분리형/,'투룸':/투룸|(^|[^\d.])2룸/,'쓰리룸 이상':/쓰리룸|(^|[^\d.])[3-9]룸/};
 const roomHas=(r,o)=>ROOMRE[o].test(String((r.extra||{})['구조']||''));
-const EX_HIDE=[...new Set([...Object.values(EXCOL).flat(),'중도퇴실','퇴실일','퇴실협의','임대인메모','전속','전속만료','우리계약','소유자(대장)','소유변동일','소유확인일','챙김확인','광고확인','전화제외','광고내려감','광고근거','광고거절','광고번호','광고확정','광고제외','광고부재','주소','구조'])];const EARLY=['만기 퇴실','중도퇴실 예정','중도퇴실 완료','계약 연장'];// 분류 전용 칸(EXCOL)은 그 분류에서만 숨기고, 다른 분류에서는 추가정보에 보이게
+const EX_HIDE=[...new Set([...Object.values(EXCOL).flat(),'중도퇴실','퇴실일','퇴실협의','임대인메모','전속','전속만료','우리계약','소유자(대장)','소유변동일','소유확인일','챙김확인','광고확인','전화제외','광고내려감','광고근거','광고거절','광고번호','광고가','광고확정','광고제외','광고부재','주소','구조'])];const EARLY=['만기 퇴실','중도퇴실 예정','중도퇴실 완료','계약 연장'];// 분류 전용 칸(EXCOL)은 그 분류에서만 숨기고, 다른 분류에서는 추가정보에 보이게
 const exHid=(k,c)=>EX_HIDE.includes(k)&&((EXCOL[c]||[]).includes(k)||!Object.values(EXCOL).flat().includes(k));const exShown=(e,c)=>Object.entries(e||{}).filter(([a])=>!exHid(a,c));
 const AVAIL=['가능','공동','공동가능','연락안됨','보류','급매','전속','계약완료','급매가능','공실','퇴거예정','가능?','가계약','홀딩','모집보류','계약','표시없음'];const AVW=['가능','가능?','공동','연락안됨','보류','확인중'];
 // 가능 판정 한 곳: '가능'(단 '가능?' 제외) 또는 '공동' 포함. '공동가능'·'급매가능'도 가능. 연락안됨·보류·가능?는 가능 아님
@@ -2449,7 +2449,7 @@ async function openDrawer(id,tpl){if(FORM0!==null&&$('#drawer').classList.contai
  ${ourBox(CUR)}
  <div class="dsec dprice"><h4>💰 거래·가격 <span class="mut" style="font-weight:400">(단위: 만원)</span></h4><div class="dprow"><div id="dp-tabs"></div><textarea class="exk-in dpmemo grow" rows="1" data-key="가격메모" placeholder="가격 메모 (예: 협의 가능, 융자 있음, 입주 조율)">${esc(E['가격메모']??'')}</textarea></div><div class="form"><div style="display:none">${fld('deal')}</div>${['sale','jeonse','deposit','rent'].map(fld).join('')}</div></div>
  ${sec('🏠 현재 임차 · 만기',['cur_deposit','cur_rent','status','manki'].map(fld).join('')+`<label class="w4 ${String(E['챙길것']??'').trim()===''?'emp':''}">챙길 것 <span class="mut">(날짜로 시작하면 가까워질 때 첫 화면에 떠요 · 예: 11/15 중도퇴실)</span><textarea class="exk-in grow" rows="1" data-key="챙길것">${esc(E['챙길것']??'')}</textarea></label>`)}
- ${row(fld('ad')+fld('ad_type')+`<label class="w2 ${adMemo.length?'':'emp'}">메모<input id="ad-memo" value="${esc(adMemo.join(', '))}" placeholder="예: 대기, 공동부동산확인중"></label><label class="w2 ${String(E['광고번호']??'').trim()===''?'emp':''}">매물번호 <span class="mut">(부동산뱅크 · 괄호는 네이버번호)</span> <b style="color:var(--acc,#C24C08);font-weight:800">${esc(askPrice(CUR).replace(/,/g,"").replace(/(^| · )매 /g,"$1매매 ").replace(/(^| · )전 /g,"$1전세 ").replace(/(^| · )월 /g,"$1월세 "))}</b><input class="exk-in" data-key="광고번호" value="${esc(E['광고번호']??'')}" placeholder="예: 147266179(2664633479)"></label>`+(((CUR.extra||{})['광고내려감'])?`<div class="w4" id="adgone-box" style="margin-top:6px">${adGoneHtml(CUR)} <span class="mut">${esc(((CUR.extra||{})['광고내려감'].what)||'')}${(CUR.extra['광고내려감'].left!=null)?' · 남은 광고 '+CUR.extra['광고내려감'].left+'곳':''}</span> <button type="button" class="b p" id="adgone-ok">광고내려감 확인했어요</button></div>`:''))}
+ ${row(fld('ad')+fld('ad_type')+`<label class="w2 ${adMemo.length?'':'emp'}">메모<input id="ad-memo" value="${esc(adMemo.join(', '))}" placeholder="예: 대기, 공동부동산확인중"></label><label class="w2 ${String(E['광고번호']??'').trim()===''?'emp':''}">매물번호 <span class="mut">(부동산뱅크 · 괄호는 네이버번호)</span> ${(()=>{const a=String(E['광고가']||'').split('|').filter(Boolean).map(x=>x.split('='));return a.length?`<b style="color:var(--acc,#C24C08);font-weight:800">광고 ${esc(a.map(([n,v])=>(a.length>1?n.slice(-4)+' ':'')+v).join(' · '))}</b>`:''})()}<input class="exk-in" data-key="광고번호" value="${esc(E['광고번호']??'')}" placeholder="예: 147266179(2664633479)"></label>`+(((CUR.extra||{})['광고내려감'])?`<div class="w4" id="adgone-box" style="margin-top:6px">${adGoneHtml(CUR)} <span class="mut">${esc(((CUR.extra||{})['광고내려감'].what)||'')}${(CUR.extra['광고내려감'].left!=null)?' · 남은 광고 '+CUR.extra['광고내려감'].left+'곳':''}</span> <button type="button" class="b p" id="adgone-ok">광고내려감 확인했어요</button></div>`:''))}
  ${sec('👤 임대인 · 연락처 · 소유물건 · 메모',['owner','owner_tel'].map(fld).join('')+(own?fld('owner_units').replace(/ emp"/,'"'):fld('owner_units')).replace(/(<\/label>)$/,own+'$1')+`<label class="w2 ${String(E['임대인메모']??'').trim()===''?'emp':''}">메모<textarea class="exk-in grow" rows="1" data-key="임대인메모">${esc(E['임대인메모']??'')}</textarea></label><div class="w4" style="margin-top:6px"><button type="button" class="b" data-bulk title="이 임대인 번호가 같은 호실을 한 번에 바꿔요">👥 같은 번호 호실 일괄 변경</button></div>`)}
  ${row(['tenant','tenant_tel'].map(fld).join(''))}
  ${row(['co_office','coagent'].map(fld).join(''))}
