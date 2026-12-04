@@ -299,11 +299,12 @@ const _WEEK = 7 * 864e5;
 const _devOn = () => { try { return localStorage.getItem('jei_device') === '1' && Date.now() - (+localStorage.getItem('jei_dev_at') || 0) < _WEEK } catch (e) { return false } };
 try { if (!_devOn()) localStorage.removeItem('jei_auth') } catch (e) {}
 const _isTok = k => !/code-verifier|-user$/.test(k);
+// 12/04 탭마다 따로 로그인 유지: 내 기기여도 세션은 탭 전용(sessionStorage)에서만 읽는다. jei_auth(localStorage)는 '새 탭 자동 로그인 씨앗'으로만 쓰고, 이미 세션이 있는 탭은 다른 탭 로그인에 안 바뀜
 const _store = {
-  getItem: k => { if (_isTok(k) && _devOn()) return localStorage.getItem('jei_auth') || sessionStorage.getItem(k); return sessionStorage.getItem(k) },
-  setItem: (k, v) => { if (_isTok(k) && _devOn()) { localStorage.setItem('jei_auth', v); sessionStorage.removeItem(k) } else sessionStorage.setItem(k, v) },
+  getItem: k => { let v = sessionStorage.getItem(k); if (v == null && _isTok(k) && _devOn()) { v = localStorage.getItem('jei_auth'); if (v != null) sessionStorage.setItem(k, v) } return v },
+  setItem: (k, v) => { sessionStorage.setItem(k, v); if (_isTok(k) && _devOn()) try { localStorage.setItem('jei_auth', v) } catch (e) {} },
   removeItem: k => { sessionStorage.removeItem(k); if (_isTok(k)) try { localStorage.removeItem('jei_auth') } catch (e) {} } };
-const sb = supabase.createClient(window.SB_URL, window.SB_ANON, {auth: {persistSession: true, autoRefreshToken: true, storage: _store, storageKey: _devOn() ? 'sb-dev' : 'sb-tab-' + _tabId}});
+const sb = supabase.createClient(window.SB_URL, window.SB_ANON, {auth: {persistSession: true, autoRefreshToken: true, storage: _store, storageKey: 'sb-tab-' + _tabId}});
 const CLOUD = true;
 let _cache = {listings: null, logs: null, naver: null, rt: null};
 
@@ -952,7 +953,7 @@ async function api(u, o = {}) {
   }
 }
 </script>
-<style>#tabs button[data-t=io],#tg{display:none}</style><meta name="jei-build" content="1796349644"></head><body>
+<style>#tabs button[data-t=io],#tg{display:none}</style><meta name="jei-build" content="1796350230"></head><body>
 <style>
 /* 11/27 디자인 5번(주황) — 아래는 주간모드, 야간모드는 맨 끝 theme 스크립트가 이 색들을 어둡게 바꿔 줌 */
 :root{--navy:#231916;--gold:#E4742C;--gold2:#B4541A;--acc:#B4541A;--bg:#f8f5f3;--line:#e9e0da}
