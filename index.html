@@ -953,7 +953,7 @@ async function api(u, o = {}) {
   }
 }
 </script>
-<style>#tabs button[data-t=io],#tg{display:none}</style><meta name="jei-build" content="1796634980"></head><body>
+<style>#tabs button[data-t=io],#tg{display:none}</style><meta name="jei-build" content="1796635931"></head><body>
 <style>
 /* 11/27 디자인 5번(주황) — 아래는 주간모드, 야간모드는 맨 끝 theme 스크립트가 이 색들을 어둡게 바꿔 줌 */
 :root{--navy:#231916;--gold:#E4742C;--gold2:#B4541A;--acc:#B4541A;--bg:#f8f5f3;--line:#e9e0da}
@@ -1552,22 +1552,25 @@ const matchRows=C=>{ROWS.forEach(derive);const DR=C.depS!=null?moneyR(C.depS,C.d
 function renderMatch(el,C){if(!el)return;const has=C.deal||C.dep!=null||C.rent!=null||pyRange(C.text)||String(C.text||'').trim();if(!has){el.hidden=true;el.innerHTML='';return}el.hidden=false;
  const rs=matchRows(C);el.innerHTML=`<b>🎯 맞는 매물 ${rs.length}건</b> <span class="mut" style="font-size:12px">가능 매물 기준 · 거래·예산·평형·단지명으로 대략 걸렀어요</span>${rs.slice(0,12).map(r=>`<div class="mr" data-id="${r.id}"><b>${esc(cpUnit(r))}</b><span class="mut">${esc([r.typ,r.pyeong?r.pyeong+'평':'',r.direction].filter(Boolean).join(' · '))}</span><span style="margin-left:auto;font-weight:800">${esc(askPrice(r))}</span></div>`).join('')}${rs.length>12?`<div class="mut" style="padding:6px 8px">외 ${rs.length-12}건 — 조건을 더 좁혀 보세요</div>`:''}`;
  el.querySelectorAll('.mr').forEach(d=>d.onclick=()=>openDrawer(+d.dataset.id))}
-function parseOne(t){let s=' '+String(t||'')+' ',o={};const ph=/(01[016789][\s-]?\d{3,4}[\s-]?\d{4})/.exec(s);let pre='';
- if(ph){o.ph=ph[1].replace(/\D/g,'');pre=s.slice(0,s.indexOf(ph[0])).trim();s=s.replace(ph[0],' ')}
+function parseOne(t){let s=' '+String(t||'').replace(/([가-힣A-Za-z])\s*[-–—:,/·]+\s*(?=[\d(])/g,(m,c)=>'억만천평월'.includes(c)?m:c+' ')+' ',o={};
+ let ph=/(?<!\d)(01[016789])[\s.\-]?(\d{3,4})[\s.\-]?(\d{4})(?!\d)/.exec(s),pre='';
+ if(ph){o.ph=ph[1]+ph[2]+ph[3]}else{ph=/(?<![\d,])(\d{4})[\s.\-](\d{4})(?![\d,]|\s*(?:만|억|평))/.exec(s);if(ph)o.ph='010'+ph[1]+ph[2]}
+ if(ph){pre=s.slice(0,s.indexOf(ph[0])).trim().replace(/[-–—:,/·\s]+$/,'');s=s.replace(ph[0],' ')}
+ s=s.replace(/(?<![\d,])0\d[\d\s.\-]{1,}(?=\s|$)/g,' ');   /* 아직 다 안 친 전화번호 조각은 금액으로 안 읽음 */
  const dl=[];['반전세','월세','전세','매매'].forEach(k=>{if(s.includes(k)){const n=k==='반전세'?'월세':k;if(!dl.includes(n))dl.push(n);s=s.split(k).join(' ')}});
  o.deal=dl.includes('전세')&&dl.includes('월세')?'전세,월세':(dl[0]||'');
  let m=/(\d{1,2}월\s*(?:초|중|말)?|즉시)\s*입주/.exec(s);if(m){o.move=m[1].trim();s=s.replace(m[0],' ')}
  m=/(\d+(?:\.\d+)?)\s*평\s*(이상|이하|대)?/.exec(s);if(m){o.py=m[1]+'평 '+(m[2]||'이상');s=s.replace(m[0],' ')}
  m=/(\d[\d,.]*\s*억?\s*\d*)\s*\/\s*(\d[\d,]*)/.exec(s);if(m){o.dep=m[1].trim()+' 이하';o.rent=m[2]+' 이하';s=s.replace(m[0],' ')}
- else{const ms=[...s.matchAll(/(\d+(?:\.\d+)?억(?:\s*\d+천?)?|\d{3,}\s*만?)/g)];if(ms[0]){o.dep=ms[0][0].trim()+' 이하';s=s.replace(ms[0][0],' ')}if(ms[1]&&o.deal==='월세'){o.rent=ms[1][0].trim()+' 이하';s=s.replace(ms[1][0],' ')}}
+ else{const ms=[...s.matchAll(/(\d+(?:\.\d+)?억(?:\s*\d+천?)?|\d{3,}\s*만|\d{4,}(?=\s|$))/g)].filter(x=>/억|만/.test(x[0])||o.deal);if(ms[0]){o.dep=ms[0][0].trim()+' 이하';s=s.replace(ms[0][0],' ')}if(ms[1]&&o.deal==='월세'){o.rent=ms[1][0].trim()+' 이하';s=s.replace(ms[1][0],' ')}}
  const rest=s.replace(/입주|이하|이상|예산|희망/g,' ').split(/\s+/).filter(Boolean);
- if(pre)o.name=pre.split(/\s+/).pop();else if(rest.length&&/^[가-힣]{2,5}$/.test(rest[0])&&!/동$|구$|역$|시$|가$/.test(rest[0])){o.name=rest.shift()}
- const reg=rest.filter(x=>x!==o.name);o.region=reg.join(' ');return o}
+ if(pre){const pt=pre.split(/\s+/).filter(x=>/^[가-힣A-Za-z]{1,6}$/.test(x)&&!/^(반전세|월세|전세|매매|입주|예산|희망|이하|이상)$/.test(x));o.name=pt.find(x=>!/[동구역시가]$/.test(x))||pt[0]||''}else if(rest.length&&/^[가-힣]{2,5}$/.test(rest[0])&&!/동$|구$|역$|시$|가$/.test(rest[0])){o.name=rest.shift()}
+ const reg=rest.filter(x=>x!==o.name&&!(pre&&pre.split(/\s+/).includes(x)&&/^[가-힣A-Za-z]{1,6}$/.test(x)&&x===o.name)&&/[가-힣A-Za-z0-9]/.test(x));o.region=reg.join(' ');return o}
 function csMatchBind(phone){const M=document.getElementById('cs-match');if(!M)return;const v=i=>(document.getElementById(i)||{}).value||'';
  const live=()=>({deal:v('cs-deal'),dep:moneyP(v('cs-dep')),rent:moneyP(v('cs-rent')),depS:v('cs-dep'),rentS:v('cs-rent'),text:v('cs-note'),cat:v('cs-cat')});
  const draw=()=>{};   // 12/07 맞는 매물은 아래 '추천 매물'로 합침
  ['cs-deal','cs-dep','cs-rent','cs-note','cs-cat'].forEach(i=>{const e=document.getElementById(i);if(e){e.addEventListener('input',draw);e.addEventListener('change',draw)}});
- const o=document.getElementById('cs-one');if(o){const set=(i,x)=>{const e=document.getElementById(i);if(e&&x!=null&&x!==''){e.value=x;e.dispatchEvent(new Event('input',{bubbles:true}))}};
+ const o=document.getElementById('cs-one');if(o){const LS={};const set=(i,x)=>{const e=document.getElementById(i);if(!e)return;if(x!=null&&x!==''){e.value=x;LS[i]=x;e.dispatchEvent(new Event('input',{bubbles:true}))}else if(LS[i]!=null&&e.value===LS[i]){e.value='';delete LS[i];e.dispatchEvent(new Event('input',{bubbles:true}))}};
   o.addEventListener('input',()=>{const p=parseOne(o.value);set('cs-name',p.name);set('cs-ph',p.ph);if(p.deal){const sel=document.getElementById('cs-deal');if(sel&&['매매','전세','월세','전세,월세'].includes(p.deal)){sel.value=p.deal;sel.dispatchEvent(new Event('input',{bubbles:true}));sel.dispatchEvent(new Event('change',{bubbles:true}))}}set('cs-move',p.move);set('cs-dep',p.dep);set('cs-rent',p.rent);set('cs-note',[p.region,p.py].filter(Boolean).join(' '));
    document.getElementById('cs-one-pv').innerHTML=[['이름',p.name],['☎',p.ph&&p.ph.replace(/(\d{3})(\d{3,4})(\d{4})/,'$1-$2-$3')],['거래',p.deal],['보증금·예산',p.dep],['월세',p.rent],['평형',p.py],['입주',p.move],['지역·메모',p.region]].filter(x=>x[1]).map(x=>`<span class="pc">${x[0]} ${esc(x[1])}</span>`).join('')});
   o.addEventListener('keydown',e=>{if(e.key==='Enter')e.preventDefault()})}
