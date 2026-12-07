@@ -953,7 +953,7 @@ async function api(u, o = {}) {
   }
 }
 </script>
-<style>#tabs button[data-t=io],#tg{display:none}</style><meta name="jei-build" content="1796626389"></head><body>
+<style>#tabs button[data-t=io],#tg{display:none}</style><meta name="jei-build" content="1796627787"></head><body>
 <style>
 /* 11/27 디자인 5번(주황) — 아래는 주간모드, 야간모드는 맨 끝 theme 스크립트가 이 색들을 어둡게 바꿔 줌 */
 :root{--navy:#231916;--gold:#E4742C;--gold2:#B4541A;--acc:#B4541A;--bg:#f8f5f3;--line:#e9e0da}
@@ -4155,6 +4155,31 @@ window.boardOpen=function(){let cat=localStorage.bdCat||'오피스텔',dj=localS
   };
  draw()};
 })();
+</script>
+<script>/*12/07 필터 시안B: [필터 ▾] 버튼 하나 + 켜진 조건 태그*/
+(()=>{const $=s=>document.querySelector(s);const wrap=$('#f-more-wrap'),dj=$('#f-danji');if(!wrap||!dj||$('#fb'))return;
+const st=document.createElement('style');st.textContent='#fb{position:relative;display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 8px}#fb-btn{font-weight:700}#fb-btn.on{background:#EB6100;color:#fff;border-color:#EB6100}#fb-pop{position:absolute;z-index:40;top:100%;left:0;margin-top:4px;background:var(--panel,#fcf9f5);border:1px solid var(--line,#ccc);border-radius:10px;padding:10px 14px;box-shadow:0 6px 20px rgba(0,0,0,.28);width:min(720px,calc(100vw - 24px));max-height:70vh;overflow:auto}#fb-pop[hidden]{display:none}#fb-pop .fbs{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:6px 0;border-bottom:1px dashed var(--line,#ddd)}#fb-pop .fbs:last-child{border:0}#fb-pop .fbl{flex:none;width:64px;font-size:12px;color:#8a7d70;font-weight:700}.fbt{display:inline-flex;align-items:center;gap:4px;background:#fdeadd;color:#9a3f05;border-radius:6px;padding:2px 8px;font-size:13px;cursor:pointer}.fbt:hover{background:#f9d5b8}';document.head.appendChild(st);
+const bar=document.createElement('div');bar.id='fb';bar.innerHTML='<button class="b" type="button" id="fb-btn">필터 ▾<b id="fb-n"></b></button><span id="fb-tags" style="display:contents"></span><button class="b" type="button" id="fb-clr" hidden>✖ 전체 해제</button><div id="fb-pop" hidden></div>';
+dj.parentNode.insertBefore(bar,dj);bar.style.margin='0';const oc=$('#f-clear');if(oc)oc.style.display='none';const pop=$('#fb-pop');
+const sec=(lab,...els)=>{const d=document.createElement('div');d.className='fbs';const l=document.createElement('span');l.className='fbl';l.textContent=lab;d.appendChild(l);els.forEach(e=>e&&d.appendChild(e));pop.appendChild(d);return d};
+const lab=t=>[...document.querySelectorAll('#t-list .mut')].filter(e=>e.textContent.replace('|','').trim()===t);
+document.querySelectorAll('#t-list .bar > .mut').forEach(e=>{if(/^\|?\s*(가능여부|용도|광고타입)?$/.test(e.textContent.trim()))e.style.display='none'});
+sec('단지',dj);sec('거래유형',$('#f-kind'));sec('가능여부',$('#f-avail'));const adt=$('#f-adt');if(adt)sec('광고타입',adt);sec('용도',$('#f-use'));
+const mp=$('#f-more-pop');const s5=sec('상태',$('#f-skel-wrap'));[...mp.children].forEach(e=>s5.appendChild(e));wrap.style.display='none';
+const tags=$('#fb-tags'),btn=$('#fb-btn');
+const upd=()=>{const T=[];pop.querySelectorAll('.chip.on').forEach(c=>{const p=c.closest('.fbs');const k=p?p.querySelector('.fbl').textContent:'';if(/^(전체|전체 .*)$/.test(c.textContent.trim())&&k!=='단지')return;T.push([c.textContent.replace(/\s+/g,' ').trim(),()=>c.click()])});
+pop.querySelectorAll('input[type=checkbox]').forEach(c=>{if(c.id==='f-skel'||!c.checked)return;T.push([(c.parentElement.textContent||'').trim(),()=>c.click()])});
+[['f-stale','⏰ 재확인 필요'],['f-gone','📉 광고내려감'],['f-new','✏️ 최근 수정']].forEach(([id,t])=>{const b=$('#'+id);if(b&&(b.classList.contains('on')||b.style.background))T.push([t,()=>b.click()])});
+const sk=$('#f-skel');if(sk&&!sk.checked)T.push(['빈 호실 포함',()=>sk.click()]);
+tags.innerHTML='';T.forEach(([t,f])=>{const s=document.createElement('span');s.className='fbt';s.title='누르면 해제';s.textContent=t+' ✕';s.onclick=e=>{e.stopPropagation();f();setTimeout(upd,80)};tags.appendChild(s)});
+$('#fb-n').textContent=T.length?' '+T.length:'';btn.classList.toggle('on',T.length>0);$('#fb-clr').hidden=!T.length};
+btn.onclick=e=>{e.stopPropagation();pop.hidden=!pop.hidden;btn.firstChild.textContent=pop.hidden?'필터 ▾':'필터 ▴'};
+$('#fb-clr').onclick=()=>{const c=$('#f-clear');if(c)c.click();setTimeout(upd,120)};
+document.addEventListener('click',e=>{if(!pop.hidden&&!e.target.closest('#fb')){pop.hidden=true;btn.firstChild.textContent='필터 ▾'}});
+let tm=null;const later=()=>{clearTimeout(tm);tm=setTimeout(upd,60)};
+pop.addEventListener('click',later);pop.addEventListener('change',later);
+new MutationObserver(later).observe($('#list'),{childList:true});new MutationObserver(later).observe(pop,{subtree:true,attributes:true,attributeFilter:['class','style']});
+upd()})();
 </script>
 <script>/*JEI_THEME 야간모드: 주간 색을 읽어 어두운 색으로 바꿈*/
 (function(){const R=document.documentElement,PROP=/^(color|background|background-color|background-image|border|border-(top|right|bottom|left)|border(-(top|right|bottom|left))?-color|outline|outline-color)$/,TOK=/var\(\s*--[\w-]+\s*(?:,[^()]*)?\)|#[0-9a-fA-F]{3,8}\b|rgba?\([^()]*\)|(?<![\w-])(?:white|black)(?![\w-])/g;
