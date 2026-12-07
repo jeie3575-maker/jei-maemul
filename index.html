@@ -953,7 +953,7 @@ async function api(u, o = {}) {
   }
 }
 </script>
-<style>#tabs button[data-t=io],#tg{display:none}</style><meta name="jei-build" content="1796631185"></head><body>
+<style>#tabs button[data-t=io],#tg{display:none}</style><meta name="jei-build" content="1796631859"></head><body>
 <style>
 /* 11/27 디자인 5번(주황) — 아래는 주간모드, 야간모드는 맨 끝 theme 스크립트가 이 색들을 어둡게 바꿔 줌 */
 :root{--navy:#231916;--gold:#E4742C;--gold2:#B4541A;--acc:#B4541A;--bg:#f8f5f3;--line:#e9e0da}
@@ -3866,11 +3866,13 @@ T.addEventListener('input',e=>{if(e.target.id==='f-q'){Q=e.target.value;clearTim
 // ---- 상담일지 ↔ 수수료 연결 (12/07) ----
 window.jeiFee=(()=>{let ready=0;
  const init=async()=>{if(ready&&Date.now()-ready<30000)return;const u=(await sb.auth.getUser()).data.user;UID=u?u.id:'';try{BOSS=(await sb.rpc('is_boss')).data===true}catch(_){BOSS=false}await Promise.all([load(),people(),staff(),payroll()]);ready=Date.now()};
- const find=p=>R.find(x=>!x.del&&x.phone===p);
+ const cand=p=>{const lid=((typeof CST!=='undefined'&&CST[p])||{}).listing_id;if(!lid)return null;const lim=ymd(Date.now()-180*864e5),c=R.filter(x=>!x.del&&!x.phone&&x.listing_id===lid&&String(x.jdate||x.cdate||'')>=lim).sort((a,b)=>String(b.jdate||b.cdate||'').localeCompare(String(a.jdate||a.cdate||'')));return c[0]||null};
+ const find=p=>R.find(x=>!x.del&&x.phone===p)||cand(p);
+ const adopt=async(p,r)=>{if(r&&!r.phone){const q=await sb.from('fees').update({phone:p}).eq('id',r.id).select().single();if(!q.error){R=R.map(x=>x.id===r.id?q.data:x);return q.data}}return r};
  const st=r=>r.st_p?'받음':(r.jdate&&r.jdate<TODAY()?'미수':'잔금전');
- const get=async p=>{await init();let r=find(p);if(!r){await syncConsult();r=find(p)}return{row:r||null,cap:r?capW(r):0,st:r?st(r):''}};
- const stat=async()=>{await init();const m={};R.forEach(r=>{if(!r.del&&r.phone)m[r.phone]={st:st(r),in:r.l_fee!=null||r.t_fee!=null||hasDue(r)}});return m};
- const set=async(p,v)=>{try{await init();let r=find(p);if(!r){await syncConsult();r=find(p)}if(!r)return{ok:false,msg:'장부에 이 계약 줄이 아직 없어요 (계약서 작성일이나 계약금액을 먼저 저장해 주세요)'};
+ const get=async p=>{await init();let r=find(p);if(!r){await syncConsult();r=find(p)}r=await adopt(p,r);return{row:r||null,cap:r?capW(r):0,st:r?st(r):''}};
+ const stat=async()=>{await init();const m={},mk=r=>({st:st(r),in:r.l_fee!=null||r.t_fee!=null||hasDue(r)});R.forEach(r=>{if(!r.del&&r.phone)m[r.phone]=mk(r)});if(typeof CST!=='undefined')Object.keys(CST).forEach(p=>{if(!m[p]){const c=cand(p);if(c)m[p]=mk(c)}});return m};
+ const set=async(p,v)=>{try{await init();let r=find(p);if(!r){await syncConsult();r=find(p)}r=await adopt(p,r);if(!r)return{ok:false,msg:'장부에 이 계약 줄이 아직 없어요 (계약서 작성일이나 계약금액을 먼저 저장해 주세요)'};
   const patch={};['l','t'].forEach(k=>{const f=v[k+'f'],kd=v[k+'k']||null;patch[k+'_fee']=f;patch[k+'_kind']=kd;patch[k+'_vat']=f==null?null:(kd==='현금'?0:Math.round(f*.1))});
   if(patch.t_fee!=null&&!r.t_name&&v.name)patch.t_name=v.name;
   patch.fee_due=(patch.l_fee!=null||patch.t_fee!=null)?Math.round(((patch.l_fee||0)+(patch.t_fee||0))/100)/100:((r.l_fee!=null||r.t_fee!=null)?null:r.fee_due);
