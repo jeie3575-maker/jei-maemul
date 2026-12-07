@@ -953,7 +953,7 @@ async function api(u, o = {}) {
   }
 }
 </script>
-<style>#tabs button[data-t=io],#tg{display:none}</style><meta name="jei-build" content="1796623335"></head><body>
+<style>#tabs button[data-t=io],#tg{display:none}</style><meta name="jei-build" content="1796623973"></head><body>
 <style>
 /* 11/27 디자인 5번(주황) — 아래는 주간모드, 야간모드는 맨 끝 theme 스크립트가 이 색들을 어둡게 바꿔 줌 */
 :root{--navy:#231916;--gold:#E4742C;--gold2:#B4541A;--acc:#B4541A;--bg:#f8f5f3;--line:#e9e0da}
@@ -2264,6 +2264,7 @@ ${phone?'':`<div class="csec"><h4>👤 손님 정보·조건</h4><div style="dis
    <label>손님에게 보일 한 줄 메모 <span class="mut">(손님 페이지에 보임 — 연락처·호수 쓰지 않기)</span><textarea id="cs-note" rows="2" style="width:100%">${esc(live?.note||'')}</textarea></label>
    ${live?`<div class="mut" style="font-size:13px">지금 손님 페이지(${esc(String(live.expires).slice(0,10))}까지)를 이 매물·조건으로 갱신해요. 비밀번호는 그대로예요${live.pw_plain?` (<b>${esc(live.pw_plain)}</b>)`:''}.</div>`:`<label>비밀번호 4자리 <span class="mut">(비우면 자동)</span><input id="cs-pw" inputmode="numeric" maxlength="4" placeholder="예: 1234" style="width:100px"></label>`}</div>
   </div></div><div class="csec"><h4>🎯 추천 매물 <span id="cs-recn" class="mut" style="font-weight:400"></span></h4><div id="cs-rec"></div></div>`;
+ {const D=el.querySelector('#cs-doc');if(phone&&D&&((CST[phone]||{}).stage||'상담중')==='상담중')[...el.querySelectorAll('.csec')].filter(c=>/^(🏠 보여줄|🎯 추천)/.test((c.querySelector('h4')||{}).textContent||'')).forEach(c=>D.parentNode.insertBefore(c,D))}
  const drawB=()=>{$('#cs-bn').textContent=CSB.length?`${CSB.length}개`:'';$('#cs-basket').innerHTML=CSB.map((i,n)=>`<div style="display:flex;gap:6px;align-items:center;margin:3px 0"><span style="flex:1">${n+1}. ${unit(i)} <span class="mut">${esc(ROWS.find(r=>r.id===i)?.deal||'')} ${esc(ROWS.find(r=>r.id===i)?._avail||'')}</span></span><button class="b" data-csrm="${i}">빼기</button></div>`).join('')||'<p class="mut" style="margin:4px 0">아직 없어요. 매물을 담으면 저장할 때 손님 페이지가 같이 만들어져요.</p>';
   $('#cs-basket').querySelectorAll('[data-csrm]').forEach(b=>b.onclick=()=>{const id=+b.dataset.csrm;CSB=CSB.filter(x=>x!==id);cpSet(cpGet().filter(x=>x!==id));cpBtn();drawB()});
   $('#cs-basket').querySelectorAll('[data-csopen]').forEach(a=>a.onclick=e=>{e.preventDefault();openDrawer(+a.dataset.csopen)});
