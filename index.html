@@ -953,7 +953,7 @@ async function api(u, o = {}) {
   }
 }
 </script>
-<style>#tabs button[data-t=io],#tg{display:none}</style><meta name="jei-build" content="1796627787"></head><body>
+<style>#tabs button[data-t=io],#tg{display:none}</style><meta name="jei-build" content="1796630144"></head><body>
 <style>
 /* 11/27 디자인 5번(주황) — 아래는 주간모드, 야간모드는 맨 끝 theme 스크립트가 이 색들을 어둡게 바꿔 줌 */
 :root{--navy:#231916;--gold:#E4742C;--gold2:#B4541A;--acc:#B4541A;--bg:#f8f5f3;--line:#e9e0da}
@@ -2790,10 +2790,10 @@ function callItems(){const by=new Map(ROWS.filter(r=>!(r.extra||{})['전화제�
   const cand=[],nowT=Date.now();for(const [k,rs] of gm){const lt=rs.reduce((m,r)=>(r.log_last||'')>m?(r.log_last||''):m,'');const days=lt?Math.floor((nowT-new Date(lt.replace(' ','T')+':00+09:00'))/864e5):9999;if(days<90)continue;cand.push({rs,days})}
   cand.sort((a,b)=>b.rs.length-a.rs.length||b.days-a.days);for(const c of cand.slice(0,80))for(const r of c.rs.slice(0,6))items.push({r,p:3,dd:999,tag:'장기 미연락',q:`마지막 상담 기록 ${c.days>=9999?'없음':Math.round(c.days/30)+'개월 전'} → 임대·매매 가능한 호실이 있는지 안부 겸 확인`})}
  items.forEach(it=>{it.deal=itDeal({kind:it.kind,r:it.r})});return items}  // isAvail(가능·공동, '가능?' 제외)인 매물은 전화 목록에서 뺌
-function textDlg(title,old,okLabel){return new Promise(res=>{const w=document.createElement('div');w.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:200;display:flex;align-items:center;justify-content:center;padding:16px';
- w.innerHTML=`<div style="background:#fcf9f5;border-radius:10px;padding:14px;width:min(560px,100%);box-shadow:0 8px 30px rgba(0,0,0,.25)"><b>${esc(title)}</b><textarea style="width:100%;min-height:180px;margin:8px 0;font:inherit;padding:8px;box-sizing:border-box">${esc(old)}</textarea><div style="display:flex;gap:6px;justify-content:flex-end;align-items:center"><span class="mut" style="font-size:12px;margin-right:auto">Enter = 줄바꿈 · ⌘/Ctrl+Enter = ${okLabel||'저장'}</span><button class="b" data-x="0">취소</button><button class="b p" data-x="1">${okLabel||'저장'}</button></div></div>`;
+function textDlg(title,old,okLabel,pick){return new Promise(res=>{const w=document.createElement('div');w.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:200;display:flex;align-items:center;justify-content:center;padding:16px';
+ w.innerHTML=`<div style="background:#fcf9f5;border-radius:10px;padding:14px;width:min(560px,100%);box-shadow:0 8px 30px rgba(0,0,0,.25)"><b>${esc(title)}</b>${pick?`<select id="td-pk" style="width:100%;margin-top:8px"><option value="">문구 고르기… (문자 문구 관리와 같은 목록)</option>${SMS_KINDS.filter(([k])=>k!=='fee').map(([k,l])=>`<option value="${k}">${esc(l.replace('손님 관리 · ','손님 · '))}</option>`).join('')}</select>`:''}<textarea style="width:100%;min-height:180px;margin:8px 0;font:inherit;padding:8px;box-sizing:border-box">${esc(old)}</textarea><div style="display:flex;gap:6px;justify-content:flex-end;align-items:center"><span class="mut" style="font-size:12px;margin-right:auto">Enter = 줄바꿈 · ⌘/Ctrl+Enter = ${okLabel||'저장'}</span><button class="b" data-x="0">취소</button><button class="b p" data-x="1">${okLabel||'저장'}</button></div></div>`;
  document.body.appendChild(w);const ta=w.querySelector('textarea');ta.focus();ta.setSelectionRange(ta.value.length,ta.value.length);
- const fin=ok=>{w.remove();res(ok?ta.value:null)};w.querySelectorAll('[data-x]').forEach(b=>b.onclick=e=>{e.stopPropagation();fin(b.dataset.x==='1')});
+ const pk=w.querySelector('#td-pk');if(pk)pk.onchange=()=>{if(pk.value){const v=pick(pk.value);if(v!=null)ta.value=v}};const fin=ok=>{w.remove();res(ok?ta.value:null)};w.querySelectorAll('[data-x]').forEach(b=>b.onclick=e=>{e.stopPropagation();fin(b.dataset.x==='1')});
  w.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Escape')fin(false);if(e.key==='Enter'&&(e.metaKey||e.ctrlKey)){e.preventDefault();fin(true)}})})}
 function callKey(r){const t=String(r.owner_tel||'').match(/01[016789][\d\- ]{7,10}|0\d{1,2}[\- ]?\d{3,4}[\- ]?\d{4}/);if(t)return 'T'+t[0].replace(/\D/g,'');return null}
 const qaCall=sel=>[...document.querySelectorAll('#call '+sel+',#td-call-host '+sel)];
@@ -2861,7 +2861,8 @@ async function renderCall(){if(!RECON){$('#call').innerHTML='<p class="mut">불�
   let def=(mq?(tp.omk2||SMS_DEF.omk2):(tp.oask||SMS_DEF.oask));
   if(mq){if(dd0!=null&&dd0>=15)def=def.replace(/\{개월\}/g,Math.max(1,Math.round(dd0/30)));else def=def.replace(/\{개월\}개월 후(입니다)?/g,(mkMon(mr.manki,mr)&&dd0>=0?`${md}입니다`:`${md}(${dd0<0?'지남':'D-'+dd0})입니다`)).replace(/\{개월\}/g,'')}
   def=def.replace(/\{이름\}님 ?/g,nm?nm+'님 ':'').replace(/\{이름\}/g,nm).replace(/\{물건\}/g,wh).replace(/\{날짜\}/g,md);
-  const tx=await textDlg(`💬 문자 보내기 → ${nm||c.names[0]||''} ${c.tel}\n(누르면 바로 발송돼요)`,def,'📨 문자 보내기');if(tx==null)return;const t=tx.trim();if(!t)return;
+  const pickT=k=>{let d=tp[k]||SMS_DEF[k]||'';const mm=(mr&&mr.manki)?md:'';if(dd0!=null&&dd0>=15)d=d.replace(/\{개월\}/g,Math.max(1,Math.round(dd0/30)));else if(dd0!=null)d=d.replace(/\{개월\}개월 후(입니다)?/g,(mkMon(mr.manki,mr)&&dd0>=0?`${md}입니다`:`${md}(${dd0<0?'지남':'D-'+dd0})입니다`));d=d.replace(/\{개월\}/g,'');return d.replace(/\{이름\}님 ?/g,nm?nm+'님 ':'').replace(/\{이름\}/g,nm).replace(/\{물건\}/g,wh).replace(/\{날짜\}/g,mm)};
+  const tx=await textDlg(`💬 문자 보내기 → ${nm||c.names[0]||''} ${c.tel}\n(누르면 바로 발송돼요)`,def,'📨 문자 보내기',pickT);if(tx==null)return;const t=tx.trim();if(!t)return;
   const lb=mq?'만기일 안내':'가능여부 확인';try{let ch='';try{ch=localStorage.smch||''}catch(_){}await api('/api/sms_send',{method:'POST',body:JSON.stringify({phone:'',to:c.tel.replace(/\D/g,''),text:t,ch,lids:c.rs.map(x=>x.r.id),nm,wh,lb})});
    const d=new Date(),au=localStorage.author||'';for(const x of c.rs)await api('/api/log',{method:'POST',body:JSON.stringify({listing_id:x.r.id,text:`${mmdd(d)} 문자 – 발송 (${lb})`,author:au})});
    ROWS=await api('/api/listings');toast('문자 발송을 요청했어요 · 7일 뒤 전화 할 일이 생겨요');renderCall()}catch(err){alert('요청 실패: '+err.message)}});
@@ -4155,31 +4156,6 @@ window.boardOpen=function(){let cat=localStorage.bdCat||'오피스텔',dj=localS
   };
  draw()};
 })();
-</script>
-<script>/*12/07 필터 시안B: [필터 ▾] 버튼 하나 + 켜진 조건 태그*/
-(()=>{const $=s=>document.querySelector(s);const wrap=$('#f-more-wrap'),dj=$('#f-danji');if(!wrap||!dj||$('#fb'))return;
-const st=document.createElement('style');st.textContent='#fb{position:relative;display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 8px}#fb-btn{font-weight:700}#fb-btn.on{background:#EB6100;color:#fff;border-color:#EB6100}#fb-pop{position:absolute;z-index:40;top:100%;left:0;margin-top:4px;background:var(--panel,#fcf9f5);border:1px solid var(--line,#ccc);border-radius:10px;padding:10px 14px;box-shadow:0 6px 20px rgba(0,0,0,.28);width:min(720px,calc(100vw - 24px));max-height:70vh;overflow:auto}#fb-pop[hidden]{display:none}#fb-pop .fbs{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:6px 0;border-bottom:1px dashed var(--line,#ddd)}#fb-pop .fbs:last-child{border:0}#fb-pop .fbl{flex:none;width:64px;font-size:12px;color:#8a7d70;font-weight:700}.fbt{display:inline-flex;align-items:center;gap:4px;background:#fdeadd;color:#9a3f05;border-radius:6px;padding:2px 8px;font-size:13px;cursor:pointer}.fbt:hover{background:#f9d5b8}';document.head.appendChild(st);
-const bar=document.createElement('div');bar.id='fb';bar.innerHTML='<button class="b" type="button" id="fb-btn">필터 ▾<b id="fb-n"></b></button><span id="fb-tags" style="display:contents"></span><button class="b" type="button" id="fb-clr" hidden>✖ 전체 해제</button><div id="fb-pop" hidden></div>';
-dj.parentNode.insertBefore(bar,dj);bar.style.margin='0';const oc=$('#f-clear');if(oc)oc.style.display='none';const pop=$('#fb-pop');
-const sec=(lab,...els)=>{const d=document.createElement('div');d.className='fbs';const l=document.createElement('span');l.className='fbl';l.textContent=lab;d.appendChild(l);els.forEach(e=>e&&d.appendChild(e));pop.appendChild(d);return d};
-const lab=t=>[...document.querySelectorAll('#t-list .mut')].filter(e=>e.textContent.replace('|','').trim()===t);
-document.querySelectorAll('#t-list .bar > .mut').forEach(e=>{if(/^\|?\s*(가능여부|용도|광고타입)?$/.test(e.textContent.trim()))e.style.display='none'});
-sec('단지',dj);sec('거래유형',$('#f-kind'));sec('가능여부',$('#f-avail'));const adt=$('#f-adt');if(adt)sec('광고타입',adt);sec('용도',$('#f-use'));
-const mp=$('#f-more-pop');const s5=sec('상태',$('#f-skel-wrap'));[...mp.children].forEach(e=>s5.appendChild(e));wrap.style.display='none';
-const tags=$('#fb-tags'),btn=$('#fb-btn');
-const upd=()=>{const T=[];pop.querySelectorAll('.chip.on').forEach(c=>{const p=c.closest('.fbs');const k=p?p.querySelector('.fbl').textContent:'';if(/^(전체|전체 .*)$/.test(c.textContent.trim())&&k!=='단지')return;T.push([c.textContent.replace(/\s+/g,' ').trim(),()=>c.click()])});
-pop.querySelectorAll('input[type=checkbox]').forEach(c=>{if(c.id==='f-skel'||!c.checked)return;T.push([(c.parentElement.textContent||'').trim(),()=>c.click()])});
-[['f-stale','⏰ 재확인 필요'],['f-gone','📉 광고내려감'],['f-new','✏️ 최근 수정']].forEach(([id,t])=>{const b=$('#'+id);if(b&&(b.classList.contains('on')||b.style.background))T.push([t,()=>b.click()])});
-const sk=$('#f-skel');if(sk&&!sk.checked)T.push(['빈 호실 포함',()=>sk.click()]);
-tags.innerHTML='';T.forEach(([t,f])=>{const s=document.createElement('span');s.className='fbt';s.title='누르면 해제';s.textContent=t+' ✕';s.onclick=e=>{e.stopPropagation();f();setTimeout(upd,80)};tags.appendChild(s)});
-$('#fb-n').textContent=T.length?' '+T.length:'';btn.classList.toggle('on',T.length>0);$('#fb-clr').hidden=!T.length};
-btn.onclick=e=>{e.stopPropagation();pop.hidden=!pop.hidden;btn.firstChild.textContent=pop.hidden?'필터 ▾':'필터 ▴'};
-$('#fb-clr').onclick=()=>{const c=$('#f-clear');if(c)c.click();setTimeout(upd,120)};
-document.addEventListener('click',e=>{if(!pop.hidden&&!e.target.closest('#fb')){pop.hidden=true;btn.firstChild.textContent='필터 ▾'}});
-let tm=null;const later=()=>{clearTimeout(tm);tm=setTimeout(upd,60)};
-pop.addEventListener('click',later);pop.addEventListener('change',later);
-new MutationObserver(later).observe($('#list'),{childList:true});new MutationObserver(later).observe(pop,{subtree:true,attributes:true,attributeFilter:['class','style']});
-upd()})();
 </script>
 <script>/*JEI_THEME 야간모드: 주간 색을 읽어 어두운 색으로 바꿈*/
 (function(){const R=document.documentElement,PROP=/^(color|background|background-color|background-image|border|border-(top|right|bottom|left)|border(-(top|right|bottom|left))?-color|outline|outline-color)$/,TOK=/var\(\s*--[\w-]+\s*(?:,[^()]*)?\)|#[0-9a-fA-F]{3,8}\b|rgba?\([^()]*\)|(?<![\w-])(?:white|black)(?![\w-])/g;
