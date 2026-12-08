@@ -953,7 +953,7 @@ async function api(u, o = {}) {
   }
 }
 </script>
-<style>#tabs button[data-t=io],#tg{display:none}</style><meta name="jei-build" content="1796716260"></head><body>
+<style>#tabs button[data-t=io],#tg{display:none}</style><meta name="jei-build" content="1796717169"></head><body>
 <style>
 /* 11/27 디자인 5번(주황) — 아래는 주간모드, 야간모드는 맨 끝 theme 스크립트가 이 색들을 어둡게 바꿔 줌 */
 :root{--navy:#231916;--gold:#E4742C;--gold2:#B4541A;--acc:#B4541A;--bg:#f8f5f3;--line:#e9e0da}
@@ -3554,11 +3554,15 @@ const KST='Asia/Seoul',ymd=d=>new Date(d).toLocaleDateString('sv-SE',{timeZone:K
 const N=v=>(v==null||v==='')?'':(Math.round(+v*10)/10).toLocaleString('ko-KR');
 let PAYROLL=[],ADJ=[],MODS=[],SELSET=null,SPOPEN=false;try{const sv=JSON.parse(localStorage.getItem('feeStaffSel')||'null');if(Array.isArray(sv))SELSET=new Set(sv)}catch(_){}let R=[],UID='',BOSS=false,PPL=[],YR=+TODAY().slice(0,4),FL='all',Q='',synced=false,VIEW='ledger',PV='m',PY=+TODAY().slice(0,4),PSF='all',PM=TODAY().slice(0,7),STAFF=[],OPEN=null;
 const pn=id=>{const p=PPL.find(x=>x.id===id);return p?p.name:''};
-const parseAmt=a=>{a=String(a||'').trim();if(!a)return 0;if(a.includes('/')){let [d,r]=a.split('/');d=+String(d).replace(/[^\d.]/g,'')||0;r=+String(r).replace(/[^\d.]/g,'')||0;let v=d+r*100;if(v<5000)v=d+r*70;return v}return +a.replace(/[^\d.]/g,'')||0};
+const eok1=x=>{x=String(x||'').replace(/[^\d.,억천만]/g,'');if(!/억|천|만/.test(x))return x;const n=t=>+String(t||'').replace(/[^\d.]/g,'')||0;let v=0,r=x;if(r.includes('억')){const q=r.split('억');v+=n(q[0])*10000;r=q[1]||''}if(r.includes('천')){const q=r.split('천');v+=n(q[0])*1000;r=q[1]||''}v+=n(r);return v?String(Math.round(v)):x};
+const nAmt=a=>{a=String(a??'').trim();if(!/억|천/.test(a))return a;return a.split('/').map(eok1).join('/')};   // '4.9억'·'4억 9,000'·'4억9천' → '49000'(만원)
+window.jeiNAmt=nAmt;
+const parseAmt=a=>{a=nAmt(String(a||'').trim());if(!a)return 0;if(a.includes('/')){let [d,r]=a.split('/');d=+String(d).replace(/[^\d.]/g,'')||0;r=+String(r).replace(/[^\d.]/g,'')||0;let v=d+r*100;if(v<5000)v=d+r*70;return v}return +a.replace(/[^\d.]/g,'')||0};
 const cap1=(cat,deal,amt)=>{const a=parseAmt(amt);if(!a)return 0;const sale=/매매/.test(deal||'');
  if(cat==='아파트'){const Tb=sale?[[5000,.6,25],[20000,.5,80],[90000,.4,0],[120000,.5,0],[150000,.6,0],[1e12,.7,0]]:[[5000,.5,20],[10000,.4,30],[60000,.3,0],[120000,.4,0],[150000,.5,0],[1e12,.6,0]];const r=Tb.find(x=>a<x[0]);let f=a*r[1]/100;if(r[2]&&f>r[2])f=r[2];return Math.round(f)}
  if(cat==='오피스텔')return Math.round(a*(sale?.5:.4)/100);return Math.round(a*.9/100)};
-const est=r=>cap1(r.cat,r.deal,r.amt)*2;
+const coOne=r=>!!String(r.split_to||'').trim();   // 공동중개(다른 부동산과) = 우리 손님 쪽 한쪽만 받음
+const est=r=>cap1(r.cat,r.deal,r.amt)*(coOne(r)?1:2);
 const hasDue=r=>r.fee_due!=null&&r.fee_due!=='';
 const due=r=>hasDue(r)?+r.fee_due:est(r);
 const got=r=>r.st_p?((r.fee_got!=null&&r.fee_got!=='')?+r.fee_got:due(r)):0;
@@ -3575,7 +3579,7 @@ const sd=(r,k)=>{const f=r[k+'_fee'];if(f==null||f==='')return null;const v=r[k+
 function sides(r){const l=sd(r,'l'),t=sd(r,'t');
  if(l||t){const a=l||{name:r.l_name||'',...edt(r,'l'),fee:0,vat:0},b=t||{name:r.t_name||'',date:r.t_date||'',fee:0,vat:0};const fee=a.fee+b.fee,vat=a.vat+b.vat;return{l:l&&a,t:t&&b,fee,vat,tot:fee+vat,est:false}}
  if(hasDue(r)){const fee=+r.fee_due*10000,vat=Math.round(fee*.1);return{l:null,t:null,fee,vat,tot:fee+vat,est:false}}
- const c=capW(r);return{l:c?{name:r.l_name||'',...edt(r,'l'),fee:c,vat:Math.round(c*.1),est:true}:null,t:c?{name:r.t_name||'',date:'',fee:c,vat:Math.round(c*.1),est:true}:null,fee:c*2,vat:Math.round(c*.2),tot:Math.round(c*2.2),est:true}}
+ const c=capW(r),k=coOne(r)?1:2;return{l:c&&k===2?{name:r.l_name||'',...edt(r,'l'),fee:c,vat:Math.round(c*.1),est:true}:null,t:c?{name:r.t_name||'',date:'',fee:c,vat:Math.round(c*.1),est:true}:null,fee:c*k,vat:Math.round(c*.1*k),tot:Math.round(c*1.1*k),est:true}}
 const stf=id=>STAFF.find(x=>x.user_id===id)||{base_pay:0,inc_rate:0};
 const hasAmt=r=>r.inc_amt!=null&&r.inc_amt!=='';
 const rate=r=>(r.inc_rate!=null&&r.inc_rate!=='')?+r.inc_rate:+stf(r.owner).inc_rate||0;
@@ -3598,7 +3602,7 @@ async function syncConsult(){try{
  const byLC={};R.forEach(r=>{if(r.listing_id&&r.cdate)byLC[r.listing_id+'|'+r.cdate]=r});
  const RW=(typeof ROWS!=='undefined')?ROWS:[];const Lf=id=>RW.find(x=>x.id===id);
  const ins=[],upd=[];
- ph.forEach(p=>{const d=D[p]||{v:{}},v=d.v,s=S[p];const cdate=(v.cd||v.dd||'').slice(0,10)||null,jdate=(v.bal||'').slice(0,10)||null,deal=v.tp||null,amt=v.amt||null,lid=(s&&s.listing_id)||null,ex=byPh[p],co=(v.co||'').trim()||null;
+ ph.forEach(p=>{const d=D[p]||{v:{}},v=d.v,s=S[p];const cdate=(v.cd||v.dd||'').slice(0,10)||null,jdate=(v.bal||'').slice(0,10)||null,deal=v.tp||null,amt=nAmt(v.amt)||null,lid=(s&&s.listing_id)||null,ex=byPh[p],co=(v.co||'').trim()||null;
   if(ex){const patch={};if(ex.src==='consult'&&!ex.edited){if(cdate&&(ex.cdate||null)!==cdate)patch.cdate=cdate;if(jdate&&(ex.jdate||null)!==jdate)patch.jdate=jdate;if(deal&&(ex.deal||null)!==deal)patch.deal=deal;if(amt&&(ex.amt||null)!==amt)patch.amt=amt}if(co&&!ex.split_to)patch.split_to=co;if(Object.keys(patch).length)upd.push([ex.id,patch]);return}
   if(lid&&cdate&&byLC[lid+'|'+cdate])return;
   if(!cdate&&!amt)return;
@@ -3751,14 +3755,14 @@ function mtable(bars){const A=R.filter(r=>!r.del&&vis(r)),m=Array.from({length:1
  const PE=emps.map(id=>m.map((_,i)=>PAYC(id,ym(i),all))),PH=helpers.map(id=>m.map((_,i)=>PAYC(id,ym(i),all)));
  const sum=(arr,f)=>arr.reduce((a,c)=>a+(f(c)||0),0);
  const cell=(v,fmt)=>v?fmt(v):'-';
- const hdr1=`<th rowspan="2">월</th><th rowspan="2">계약<br>건수</th><th rowspan="2">해당월 계약금액<br><small>(부가세 포함)</small></th><th rowspan="2">해당월 수수료<br>입금금액<br><small>(실제 들어온 돈)</small></th><th rowspan="2">차액<br><small>(계약−입금)</small></th>`+emps.map(id=>`<th colspan="8" class="bl2">${E(pn(id)||'직원')} (그 달 지급분)</th>`).join('')+helpers.map(id=>`<th colspan="3" class="bl2">${E(pn(id)||'직원')} (부가세 별도 지급)</th>`).join('')+`<th rowspan="2" class="bl2">실질 총월급비용<br><small>(세전 월급+현금+은우 총지급)</small></th>`;
+ const hdr1=`<th rowspan="2">월</th><th rowspan="2">계약<br>건수</th><th rowspan="2">해당월 계약금액<br><small>(부가세 포함)</small></th><th rowspan="2">해당월 수수료<br>입금금액<br><small>(실제 들어온 돈)</small></th>`+emps.map(id=>`<th colspan="8" class="bl2">${E(pn(id)||'직원')} (그 달 지급분)</th>`).join('')+helpers.map(id=>`<th colspan="3" class="bl2">${E(pn(id)||'직원')} (부가세 별도 지급)</th>`).join('')+`<th rowspan="2" class="bl2">실질 총월급비용<br><small>(세전 월급+현금+은우 총지급)</small></th>`;
  const hdr2=emps.map(()=>`<th class="bl2">인센<br><small>(수수료×비율)</small></th><th>은우 지급<br><small>차감</small></th><th>현금·조정</th><th>상여</th><th>월급 총액<br><small>(세전)</small></th><th>세금<br><small>(소득세+지방세)</small></th><th>4대보험<br><small>·정산</small></th><th>실수령액</th>`).join('')+helpers.map(()=>`<th class="bl2">지급액<br><small>(부가세 별도)</small></th><th>부가세</th><th>지급 총액</th>`).join('');
  const body=m.map((x,i)=>{const fut=ym(i)>cur;
   const ec=PE.map(P=>{const c=P[i];return `<td class="bl2">${c.gi?N(c.gi)+'만':'-'}${c.pi?`<br><small class="mut">+예정 ${N(c.pi)}만</small>`:''}</td><td>${c.ao?'−'+N(c.ao)+'만':'-'}</td><td title="${E(c.mnote)}">${c.cash?'<span class="bd y">현금 +'+N(c.cash)+'만</span>':''}${c.excl?'<span class="bd r">제외 '+N(c.excl)+'만</span>':''}${c.cash||c.excl?'':'-'}</td><td>${N(c.is)?N(c.is)+'만':'-'}${c.actual?' <span class="bd g">실지급</span>':''}</td><td><b>${N(c.tot)||0}만</b>${!c.actual&&fut?'<br><small class="mut">예정</small>':''}</td><td>${c.actual?N(c.tax)+'만':'-'}</td><td>${c.actual?N(c.ins)+'만':'-'}</td><td>${c.actual?'<b>'+N(c.net)+'만</b>':'-'}</td>`}).join('');
   const hc=PH.map(P=>{const c=P[i],a=c.ai;return `<td class="bl2">${a?N(a)+'만':'-'}${a&&c.fc?'<br><small class="mut">예정</small>':''}</td><td>${a?N(a*.1)+'만':'-'}</td><td>${a?'<b>'+N(a*1.1)+'만</b>':'-'}</td>`}).join('');
   const cost=PE.reduce((a,P)=>a+P[i].tot+P[i].cash,0)+PH.reduce((a,P)=>a+P[i].ai*1.1,0);
-  return `<tr class="${i===cm?'cm':''}${fut?' fut':''}"><td><b>${i+1}월</b></td><td>${x.n||'-'}</td><td>${x.c?WON(x.c)+'원':'-'}</td><td>${x.p?WON(x.p)+'원':'-'}</td><td class="${x.c-x.p<0?'neg':''}">${x.c||x.p?WON(x.c-x.p)+'원':'-'}</td>${ec}${hc}<td class="bl2"><b>${cost?N(cost)+'만':'-'}</b></td></tr>`}).join('');
- const tot=`<tr class="tt"><td>합계</td><td>${T0.n}</td><td>${WON(T0.c)}원</td><td>${WON(T0.p)}원</td><td>${WON(T0.c-T0.p)}원</td>`+PE.map(P=>{const act=P.filter(c=>c.actual).length;return `<td class="bl2">${N(sum(P,c=>c.gi))||0}만</td><td>${sum(P,c=>c.ao)?'−'+N(sum(P,c=>c.ao))+'만':'-'}</td><td>${sum(P,c=>c.cash)?'현금 +'+N(sum(P,c=>c.cash))+'만':'-'}${sum(P,c=>c.excl)?' · 제외 '+N(sum(P,c=>c.excl))+'만':''}</td><td>${N(sum(P,c=>c.is))||0}만</td><td>${N(sum(P,c=>c.tot))||0}만</td><td>${act?N(sum(P,c=>c.actual?c.tax:0))+'만':'-'}</td><td>${act?N(sum(P,c=>c.actual?c.ins:0))+'만':'-'}</td><td>${act?N(sum(P,c=>c.actual?c.net:0))+'만':'-'}</td>`}).join('')+PH.map(P=>{const a=sum(P,c=>c.ai);return `<td class="bl2">${N(a)||0}만</td><td>${N(a*.1)||0}만</td><td>${N(a*1.1)||0}만</td>`}).join('')+`<td class="bl2"><b>${N(PE.reduce((a,P)=>a+sum(P,c=>c.tot+c.cash),0)+PH.reduce((a,P)=>a+sum(P,c=>c.ai)*1.1,0))||0}만</b></td></tr>`;
+  return `<tr class="${i===cm?'cm':''}${fut?' fut':''}"><td><b>${i+1}월</b></td><td>${x.n||'-'}</td><td>${x.c?WON(x.c)+'원':'-'}</td><td>${x.p?WON(x.p)+'원':'-'}</td>${ec}${hc}<td class="bl2"><b>${cost?N(cost)+'만':'-'}</b></td></tr>`}).join('');
+ const tot=`<tr class="tt"><td>합계</td><td>${T0.n}</td><td>${WON(T0.c)}원</td><td>${WON(T0.p)}원</td>`+PE.map(P=>{const act=P.filter(c=>c.actual).length;return `<td class="bl2">${N(sum(P,c=>c.gi))||0}만</td><td>${sum(P,c=>c.ao)?'−'+N(sum(P,c=>c.ao))+'만':'-'}</td><td>${sum(P,c=>c.cash)?'현금 +'+N(sum(P,c=>c.cash))+'만':'-'}${sum(P,c=>c.excl)?' · 제외 '+N(sum(P,c=>c.excl))+'만':''}</td><td>${N(sum(P,c=>c.is))||0}만</td><td>${N(sum(P,c=>c.tot))||0}만</td><td>${act?N(sum(P,c=>c.actual?c.tax:0))+'만':'-'}</td><td>${act?N(sum(P,c=>c.actual?c.ins:0))+'만':'-'}</td><td>${act?N(sum(P,c=>c.actual?c.net:0))+'만':'-'}</td>`}).join('')+PH.map(P=>{const a=sum(P,c=>c.ai);return `<td class="bl2">${N(a)||0}만</td><td>${N(a*.1)||0}만</td><td>${N(a*1.1)||0}만</td>`}).join('')+`<td class="bl2"><b>${N(PE.reduce((a,P)=>a+sum(P,c=>c.tot+c.cash),0)+PH.reduce((a,P)=>a+sum(P,c=>c.ai)*1.1,0))||0}만</b></td></tr>`;
  return `<details class="mt" open><summary>📅 ${YR}년 월별 상세 (계약금액 · 입금금액 · 직원별 월급) — 눌러서 접기/펼치기</summary><div class="bars" style="height:90px">${bars}</div><div class="mut" style="font-size:12px;margin:-4px 0 8px"><span style="color:#2f9e44">■</span> 입금 완료 <span style="color:#f08c00">■</span> 못 받은 돈 (계약월 기준, 만원)</div><div class="sw"><table class="pt mt2"><tr>${hdr1}</tr><tr class="h2">${hdr2}</tr>${body}${tot}</table></div><div class="mut" style="font-size:12px;margin:6px 0 0">· 해당월 계약금액 = 그 달 계약서 쓴 계약의 수수료 총액(입력된 임대·임차 수수료 + 부가세, 입력이 없는 계약은 법정 상한 추정). 실제로 받은 돈은 "입금금액"이에요.<br>· 직원 칸은 지급월 기준이에요(2월 줄 = 1월에 받은 수수료 분). 인센 = 받은 수수료(부가세 제외)×비율, 상여 = 인센 − 은우 지급분(급상여대장 상여), 월급 총액 = 기본급·수당 80만 + 상여. 현금·조정: 노랑=급여대장 밖으로 현금 지급, 빨강=월급에서 제외(대장 상여에 이미 반영). 실질 총월급비용 = 세전 월급 총액 + 현금 지급 + 은우 지급 총액(부가세 포함). 급상여대장이 있는 달은 실제 지급액·세금·실수령, 없는 달은 계산한 예정값이에요.<br>· 은우는 알바(부가세 별도 지급)라 부가세와 지급 총액을 따로 보여줘요.</div></details>`}
 // ---- 📈 순매출 (대표·실장만, 간편장부 '제이' 줄: biz_book) ----
 let BOOK=null,BERR='',NY=0,NOPEN=new Set();
@@ -3839,12 +3843,12 @@ function editor(r){document.getElementById('evm')?.remove();const o=!!r;r=r||{cd
  const gv=(i)=>{const t=$(i).value.replace(/[,\s]/g,'');return t===''?null:(isNaN(+t)?null:+t)};
  const calc=()=>{const tmp={cat:$('x-ct').value,deal:$('x-dl').value,amt:$('x-am').value};const cap=capW(tmp);let tf=0,tv=0,any=false;
   ['l','t'].forEach(k=>{const f=gv('x-'+k+'f'),vv=gv('x-'+k+'v');$('x-'+k+'v').placeholder=f!=null?'비우면 10% '+WON(Math.round(f*.1)):'비우면 10%';if(f!=null){any=true;const vat=vv==null?Math.round(f*.1):vv;tf+=f;tv+=vat;$('x-'+k+'t').textContent=WON(f+vat)}else $('x-'+k+'t').textContent='-'});
-  if(auto){const b=hasDue(orig)&&tmp.amt===(orig.amt||'')&&tmp.deal===orig.deal&&tmp.cat===orig.cat?Math.round(+orig.fee_due*10000/2):cap;$('x-lf').value=b||'';$('x-tf').value=b||'';tf=0;tv=0;any=false;['l','t'].forEach(k=>{const f=gv('x-'+k+'f');if(f!=null){any=true;const vv=gv('x-'+k+'v'),vat=vv==null?Math.round(f*.1):vv;tf+=f;tv+=vat;$('x-'+k+'t').textContent=WON(f+vat);$('x-'+k+'v').placeholder='비우면 10% '+WON(Math.round(f*.1))}else $('x-'+k+'t').textContent='-'})}
+  if(auto){const b=hasDue(orig)&&tmp.amt===(orig.amt||'')&&tmp.deal===orig.deal&&tmp.cat===orig.cat?Math.round(+orig.fee_due*10000/2):cap;$('x-lf').value=($('x-st')&&$('x-st').value.trim())?'':(b||'');$('x-tf').value=b||'';tf=0;tv=0;any=false;['l','t'].forEach(k=>{const f=gv('x-'+k+'f');if(f!=null){any=true;const vv=gv('x-'+k+'v'),vat=vv==null?Math.round(f*.1):vv;tf+=f;tv+=vat;$('x-'+k+'t').textContent=WON(f+vat);$('x-'+k+'v').placeholder='비우면 10% '+WON(Math.round(f*.1))}else $('x-'+k+'t').textContent='-'})}
   const ap=parseAmt(tmp.amt)*10000,rt=ap&&any?(tf/ap*100):0;
   $('x-info').innerHTML=`<div class="pill"><small>법정 상한 (한쪽 / 양쪽)</small><b>${cap?WON(cap)+' / '+WON(cap*2):'-'}</b></div><div class="pill ${any?'ok':''}"><small>설정 수수료 (부가세 포함)</small><b>${any?WON(tf+tv)+'원':'없음 → 상한 추정'}</b>${any?`<small>${WON(tf)} + 부가세 ${WON(tv)}</small>`:''}</div><div class="pill ${any&&cap&&tf>cap*2?'bad':''}"><small>환산 요율 (거래금액 대비)</small><b>${any&&ap?(Math.round(rt*1000)/1000)+'%':'-'}</b>${any&&cap&&tf>cap*2?'<small style="color:#e03131">상한 초과</small>':''}</div>`+(auto?'<div style="grid-column:1/-1;font-size:12.5px;color:#7a6a1e">※ 지금 금액은 추정치예요(없으면 법정 상한, 합계만 있으면 반반). 다르면 아래 칸을 직접 고치세요.</div>':'')};
  el.querySelectorAll('#x-lf,#x-lv,#x-tf,#x-tv').forEach(i=>i.addEventListener('input',()=>{auto=false;calc()}));el.querySelectorAll('#x-am,#x-dl,#x-ct').forEach(i=>i.addEventListener('input',calc));calc();
  if(o)$('x-del').onclick=async()=>{if(!confirm('이 계약 줄을 지울까요?'))return;const q=await sb.from('fees').update({del:true}).eq('id',r.id).select();if(q.error||!(q.data&&q.data.length))return alert('지울 수 없어요'+(q.error?': '+q.error.message:''));r.del=true;el.remove();render()};
- $('x-s').onclick=async()=>{const row={cdate:$('x-cd').value||null,jdate:$('x-jd').value||null,title:$('x-ti').value.trim(),deal:$('x-dl').value,cat:$('x-ct').value,amt:$('x-am').value.trim()||null,fee_got:num('x-fg'),paid_at:$('x-pa').value||null,split_to:$('x-st').value.trim()||null,split_amt:num('x-sa'),memo:$('x-mm').value.trim()||null,phone:($('x-ph').value||'').replace(/\D/g,'')||null,edited:true};
+ $('x-s').onclick=async()=>{const row={cdate:$('x-cd').value||null,jdate:$('x-jd').value||null,title:$('x-ti').value.trim(),deal:$('x-dl').value,cat:$('x-ct').value,amt:nAmt($('x-am').value.trim())||null,fee_got:num('x-fg'),paid_at:$('x-pa').value||null,split_to:$('x-st').value.trim()||null,split_amt:num('x-sa'),memo:$('x-mm').value.trim()||null,phone:($('x-ph').value||'').replace(/\D/g,'')||null,edited:true};
   {const g=i=>{const t=$(i).value.replace(/[,\s]/g,'');return t===''?null:(isNaN(+t)?null:+t)};
    ['l','t'].forEach(k=>{row[k+'_biz']=$('x-'+k+'bz').value.trim()||null;row[k+'_appr']=$('x-'+k+'ap').value.trim()||null});row.l_kind=$('x-lk').value||null;row.t_kind=$('x-tkd').value||null;row.l_done=$('x-ldn').checked;row.t_done=$('x-tdn').checked;row.l_name=$('x-ln').value.trim()||null;row.l_date=$('x-ld').value||null;row.l_fee=g('x-lf');row.l_vat=row.l_fee==null?null:(g('x-lv')??Math.round(row.l_fee*.1));
    row.t_name=$('x-tn').value.trim()||null;row.t_date=$('x-td').value||null;row.t_fee=g('x-tf');row.t_vat=row.t_fee==null?null:(g('x-tv')??Math.round(row.t_fee*.1));
