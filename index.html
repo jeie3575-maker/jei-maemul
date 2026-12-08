@@ -953,7 +953,7 @@ async function api(u, o = {}) {
   }
 }
 </script>
-<style>#tabs button[data-t=io],#tg{display:none}</style><meta name="jei-build" content="1796717588"></head><body>
+<style>#tabs button[data-t=io],#tg{display:none}</style><meta name="jei-build" content="1796718925"></head><body>
 <style>
 /* 11/27 디자인 5번(주황) — 아래는 주간모드, 야간모드는 맨 끝 theme 스크립트가 이 색들을 어둡게 바꿔 줌 */
 :root{--navy:#231916;--gold:#E4742C;--gold2:#B4541A;--acc:#B4541A;--bg:#f8f5f3;--line:#e9e0da}
@@ -3594,6 +3594,7 @@ async function payroll(){try{const a=await sb.from('fee_payroll').select('*'),b=
 async function people(){if(PPL.length)return;try{const r=await sb.rpc('sticky_people');PPL=r.data||[]}catch(_){}}
 async function syncConsult(){try{
  const [st,dl]=await Promise.all([sb.from('consult_stage').select('phone,stage,listing_id,owner'),sb.from('consult_logs').select('phone,client_name,text,at,owner').eq('kind','deal').order('at',{ascending:true}).limit(3000)]);
+ const NM={};try{const q=await sb.from('consult_logs').select('phone,client_name').not('client_name','is',null).order('at',{ascending:true}).limit(10000);(q.data||[]).forEach(x=>{if(String(x.client_name||'').trim())NM[x.phone]=String(x.client_name).trim()})}catch(_){}   // 손님 이름 = 상담일지 최신 이름
  if(st.error||dl.error)return;
  const D={};(dl.data||[]).forEach(x=>{let v={};try{v=JSON.parse(x.text)}catch(_){}D[x.phone]={v,own:x.owner,nm:x.client_name}});
  const S={};(st.data||[]).forEach(x=>S[x.phone]=x);
@@ -3601,13 +3602,14 @@ async function syncConsult(){try{
  const byPh={};R.forEach(r=>{if(r.phone)byPh[r.phone]=r});
  const byLC={};R.forEach(r=>{if(r.listing_id&&r.cdate)byLC[r.listing_id+'|'+r.cdate]=r});
  const RW=(typeof ROWS!=='undefined')?ROWS:[];const Lf=id=>RW.find(x=>x.id===id);
+ const lids=[...new Set([...ph].map(p=>S[p]&&S[p].listing_id).filter(Boolean))],OWN={};if(lids.length){try{const q=await sb.from('listings').select('id,owner').in('id',lids);(q.data||[]).forEach(x=>{if(String(x.owner||'').trim())OWN[x.id]=String(x.owner).trim()})}catch(_){}}   // 임대인 이름 = 매물장 집주인
  const ins=[],upd=[];
  ph.forEach(p=>{const d=D[p]||{v:{}},v=d.v,s=S[p];const cdate=(v.cd||v.dd||'').slice(0,10)||null,jdate=(v.bal||'').slice(0,10)||null,deal=v.tp||null,amt=nAmt(v.amt)||null,lid=(s&&s.listing_id)||null,ex=byPh[p],co=(v.co||'').trim()||null;
-  if(ex){const patch={};if(ex.src==='consult'&&!ex.edited){if(cdate&&(ex.cdate||null)!==cdate)patch.cdate=cdate;if(jdate&&(ex.jdate||null)!==jdate)patch.jdate=jdate;if(deal&&(ex.deal||null)!==deal)patch.deal=deal;if(amt&&(ex.amt||null)!==amt)patch.amt=amt}if(co&&!ex.split_to)patch.split_to=co;if(Object.keys(patch).length)upd.push([ex.id,patch]);return}
+  if(ex){const patch={};if(ex.src==='consult'&&!ex.edited){if(cdate&&(ex.cdate||null)!==cdate)patch.cdate=cdate;if(jdate&&(ex.jdate||null)!==jdate)patch.jdate=jdate;if(deal&&(ex.deal||null)!==deal)patch.deal=deal;if(amt&&(ex.amt||null)!==amt)patch.amt=amt}if(co&&!ex.split_to)patch.split_to=co;const ln=OWN[ex.listing_id||lid],tn=NM[p]||d.nm;if(ln&&!ex.l_name)patch.l_name=ln;if(tn&&!ex.t_name)patch.t_name=tn;if(Object.keys(patch).length)upd.push([ex.id,patch]);return}
   if(lid&&cdate&&byLC[lid+'|'+cdate])return;
   if(!cdate&&!amt)return;
   const l=lid?Lf(lid):null,title=l?[l.danji,l.dong?(String(l.dong).endsWith('동')?l.dong:l.dong+'동'):'',l.ho?(String(l.ho).endsWith('호')?l.ho:l.ho+'호'):''].filter(Boolean).join(' '):(d.nm||'');
-  ins.push({src:'consult',src_key:'consult:'+p,phone:p,listing_id:lid,cat:l?l.category:null,title,cdate,jdate,deal,amt,split_to:co,owner:(s&&s.owner)||d.own||UID,by_name:''})});
+  ins.push({src:'consult',src_key:'consult:'+p,phone:p,listing_id:lid,cat:l?l.category:null,title,cdate,jdate,deal,amt,split_to:co,l_name:OWN[lid]||null,t_name:NM[p]||d.nm||null,owner:(s&&s.owner)||d.own||UID,by_name:''})});
  if(ins.length)await sb.from('fees').upsert(ins,{onConflict:'src_key',ignoreDuplicates:true});
  for(const [id,patch] of upd)await sb.from('fees').update(patch).eq('id',id);
  if(ins.length||upd.length)await load()}catch(e){console.warn('fees sync',e)}}
@@ -3754,16 +3756,14 @@ function mtable(bars){const A=R.filter(r=>!r.del&&vis(r)),m=Array.from({length:1
  const ym=i=>YR+'-'+String(i+1).padStart(2,'0');
  const PE=emps.map(id=>m.map((_,i)=>PAYC(id,ym(i),all))),PH=helpers.map(id=>m.map((_,i)=>PAYC(id,ym(i),all)));
  const sum=(arr,f)=>arr.reduce((a,c)=>a+(f(c)||0),0);
- const cell=(v,fmt)=>v?fmt(v):'-';
- const hdr1=`<th rowspan="2">월</th><th rowspan="2">계약<br>건수</th><th rowspan="2">해당월 계약금액<br><small>(부가세 포함)</small></th><th rowspan="2">해당월 수수료<br>입금금액<br><small>(실제 들어온 돈)</small></th>`+emps.map(id=>`<th colspan="8" class="bl2">${E(pn(id)||'직원')} (그 달 지급분)</th>`).join('')+helpers.map(id=>`<th colspan="3" class="bl2">${E(pn(id)||'직원')} (부가세 별도 지급)</th>`).join('')+`<th rowspan="2" class="bl2">실질 총월급비용<br><small>(세전 월급+현금+은우 총지급)</small></th>`;
- const hdr2=emps.map(()=>`<th class="bl2">인센<br><small>(수수료×비율)</small></th><th>은우 지급<br><small>차감</small></th><th>현금·조정</th><th>상여</th><th>월급 총액<br><small>(세전)</small></th><th>세금<br><small>(소득세+지방세)</small></th><th>4대보험<br><small>·정산</small></th><th>실수령액</th>`).join('')+helpers.map(()=>`<th class="bl2">지급액<br><small>(부가세 별도)</small></th><th>부가세</th><th>지급 총액</th>`).join('');
- const body=m.map((x,i)=>{const fut=ym(i)>cur;
-  const ec=PE.map(P=>{const c=P[i];return `<td class="bl2">${c.gi?N(c.gi)+'만':'-'}${c.pi?`<br><small class="mut">+예정 ${N(c.pi)}만</small>`:''}</td><td>${c.ao?'−'+N(c.ao)+'만':'-'}</td><td title="${E(c.mnote)}">${c.cash?'<span class="bd y">현금 +'+N(c.cash)+'만</span>':''}${c.excl?'<span class="bd r">제외 '+N(c.excl)+'만</span>':''}${c.cash||c.excl?'':'-'}</td><td>${N(c.is)?N(c.is)+'만':'-'}${c.actual?' <span class="bd g">실지급</span>':''}</td><td><b>${N(c.tot)||0}만</b>${!c.actual&&fut?'<br><small class="mut">예정</small>':''}</td><td>${c.actual?N(c.tax)+'만':'-'}</td><td>${c.actual?N(c.ins)+'만':'-'}</td><td>${c.actual?'<b>'+N(c.net)+'만</b>':'-'}</td>`}).join('');
-  const hc=PH.map(P=>{const c=P[i],a=c.ai;return `<td class="bl2">${a?N(a)+'만':'-'}${a&&c.fc?'<br><small class="mut">예정</small>':''}</td><td>${a?N(a*.1)+'만':'-'}</td><td>${a?'<b>'+N(a*1.1)+'만</b>':'-'}</td>`}).join('');
-  const cost=PE.reduce((a,P)=>a+P[i].tot+P[i].cash,0)+PH.reduce((a,P)=>a+P[i].ai*1.1,0);
-  return `<tr class="${i===cm?'cm':''}${fut?' fut':''}"><td><b>${i+1}월</b></td><td>${x.n||'-'}</td><td>${x.c?WON(x.c)+'원':'-'}</td><td>${x.p?WON(x.p)+'원':'-'}</td>${ec}${hc}<td class="bl2"><b>${cost?N(cost)+'만':'-'}</b></td></tr>`}).join('');
- const tot=`<tr class="tt"><td>합계</td><td>${T0.n}</td><td>${WON(T0.c)}원</td><td>${WON(T0.p)}원</td>`+PE.map(P=>{const act=P.filter(c=>c.actual).length;return `<td class="bl2">${N(sum(P,c=>c.gi))||0}만</td><td>${sum(P,c=>c.ao)?'−'+N(sum(P,c=>c.ao))+'만':'-'}</td><td>${sum(P,c=>c.cash)?'현금 +'+N(sum(P,c=>c.cash))+'만':'-'}${sum(P,c=>c.excl)?' · 제외 '+N(sum(P,c=>c.excl))+'만':''}</td><td>${N(sum(P,c=>c.is))||0}만</td><td>${N(sum(P,c=>c.tot))||0}만</td><td>${act?N(sum(P,c=>c.actual?c.tax:0))+'만':'-'}</td><td>${act?N(sum(P,c=>c.actual?c.ins:0))+'만':'-'}</td><td>${act?N(sum(P,c=>c.actual?c.net:0))+'만':'-'}</td>`}).join('')+PH.map(P=>{const a=sum(P,c=>c.ai);return `<td class="bl2">${N(a)||0}만</td><td>${N(a*.1)||0}만</td><td>${N(a*1.1)||0}만</td>`}).join('')+`<td class="bl2"><b>${N(PE.reduce((a,P)=>a+sum(P,c=>c.tot+c.cash),0)+PH.reduce((a,P)=>a+sum(P,c=>c.ai)*1.1,0))||0}만</b></td></tr>`;
- return `<details class="mt" open><summary>📅 ${YR}년 월별 상세 (계약금액 · 입금금액 · 직원별 월급) — 눌러서 접기/펼치기</summary><div class="bars" style="height:90px">${bars}</div><div class="mut" style="font-size:12px;margin:-4px 0 8px"><span style="color:#2f9e44">■</span> 입금 완료 <span style="color:#f08c00">■</span> 못 받은 돈 (계약월 기준, 만원)</div><div class="sw"><table class="pt mt2"><tr>${hdr1}</tr><tr class="h2">${hdr2}</tr>${body}${tot}</table></div><div class="mut" style="font-size:12px;margin:6px 0 0">· 해당월 계약금액 = 그 달 계약서 쓴 계약의 수수료 총액(입력된 임대·임차 수수료 + 부가세, 입력이 없는 계약은 법정 상한 추정). 실제로 받은 돈은 "입금금액"이에요.<br>· 직원 칸은 지급월 기준이에요(2월 줄 = 1월에 받은 수수료 분). 인센 = 받은 수수료(부가세 제외)×비율, 상여 = 인센 − 은우 지급분(급상여대장 상여), 월급 총액 = 기본급·수당 80만 + 상여. 현금·조정: 노랑=급상여대장 밖으로 현금 지급, 빨강=월급에서 제외(대장 상여에 이미 반영). 실질 총월급비용 = 세전 월급 총액 + 현금 지급 + 은우 지급 총액(부가세 포함). 급상여대장이 있는 달은 실제 지급액·세금·실수령, 없는 달은 계산한 예정값이에요.<br>· 은우는 알바(부가세 별도 지급)라 부가세와 지급 총액을 따로 보여줘요.</div></details>`}
+ const U=Array.from({length:12},()=>0);A.forEach(r=>{if(r.st_p||!r.cdate||+r.cdate.slice(0,4)!==YR)return;U[+r.cdate.slice(5,7)-1]+=sides(r).tot});   // 못 받은 돈 = 그 달 계약 중 아직 안 받은 것
+ const costM=i=>(PE.reduce((a,P)=>a+P[i].tot+P[i].cash,0)+PH.reduce((a,P)=>a+P[i].ai*1.1,0))*1e4;   // 만원 → 원
+ const hdr=`<th>월</th><th>계약<br>건수</th><th>계약 수수료<br><small>(부가세 포함)</small></th><th>들어온 돈<br><small>(실제 입금)</small></th><th>못 받은 돈<br><small>(그 달 계약분)</small></th><th>나간 월급<br><small>(세전+현금+은우)</small></th><th>남은 돈<br><small>(들어온 돈−월급)</small></th>`;
+ let TU=0,TC=0;
+ const body=m.map((x,i)=>{const fut=ym(i)>cur,u=U[i],c=costM(i),net=x.p-c;TU+=u;TC+=c;
+  return `<tr class="${i===cm?'cm':''}${fut?' fut':''}"><td><b>${i+1}월</b></td><td>${x.n||'-'}</td><td>${x.c?WON(x.c)+'원':'-'}</td><td>${x.p?WON(x.p)+'원':'-'}</td><td>${u?'<span style="color:#c92a2a">'+WON(u)+'원</span>':'-'}</td><td>${c?WON(c)+'원'+(fut?'<br><small class="mut">예정</small>':''):'-'}</td><td class="${net<0?'neg':''}"><b>${x.p||c?WON(net)+'원':'-'}</b></td></tr>`}).join('');
+ const tot=`<tr class="tt"><td>합계</td><td>${T0.n}</td><td>${WON(T0.c)}원</td><td>${WON(T0.p)}원</td><td>${WON(TU)}원</td><td>${WON(TC)}원</td><td class="${T0.p-TC<0?'neg':''}">${WON(T0.p-TC)}원</td></tr>`;
+ return `<details class="mt"><summary>📅 ${YR}년 월별 돈 흐름 (계약 · 입금 · 못 받은 돈 · 월급 · 남은 돈) — 눌러서 펼치기/접기</summary><div class="bars" style="height:90px">${bars}</div><div class="mut" style="font-size:12px;margin:-4px 0 8px"><span style="color:#2f9e44">■</span> 입금 완료 <span style="color:#f08c00">■</span> 못 받은 돈 (계약월 기준, 만원)</div><div class="sw"><table class="pt mt2"><tr>${hdr}</tr>${body}${tot}</table></div><div class="mut" style="font-size:12px;margin:6px 0 0">· 계약 수수료 = 그 달 계약서 쓴 계약의 수수료 총액(입력된 임대·임차 수수료 + 부가세, 입력이 없는 계약은 법정 상한 추정). 들어온 돈 = 그 달 통장에 실제로 들어온 수수료.<br>· 못 받은 돈 = 그 달 계약 중 아직 수수료를 안 받은 것. 나간 월급 = 그 달 지급한 세전 월급 + 현금 지급 + 은우 지급(부가세 포함).<br>· 직원별 월급 내역은 💵 월급표 탭에서 봐요.</div></details>`}
 // ---- 📈 순매출 (대표·실장만, 간편장부 '제이' 줄: biz_book) ----
 let BOOK=null,BERR='',NY=0,NOPEN=new Set();
 const INC=['매출','매출(현금 확인)','매출(증빙 못 찾음)'],OPEX=['임차료','관리비','광고·인쇄','통신','세무·법무·우편','협회·공과금','비품·소모품','복리·식대','경조·접대','지급수수료','교통','구독','기타'];
