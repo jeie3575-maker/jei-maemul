@@ -953,7 +953,7 @@ async function api(u, o = {}) {
   }
 }
 </script>
-<style>#tabs button[data-t=io],#tg{display:none}</style><meta name="jei-build" content="1796701716"></head><body>
+<style>#tabs button[data-t=io],#tg{display:none}</style><meta name="jei-build" content="1796706724"></head><body>
 <style>
 /* 11/27 디자인 5번(주황) — 아래는 주간모드, 야간모드는 맨 끝 theme 스크립트가 이 색들을 어둡게 바꿔 줌 */
 :root{--navy:#231916;--gold:#E4742C;--gold2:#B4541A;--acc:#B4541A;--bg:#f8f5f3;--line:#e9e0da}
@@ -2304,8 +2304,10 @@ ${phone?'':`<div class="csec"><h4>👤 손님 정보·조건</h4><div style="dis
  el.querySelectorAll('[data-pick-tp]').forEach(b=>b.onclick=()=>{$('#cs-d-tp').value=b.dataset.pickTp;$('#cs-d-amt').value=b.dataset.pickAmt;toast('계약 거래유형·금액을 넣었어요 (저장은 위 [저장])')});
  let FEE0=null;const feeNum=t=>{t=String(t||'').replace(/[,\s원]/g,'');return t===''||isNaN(+t)?null:+t};const feeRead=()=>$('#cs-f-lf')?{lf:feeNum($('#cs-f-lf').value),lk:$('#cs-f-lk').value,tf:feeNum($('#cs-f-tf').value),tk:$('#cs-f-tk').value}:null;
  if(phone&&window.jeiFee&&$('#cs-fee')&&!$('#cs-fee').hidden){const fb=async()=>{let g;try{g=await jeiFee.get(phone)}catch(_){return}if(!$('#cs-f-lf'))return;const r=g.row;if(r){$('#cs-f-lf').value=r.l_fee??'';$('#cs-f-tf').value=r.t_fee??'';$('#cs-f-lk').value=r.l_kind||'';$('#cs-f-tk').value=r.t_kind||'';const c={받음:'#2b8a3e',미수:'#c92a2a',잔금전:'#868e96'}[g.st];$('#cs-fee-st').innerHTML=`<b style="color:${c}">${g.st}</b>`+(r.l_fee==null&&r.t_fee==null?' · 금액 미입력 (상한 추정'+(g.cap?' 한쪽 '+Number(g.cap).toLocaleString('ko-KR')+'원':'')+')':'')}else $('#cs-fee-st').textContent='장부 줄 없음 (계약서 작성일·계약금액 저장 후 생겨요)';FEE0=JSON.stringify(feeRead())};fb();$('#cs-fee-open').onclick=()=>jeiFee.open(phone,fb)}
- const dlF=()=>$('#cs-d-bal')?{bal:dtNorm($('#cs-d-bal').value),amt:$('#cs-d-amt').value.trim(),dd:dtNorm($('#cs-d-dd').value),cd:dtNorm($('#cs-d-cd').value),mid:dtNorm($('#cs-d-mid').value),tp:$('#cs-d-tp').value,cdt:$('#cs-d-cdt').value,balt:$('#cs-d-balt').value,exp:dtNorm($('#cs-d-exp').value)}:null,D0=dlF();
- el.querySelectorAll('[data-cal]').forEach(b=>b.onclick=()=>{const k=b.dataset.cal,bal=$('#cs-d-bal').value;let d=k==='cd'?$('#cs-d-cd').value:k==='mid'?$('#cs-d-mid').value:bal;if(!d)return alert(k==='cd'?'계약서 작성일을 먼저 넣어 주세요':k==='mid'?'중도금일을 먼저 넣어 주세요':'입주일(잔금일)을 먼저 넣어 주세요');
+ const dlF=()=>$('#cs-d-bal')?{bal:dtNorm($('#cs-d-bal').value),amt:$('#cs-d-amt').value.trim(),dd:dtNorm($('#cs-d-dd').value),cd:dtNorm($('#cs-d-cd').value),mid:dtNorm($('#cs-d-mid').value),tp:$('#cs-d-tp').value,cdt:$('#cs-d-cdt').value,balt:$('#cs-d-balt').value,exp:dtNorm($('#cs-d-exp').value)}:null;let D0=dlF();
+ el.querySelectorAll('[data-cal]').forEach(b=>b.onclick=async()=>{const k=b.dataset.cal,bal=dtNorm($('#cs-d-bal').value);let d=dtNorm(k==='cd'?$('#cs-d-cd').value:k==='mid'?$('#cs-d-mid').value:$('#cs-d-bal').value);if(!d)return alert(k==='cd'?'계약서 작성일을 먼저 넣어 주세요':k==='mid'?'중도금일을 먼저 넣어 주세요':'입주일(잔금일)을 먼저 넣어 주세요');
+  if(!/^\d{4}-\d\d-\d\d$/.test(d))return alert('날짜는 6자리(261206)나 8자리(20261206)로 넣어 주세요');
+  if(phone){const D1=dlF();if(D1&&JSON.stringify(D1)!==JSON.stringify(D0)){const bad=['bal','dd','cd','mid','exp'].filter(x=>D1[x]&&!/^\d{4}-\d\d-\d\d$/.test(D1[x]));if(bad.length)return alert('날짜는 6자리(261206)나 8자리(20261206)로 넣어 주세요. 확인해 주세요: '+bad.map(x=>({bal:'잔금일',dd:'계약금 입금일',cd:'계약서 작성일',mid:'중도금일',exp:'만기일'}[x])).join(', '));b.disabled=true;try{await api('/api/consult_deal_set',{method:'POST',body:JSON.stringify({phone,...D1})});D0=D1;toast('계약 정보도 저장했어요')}catch(e){b.disabled=false;return alert('계약 정보 저장 실패: '+e.message)}b.disabled=false}}
   if(k==='mf'){const t=new Date(d+'T00:00:00');t.setDate(t.getDate()-7);d=`${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,'0')}-${String(t.getDate()).padStart(2,'0')}`}
   const lid=(CST[phone]||{}).listing_id,u=lid?cpUnit(ROWS.find(r=>r.id===lid))||'':'',who=$('#cs-name').value.trim()||fmtPh(phone);
   const ttl={cd:'[계약서 작성] ',mid:'[중도금] ',bal:'[잔금] ',mf:'[관리비 정산 요청] '}[k]+who+(u?' · '+u:''),nx=new Date(d+'T00:00:00');nx.setDate(nx.getDate()+1);
