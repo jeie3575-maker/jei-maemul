@@ -953,7 +953,7 @@ async function api(u, o = {}) {
   }
 }
 </script>
-<style>#tabs button[data-t=io],#tg{display:none}</style><meta name="jei-build" content="1796711593"></head><body>
+<style>#tabs button[data-t=io],#tg{display:none}</style><meta name="jei-build" content="1796712441"></head><body>
 <style>
 /* 11/27 디자인 5번(주황) — 아래는 주간모드, 야간모드는 맨 끝 theme 스크립트가 이 색들을 어둡게 바꿔 줌 */
 :root{--navy:#231916;--gold:#E4742C;--gold2:#B4541A;--acc:#B4541A;--bg:#f8f5f3;--line:#e9e0da}
@@ -3637,7 +3637,8 @@ const CSS=`<style>
 #t-fee .xt thead tr.g1 th{top:0;font-size:13px;font-weight:800;padding:6px 10px}
 #t-fee .xt thead tr.g2 th{top:31px}
 #t-fee .xt th.gi,#t-fee .xt th.gl,#t-fee .xt th.gt,#t-fee .xt th.gm{background:#e9edf3}#t-fee .xt th.gs{background:#f7efc9;color:#7a5b00}
-#t-fee .xt td{white-space:nowrap;padding:9px 10px;border-bottom:1px solid #edf0f5;text-align:right;background:#fcf9f5}
+#t-fee .xt tbody tr.xr td{height:40px;box-sizing:border-box;line-height:1.3}
+.xt td{white-space:nowrap;padding:9px 10px;border-bottom:1px solid #edf0f5;text-align:right;background:#fcf9f5}
 #t-fee .xt tbody tr.xr:nth-child(even) td{background:#fafbfd}
 #t-fee .xt td.l{text-align:left}#t-fee .xt .bl{border-left:2px solid #cfd6e2}
 #t-fee .xt tr.xr{cursor:pointer}#t-fee .xt tr.xr:hover td{background:#eaf2ff!important}
@@ -3665,7 +3666,7 @@ function dash(L){const m=Array.from({length:12},()=>({p:0,u:0}));let sd=0,sg=0,s
  return{tiles,bars}}
 function xrow(r){const S=sides(r),p=r.title?parseT(r.title):{},dj=r.danji||p.danji||'',dg=r.dong??p.dong??'',ho=r.ho||p.ho||'';const c=(o,k)=>o?(o.est?`<span class="es">${WON(o[k])}</span>`:WON(o[k])):'';
  const sc=(o)=>{const d=o&&o.done?' dn':(!r.st_p&&!upc(r)&&o&&o.fee?' up':'');return `<td class="l bl${d}">${d===' dn'?'✓ ':''}${E((o&&o.name)||'')}</td><td class="${d.trim()}">${o&&o.date?(o.dEst?'<span class="es" title="에피소드 임대인 입금 예정(약)">~'+o.date.slice(5).replace('-','/')+'</span>':o.date.slice(5).replace('-','/')):''}</td><td class="${d.trim()}">${c(o,'fee')}</td><td class="${d.trim()}">${c(o,'vat')}</td><td class="${d.trim()}">${o?(o.est?`<span class="es">${WON(o.fee+o.vat)}</span>`:WON(o.fee+o.vat)):''}</td><td class="${d.trim()}">${o&&o.kind?`<span class="kd ${o.kind==='현금'?'k1':o.kind==='현금영수증'?'k2':'k3'}">${E(o.kind)}</span>`:''}</td>`};
- const ic=(BOSS||r.owner===UID)&&(hasAmt(r)||rate(r))?`${N(inc(r))||0}만<br><small class="mut">${hasAmt(r)?'직접':rate(r)+'%'}</small>`:'';
+ const ic=(BOSS||r.owner===UID)&&(hasAmt(r)||rate(r))?`${N(inc(r))||0}만 <small class="mut">${hasAmt(r)?'직접':rate(r)+'%'}</small>`:'';
  const up0=upc(r),od=overdue(r),dl=od?Math.floor((Date.now()-new Date(base(r)+'T12:00:00+09:00').getTime())/864e5):0;
  return `<tr class="xr ${od?'od':''} ${r.st_p?'pd':up0?'wt':'un'}" data-fid="${r.id}"><td class="l st0">${r.st_p?'<span class="sb g">✓ 받음</span>':up0?'<span class="sb w">잔금 전</span>':od?`<span class="sb r2">연체 ${dl}일</span>`:'<span class="sb r">미수</span>'}</td><td class="l">${r.cdate?r.cdate.slice(2).replace(/-/g,'.'):'-'}</td><td class="l"><b>${r.jdate?r.jdate.slice(2).replace(/-/g,'.'):'-'}</b></td><td class="l tt1"><b class="tt">${E(dj)}</b></td><td>${E(dg)}</td><td>${E(ho)}</td><td>${E(r.deal||'')}</td><td>${E(r.amt||'')}</td>${sc(S.l||{name:r.l_name,date:r.l_date,est:false,fee:null,vat:null})}${sc(S.t||{name:r.t_name,date:r.t_date,est:false,fee:null,vat:null})}<td class="sc bl${(!r.st_p&&!upc(r))?' up2':''}">${S.est?'<span class="es">'+WON(S.fee)+'</span>':WON(S.fee)}</td><td class="sc${(!r.st_p&&!upc(r))?' up2':''}">${S.est?'<span class="es">'+WON(S.vat)+'</span>':WON(S.vat)}</td><td class="sc${(!r.st_p&&!upc(r))?' up2':''}">${S.est?'<span class="es">'+WON(S.tot)+'</span>':WON(S.tot)}${S.est?' <i title="법정 상한으로 추정한 값이에요" class="es">≈</i>':''}</td><td class="bl">${ic}</td><td class="l">${E(pn(r.owner)||r.by_name||'')}</td></tr>`}
 function xtable(L){let sf=0,sv=0,st=0;L.forEach(r=>{const S=sides(r);sf+=S.fee;sv+=S.vat;st+=S.tot});
