@@ -953,7 +953,7 @@ async function api(u, o = {}) {
   }
 }
 </script>
-<style>#tabs button[data-t=io],#tg{display:none}</style><meta name="jei-build" content="1796712715"></head><body>
+<style>#tabs button[data-t=io],#tg{display:none}</style><meta name="jei-build" content="1796714131"></head><body>
 <style>
 /* 11/27 디자인 5번(주황) — 아래는 주간모드, 야간모드는 맨 끝 theme 스크립트가 이 색들을 어둡게 바꿔 줌 */
 :root{--navy:#231916;--gold:#E4742C;--gold2:#B4541A;--acc:#B4541A;--bg:#f8f5f3;--line:#e9e0da}
@@ -2358,6 +2358,7 @@ ${phone?'':`<div class="csec"><h4>👤 손님 정보·조건</h4><div style="dis
    const fs=$('#cs-first').value.trim();if(fs&&fs!==csLast(L,'first'))await api('/api/consult_first_set',{method:'POST',body:JSON.stringify({phone:ph,text:fs})});
    if(kCh)await api('/api/consult_check_set',{method:'POST',body:JSON.stringify({phone:ph,items:K1})});
    if(dCh)await api('/api/consult_deal_set',{method:'POST',body:JSON.stringify({phone:ph,...D1})});
+   if(dCh&&window.jeiFee&&D1.bal&&D1.bal!==((D0||{}).bal||'')){const rj=await jeiFee.jd(ph,D1.bal);window.__feeT=0;if(rj.ch)toast('수수료 장부 잔금일도 바꿨어요');else if(rj.ok===false&&rj.msg)alert('수수료 장부 잔금일은 못 바꿨어요: '+rj.msg)}
    if(sgV!=='상담중'){await api('/api/consult_stage_set',{method:'POST',body:JSON.stringify({phone:ph,stage:sgV,listing_id:sgL})});CST={};for(const x of await api('/api/consult_stage'))CST[x.phone]=x;await csOurSync(ph,sgV,sgL||(CST[ph]||{}).listing_id)}
    const sf=$('#cs-staff')?.value;if(sf)await api('/api/consult_staff_set',{method:'POST',body:JSON.stringify({phone:ph,staff:sf})});
    if(feeCh){const rr=await jeiFee.set(ph,{...FE1,name:nm});window.__feeT=0;if(rr.ok)toast('수수료 장부에도 저장했어요');else alert('수수료는 저장하지 못했어요: '+rr.msg)}
@@ -3899,7 +3900,8 @@ window.jeiFee=(()=>{let ready=0;
   const q=await sb.from('fees').update(patch).eq('id',r.id).select().single();if(q.error)return{ok:false,msg:q.error.message};R=R.map(x=>x.id===r.id?q.data:x);ready=0;return{ok:true}}catch(e){return{ok:false,msg:e.message}}};
  const open=async(p,cb)=>{const g=await get(p);if(!g.row)return alert('수수료 장부에 이 계약 줄이 아직 없어요. 계약서 작성일이나 계약금액을 넣고 저장한 뒤 다시 눌러 주세요');editor(g.row);
   if(cb){const mo=new MutationObserver(()=>{if(!document.getElementById('evm')){mo.disconnect();ready=0;cb()}});mo.observe(document.body,{childList:true})}};
- return{get,stat,set,open}})();
+ const jd=async(p,d)=>{try{await init();let r=find(p);if(!r){await syncConsult();r=find(p)}r=await adopt(p,r);if(!r||!d||r.jdate===d)return{ok:!!r};const q=await sb.from('fees').update({jdate:d}).eq('id',r.id).select().single();if(q.error)return{ok:false,msg:q.error.message};R=R.map(x=>x.id===r.id?q.data:x);ready=0;return{ok:true,ch:true}}catch(e){return{ok:false,msg:e.message}}};
+ return{get,stat,set,open,jd}})();
 document.querySelector('#tabs [data-t="fee"]')?.addEventListener('click',()=>draw());
 })();
 </script>
