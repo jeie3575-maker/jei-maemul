@@ -953,7 +953,7 @@ async function api(u, o = {}) {
   }
 }
 </script>
-<style>#tabs button[data-t=io],#tg{display:none}</style><meta name="jei-build" content="1796697276"></head><body>
+<style>#tabs button[data-t=io],#tg{display:none}</style><meta name="jei-build" content="1796701716"></head><body>
 <style>
 /* 11/27 디자인 5번(주황) — 아래는 주간모드, 야간모드는 맨 끝 theme 스크립트가 이 색들을 어둡게 바꿔 줌 */
 :root{--navy:#231916;--gold:#E4742C;--gold2:#B4541A;--acc:#B4541A;--bg:#f8f5f3;--line:#e9e0da}
@@ -1573,6 +1573,7 @@ function parseOne(t){let s=' '+String(t||'').replace(/([가-힣A-Za-z])\s*[-–�
  for(let k=0;k<2;k++){m=/(?<![\d.])(\d[\d,.]*\s*(?:억\s*\d*|만)?)\s*[~\-–]\s*(\d[\d,.]*\s*(?:억\s*\d*|만)?)(?![\d평])/.exec(s);if(!m)break;const a=m[1].trim(),b=m[2].trim(),sm=!/억|만/.test(a+b)&&+a.replace(/,/g,'')<1000&&+b.replace(/,/g,'')<1000;if(sm&&/월세/.test(o.deal)&&!o.rent)o.rent=a+'~'+b;else if(!o.dep)o.dep=a+'~'+b;else if(!o.rent)o.rent=a+'~'+b;s=s.replace(m[0],' ')}
 m=/(\d[\d,.]*\s*억?\s*\d*)\s*\/\s*(\d[\d,]*)/.exec(s);if(m){o.dep=m[1].trim()+' 이하';o.rent=m[2]+' 이하';s=s.replace(m[0],' ')}
  else{const ms=[...s.matchAll(/(\d+(?:\.\d+)?억(?:\s*\d+천?)?|\d{3,}\s*만|\d{4,}(?=\s|$))/g)].filter(x=>/억|만/.test(x[0])||o.deal);if(ms[0]){o.dep=ms[0][0].trim()+' 이하';s=s.replace(ms[0][0],' ')}if(ms[1]&&o.deal==='월세'){o.rent=ms[1][0].trim()+' 이하';s=s.replace(ms[1][0],' ')}}
+ if(/월세/.test(o.deal)&&o.dep&&!o.rent){m=/(?<![\d.,~\-])(\d{2,3})(?![\d.,~\-]|\s*(?:평|월|동|호|층|년|일|개|억))/.exec(s);if(m){o.rent=m[1]+' 이하';s=s.replace(m[0],' ')}}
  const rest=s.replace(/입주|이하|이상|예산|희망|보증금/g,' ').split(/\s+/).filter(Boolean);
  if(pre){const pt=pre.split(/\s+/).filter(x=>/^[가-힣A-Za-z]{1,6}$/.test(x)&&!/^(반전세|월세|전세|매매|입주|예산|희망|이하|이상)$/.test(x));o.name=pt.find(x=>!/[동구역시가]$/.test(x))||pt[0]||''}else if(rest.length&&/^[가-힣]{2,5}$/.test(rest[0])&&!/동$|구$|역$|시$|가$/.test(rest[0])){o.name=rest.shift()}
  const reg=rest.filter(x=>x!==o.name&&!(pre&&pre.split(/\s+/).includes(x)&&/^[가-힣A-Za-z]{1,6}$/.test(x)&&x===o.name)&&/[가-힣A-Za-z0-9]/.test(x));o.region=reg.join(' ');return o}
