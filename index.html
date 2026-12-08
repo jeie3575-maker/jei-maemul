@@ -953,7 +953,7 @@ async function api(u, o = {}) {
   }
 }
 </script>
-<style>#tabs button[data-t=io],#tg{display:none}</style><meta name="jei-build" content="1796696157"></head><body>
+<style>#tabs button[data-t=io],#tg{display:none}</style><meta name="jei-build" content="1796696808"></head><body>
 <style>
 /* 11/27 디자인 5번(주황) — 아래는 주간모드, 야간모드는 맨 끝 theme 스크립트가 이 색들을 어둡게 바꿔 줌 */
 :root{--navy:#231916;--gold:#E4742C;--gold2:#B4541A;--acc:#B4541A;--bg:#f8f5f3;--line:#e9e0da}
@@ -995,7 +995,7 @@ main input:not([type=checkbox]):not([type=radio]),main select,main textarea{max-
 #cs-detail input.dt-in,#cs-detail #cs-next{min-width:0}
 #cs-detail input:not([type=checkbox]):not([type=hidden]):not([type=date]),#cs-detail select,#cs-detail .msd-b,#cs-detail .dealbtn{height:38px;box-sizing:border-box}
 #cs-detail .msd-b,#cs-detail .dealbtn{width:100%;max-width:none;justify-content:space-between;padding:0 9px;border:1.5px solid #b4bfd0;border-radius:7px;background:#fbfcfe;font-weight:600}
-#cs-detail div[style*="minmax(150px"]{align-items:end}
+#cs-detail div[style*="minmax(150px"]{align-items:start!important}#cs-detail div[style*="minmax(150px"]>label{display:block;white-space:nowrap;line-height:18px}#cs-detail div[style*="minmax(150px"]>label>input,#cs-detail div[style*="minmax(150px"]>label>select,#cs-detail div[style*="minmax(150px"]>label>.msd,#cs-detail div[style*="minmax(150px"]>label>.dealchk,#cs-detail div[style*="minmax(150px"]>label>span:has(.dt-in){display:block;width:100%;margin-top:4px}#cs-detail div[style*="minmax(150px"]>label>span:has(>span>.dt-in){display:grid!important}
 #cs-detail span:has(>.dt-in){position:relative;gap:0!important;width:100%}
 #cs-detail .dt-in{width:100%;padding-right:38px!important}
 #cs-detail .dt-in+span{position:absolute!important;right:4px;top:50%;transform:translateY(-50%);height:30px!important;line-height:30px!important;border:0!important;background:none!important}
@@ -1543,7 +1543,7 @@ function feeCalc(r,u){const kd=kinds(r.deal);let src=kd.includes('매매')?'매�
 $('#d-promo').onclick=promoOpen;$('#d-mk').onclick=()=>mankiSmsOpen(CUR);$('#d-bld').onclick=()=>bldOpen(false);$('#d-own').onclick=ownerOpen;
 // ================= 11/17 리얼맵 설명서 반영 =================
 const moneyP=s=>{s=String(s||'').replace(/[,\s]/g,'');let m=/(\d+(?:\.\d+)?)억(\d+)?/.exec(s);if(m)return Math.round(+m[1]*10000+(+m[2]||0));m=/(\d+(?:\.\d+)?)/.exec(s);return m?Math.round(+m[1]):null};
-const pyRange=t=>{const m=/(\d+(?:\.\d+)?)\s*평\s*(이상|이하|대)?/.exec(String(t||''));if(!m)return null;const v=+m[1];return m[2]==='이상'?[v,1e9]:m[2]==='이하'?[0,v]:m[2]==='대'?[Math.floor(v/10)*10,Math.floor(v/10)*10+9.99]:[v-3,v+5]};
+const pyRange=t=>{const rg=/(\d+(?:\.\d+)?)\s*평?\s*[~\-–]\s*(\d+(?:\.\d+)?)\s*평/.exec(String(t||''));if(rg)return [Math.min(+rg[1],+rg[2]),Math.max(+rg[1],+rg[2])];const m=/(\d+(?:\.\d+)?)\s*평\s*(이상|이하|대)?/.exec(String(t||''));if(!m)return null;const v=+m[1];return m[2]==='이상'?[v,1e9]:m[2]==='이하'?[0,v]:m[2]==='대'?[Math.floor(v/10)*10,Math.floor(v/10)*10+9.99]:[v-3,v+5]};
 const moneyR=(s,max)=>{s=String(s||'');const ms=[...s.matchAll(/(\d+(?:\.\d+)?\s*억(?:\s*\d+)?|\d[\d,]*(?:\.\d+)?)\s*(이상|이하|부터|까지|미만)?/g)].map(m=>({v:moneyP(m[1]),t:m[2]||''})).filter(x=>x.v!=null);if(!ms.length)return {min:null,max:max==null?null:max};
  if(ms.length>=2){const a=ms.map(x=>x.v);return {min:Math.min(...a),max:Math.max(...a)}}const x=ms[0];return /이상|부터/.test(x.t)?{min:x.v,max:null}:{min:null,max:x.v}};
 const priceOf=(r,k)=>k==='매매'?r.sale:k==='전세'?(r.jeonse||r.deposit):r.deposit;
@@ -1569,7 +1569,7 @@ function parseOne(t){let s=' '+String(t||'').replace(/([가-힣A-Za-z])\s*[-–�
  const dl=[];['반전세','월세','전세','매매'].forEach(k=>{if(s.includes(k)){const n=k==='반전세'?'월세':k;if(!dl.includes(n))dl.push(n);s=s.split(k).join(' ')}});
  o.deal=dl.includes('전세')&&dl.includes('월세')?'전세,월세':(dl[0]||'');
  let m=/(\d{1,2}월\s*(?:초|중|말)?|즉시)\s*입주/.exec(s);if(m){o.move=m[1].trim();s=s.replace(m[0],' ')}
- m=/(\d+(?:\.\d+)?)\s*평\s*(이상|이하|대)?/.exec(s);if(m){o.py=m[1]+'평 '+(m[2]||'이상');s=s.replace(m[0],' ')}
+ m=/(\d+(?:\.\d+)?)\s*평?\s*[~\-–]\s*(\d+(?:\.\d+)?)\s*평/.exec(s);if(m){o.py=m[1]+'~'+m[2]+'평';s=s.replace(m[0],' ')}else{m=/(\d+(?:\.\d+)?)\s*평\s*(이상|이하|대)?/.exec(s);if(m){o.py=m[1]+'평 '+(m[2]||'이상');s=s.replace(m[0],' ')}}
  m=/(\d[\d,.]*\s*억?\s*\d*)\s*\/\s*(\d[\d,]*)/.exec(s);if(m){o.dep=m[1].trim()+' 이하';o.rent=m[2]+' 이하';s=s.replace(m[0],' ')}
  else{const ms=[...s.matchAll(/(\d+(?:\.\d+)?억(?:\s*\d+천?)?|\d{3,}\s*만|\d{4,}(?=\s|$))/g)].filter(x=>/억|만/.test(x[0])||o.deal);if(ms[0]){o.dep=ms[0][0].trim()+' 이하';s=s.replace(ms[0][0],' ')}if(ms[1]&&o.deal==='월세'){o.rent=ms[1][0].trim()+' 이하';s=s.replace(ms[1][0],' ')}}
  const rest=s.replace(/입주|이하|이상|예산|희망/g,' ').split(/\s+/).filter(Boolean);
@@ -2294,7 +2294,7 @@ ${phone?'':`<div class="csec"><h4>👤 손님 정보·조건</h4><div style="dis
    (rs.length?`<div class="mut" style="font-size:12px;margin:8px 0 4px">추천 (담지 않은 매물)</div>`+rs.filter(r=>!inB.has(r.id)).slice(0,15).map(r=>recRow(r,false)).join(''):(has?'<p class="mut" style="margin:4px 0">조건에 맞는 가능 매물이 아직 없어요.</p>':''));
   R.querySelectorAll('[data-rectog]').forEach(b=>b.onclick=e=>{e.stopPropagation();const id=+b.dataset.rectog;if(CSB.includes(id)){CSB=CSB.filter(x=>x!==id);cpSet(cpGet().filter(x=>x!==id))}else CSB.push(id);drawB()});
   R.querySelectorAll('[data-recopen]').forEach(a=>a.onclick=()=>openDrawer(+a.dataset.recopen))};
- const recRow=(r,on)=>`<div style="display:flex;gap:8px;align-items:center;padding:6px 8px;border-bottom:1px solid var(--line)${on?';background:#fff8dc':''}"><span data-recopen="${r.id}" style="flex:1;cursor:pointer"><b>${esc(cpUnit(r))}</b> <span class="mut">${esc([r.typ,r.pyeong?r.pyeong+'평':'',r.direction].filter(Boolean).join(' · '))}</span></span><span style="font-weight:800">${esc(askPrice(r))}</span><button class="b${on?'':' p'}" data-rectog="${r.id}">${on?'빼기':'담기'}</button></div>`;
+ const recRow=(r,on)=>`<div style="display:flex;gap:8px;align-items:center;padding:6px 8px;border-bottom:1px solid var(--line)${on?';background:#fff8dc':''}"><span data-recopen="${r.id}" style="flex:1;cursor:pointer"><b>${esc(cpUnit(r))}</b> <span class="mut">${esc([r.typ?'타입 '+r.typ:'',r.pyeong?r.pyeong+'평':'',r.direction].filter(Boolean).join(' · ')||'타입·평형 없음')}</span></span><span style="font-weight:800">${esc(askPrice(r))}</span><button class="b${on?'':' p'}" data-rectog="${r.id}">${on?'빼기':'담기'}</button></div>`;
  window.__csDrawB=drawB;drawB();
  {let T2;const dr=()=>{clearTimeout(T2);T2=setTimeout(drawRec,150)};['cs-deal','cs-dep','cs-rent','cs-note','cs-cat'].forEach(i=>{const e=document.getElementById(i);if(e){e.addEventListener('input',dr);e.addEventListener('change',dr)}});window.__csRec=drawRec}
  {const nc=$('#cs-cat');if(nc&&el.querySelector('.msd[data-k=ncat]'))msdBind(el,'ncat',(v,ck,all)=>{nc.value=CS_CATS.filter(t=>all.includes(t)).join(',');nc.dispatchEvent(new Event('change'))})}
