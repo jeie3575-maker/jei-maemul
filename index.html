@@ -955,7 +955,7 @@ async function api(u, o = {}) {
   }
 }
 </script>
-<style>#tabs button[data-t=io],#tg{display:none}</style><meta name="jei-build" content="1796889000"></head><body>
+<style>#tabs button[data-t=io],#tg{display:none}</style><meta name="jei-build" content="1796889512"></head><body>
 <style>
 /* 11/27 디자인 5번(주황) — 아래는 주간모드, 야간모드는 맨 끝 theme 스크립트가 이 색들을 어둡게 바꿔 줌 */
 :root{--navy:#231916;--gold:#E4742C;--gold2:#B4541A;--acc:#B4541A;--bg:#f8f5f3;--line:#e9e0da}
@@ -2579,7 +2579,7 @@ async function openDrawer(id,tpl){if(FORM0!==null&&$('#drawer').classList.contai
   const lab=k=>{const e=$('#d-body').querySelector('[data-k="'+k+'"]');return e?e.closest('label'):null};
   const chips=t=>[...dm.querySelectorAll('.chip')].filter(c=>MAP[t].includes(c.textContent));
   const val=k=>{const e=$('#d-body').querySelector('[data-k="'+k+'"]');return e?e.value:''};
-  const OFF=(window.__DOFF=new Set());const isOn=t=>chips(t).some(c=>c.classList.contains('on'))||(!OFF.has(t)&&FLD[t].some(k=>val(k)!==''));
+  const OFF=(window.__DOFF=new Set());const isOn=t=>chips(t).some(c=>c.classList.contains('on'))||(!OFF.has(t)&&!Object.keys(MAP).some(u=>chips(u).some(c=>c.classList.contains('on')))&&FLD[t].some(k=>val(k)!==''));/* 거래유형이 하나라도 골라져 있으면 그것만 켬(남은 금액으로 다시 켜지지 않게, 12/10) */
   box.className='dptabs';
   const draw=()=>{box.innerHTML=['매매','전세','월세'].map(t=>`<button type="button" class="dpt ${isOn(t)?'on':''}" data-t="${t}">${t}</button>`).join('')+`<span class="dpsum" id="dp-sum"></span>`;
    for(const t of Object.keys(FLD))for(const k of FLD[t]){const l=lab(k);if(l){l.classList.toggle('pv-on',isOn(t));l.classList.toggle('pv-off',!isOn(t))}}
