@@ -953,7 +953,7 @@ async function api(u, o = {}) {
   }
 }
 </script>
-<style>#tabs button[data-t=io],#tg{display:none}</style><meta name="jei-build" content="1796869682"></head><body>
+<style>#tabs button[data-t=io],#tg{display:none}</style><meta name="jei-build" content="1796870405"></head><body>
 <style>
 /* 11/27 디자인 5번(주황) — 아래는 주간모드, 야간모드는 맨 끝 theme 스크립트가 이 색들을 어둡게 바꿔 줌 */
 :root{--navy:#231916;--gold:#E4742C;--gold2:#B4541A;--acc:#B4541A;--bg:#f8f5f3;--line:#e9e0da}
@@ -3052,7 +3052,7 @@ async function renderSise(){
  const rows=Object.values(G).sort((p,q)=>p.dj<q.dj?-1:p.dj>q.dj?1:p.a-q.a);
  $('#sise').innerHTML=rows.length?`<table><thead><tr><th>단지</th><th class="n">전용㎡(평)</th><th class="n">매매</th><th class="n">전세</th><th class="n">월세 보증/월</th></tr></thead><tbody>${rows.map(g=>`<tr style="cursor:default"><td>${esc(g.dj)}</td><td class="n">${g.a}㎡ (${(g.a/3.3058).toFixed(1)}평)</td>${cell(g.t.매매,'매매')}${cell(g.t.전세,'전세')}${cell(g.t.월세,'월세')}</tr>`).join('')}</tbody></table>`:'<div class="empty">최근 6개월 신고가 없어요</div>'}
 let MKCAT=new Set(),MKSORT={k:'manki',d:1};
-function renderManki(){ROWS.forEach(derive);const b=r=>{const d=mkd(r.manki,r);if(d==null)return null;if(d<0){if(['만기 퇴실','중도퇴실 완료'].includes((r.extra||{})['중도퇴실']))return null;return d>=-180?'만기지남':null}if(d<=31)return'1개월내';if(d<=92)return'3개월내';if(d<=184)return'6개월내';return null};
+function renderManki(){ROWS.forEach(derive);const b=r=>{if(r.category==='휴지통')return null;const d=mkd(r.manki,r);if(d==null)return null;if(d<0){if(['만기 퇴실','중도퇴실 완료'].includes((r.extra||{})['중도퇴실']))return null;return d>=-180?'만기지남':null}if(d<=31)return'1개월내';if(d<=92)return'3개월내';if(d<=184)return'6개월내';return null};
  const MC=['오피스텔','아파트','상가','오피스','주택·빌딩·토지'];const cc={};ROWS.forEach(r=>{if(b(r)){const c=r.category||'오피스텔';cc[c]=(cc[c]||0)+1}});
  $('#manki-cat').innerHTML=MC.map(c=>`<span class="chip ${MKCAT.has(c)?'on':''}" data-v="${esc(c)}">${esc(c)}<i>${cc[c]||0}</i></span>`).join('');
  $('#manki-cat').querySelectorAll('.chip').forEach(c=>c.onclick=()=>{const v=c.dataset.v;MKCAT.has(v)?MKCAT.delete(v):MKCAT.add(v);renderManki()});
