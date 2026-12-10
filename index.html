@@ -953,7 +953,7 @@ async function api(u, o = {}) {
   }
 }
 </script>
-<style>#tabs button[data-t=io],#tg{display:none}</style><meta name="jei-build" content="1796871250"></head><body>
+<style>#tabs button[data-t=io],#tg{display:none}</style><meta name="jei-build" content="1796872818"></head><body>
 <style>
 /* 11/27 디자인 5번(주황) — 아래는 주간모드, 야간모드는 맨 끝 theme 스크립트가 이 색들을 어둡게 바꿔 줌 */
 :root{--navy:#231916;--gold:#E4742C;--gold2:#B4541A;--acc:#B4541A;--bg:#f8f5f3;--line:#e9e0da}
@@ -3379,14 +3379,14 @@ const t=setInterval(()=>{if(typeof META!=='undefined'&&META&&typeof ROWS!=='unde
  // ----- 데이터 -----
  const callG=body=>api('/api/gcal',{method:'POST',body:JSON.stringify(body)});
  const loadT=async()=>{if(typeof sb==='undefined')return;const r=await sb.from('cal_tasks').select('*').order('created_at',{ascending:false});if(!r.error){TK=r.data||[];gRecon()}};
- // 10분마다 매물장 할 일 ↔ 구글 '업무 할 일' 대조: 빠진 미완료 건은 넣고, 중복은 하나만 남기고, 완료표시(☐/✔)를 맞춤
+ // 10분마다 매물장 할 일 ↔ 구글 '업무 할 일' 대조: 중복은 하나만 남기고, 완료표시(☐/✔)를 맞춤 (빠진 일정 생성·구글 삭제 반영은 맥의 tools/gcal_tasks.py가 함: 여기서 다시 만들면 구글에서 지운 일정이 되살아남)
  const gRecon=async()=>{if(typeof sb==='undefined'||Date.now()-(+localStorage.grec||0)<600000)return;try{localStorage.grec=Date.now()}catch(_){return}
   try{if(!UID)await who();if(!ADM)return;await gLock(async()=>{const now=new Date(),a=YMD(addD(now,-30)),b=YMD(addD(now,180));
    const q=await sb.from('cal_tasks').select('*').gte('due',a).lte('due',b);if(q.error)return;
    const r=await callG({action:'list',cal:'work',from:a,to:YMD(addD(now,181))});if(!r||!r.events)return;
    const M={};r.events.forEach(e=>{const m=(e.desc||'').match(/\[jei-task:[0-9a-f-]+\]/);if(m)(M[m[0]]=M[m[0]]||[]).push(e)});
    const wait=new Set(gQget().map(x=>x.t.id));
-   for(const t of q.data){if(!(t.scope!=='personal'||t.owner===UID)||wait.has(t.id)||Date.now()-Date.parse(t.created_at)<120000)continue;const L=M[gTM(t)]||[],off=L[0]&&/^(\[[^\]]*\] )?✔ /.test(L[0].title||'')!==!!t.done;if(L.length>1||off||(!L.length&&!t.done))await gDo(t,L[0]?{old:L[0].start.slice(0,10)}:{})}})}catch(e){console.warn('할 일 대조 실패',e)}};
+   for(const t of q.data){if(!(t.scope!=='personal'||t.owner===UID)||wait.has(t.id)||Date.now()-Date.parse(t.created_at)<120000)continue;const L=M[gTM(t)]||[],off=L[0]&&/^(\[[^\]]*\] )?✔ /.test(L[0].title||'')!==!!t.done;if(L.length>1||off)await gDo(t,L[0]?{old:L[0].start.slice(0,10)}:{})}})}catch(e){console.warn('할 일 대조 실패',e)}};
  setInterval(gRecon,600000);
  const load=async(keep)=>{if(typeof sb==='undefined'||V==='google')return;const [a,b]=range(),v=document.getElementById('cv'),rk=YMD(a)+'~'+YMD(b);if(v&&!keep)v.classList.add('ld');try{const reqs=[callG({action:'list',from:YMD(a),to:YMD(b)}),(ADM&&LY.jei)?callG({action:'list',cal:'jei',from:YMD(a),to:YMD(b)}).catch(()=>({events:[]})):Promise.resolve({events:[]}),LY.hol?callG({action:'list',cal:'holiday',from:YMD(a),to:YMD(b)}):Promise.resolve({events:[]}),loadT(),(LY.work?callG({action:'list',cal:'work',from:YMD(a),to:YMD(b)}).catch(()=>({events:[]})):Promise.resolve({events:[]}))];const [r,jv,h,_t,wv]=await Promise.all(reqs);if(document.getElementById('evm')||document.getElementById('gc-qc')||document.getElementById('gc-drag'))return;if(r&&r.events){EV=r.events.map(x=>({...x,cal:'main'})).concat(((jv&&jv.events)||[]).map(x=>({...x,cal:'jei'}))).concat(((wv&&wv.events)||[]).map(x=>({...x,cal:'work'}))).filter(x=>!/\[jei-task:/.test(x.desc||''))}if(h&&h.events)HV=h.events;{const sg=JSON.stringify([EV,HV,TK,LY]);if(!(keep&&sg===window.__calSig&&rk===lastRange&&document.querySelector('#cv .gc-wk,#cv .gc-sc,#cv .gc-ag'))){window.__calSig=sg;draw(keep||rk===lastRange)}}lastRange=rk}catch(x){const v2=document.getElementById('cv');if(v2&&!EV.length)v2.innerHTML='<div class="mut" style="padding:20px">캘린더를 불러오지 못했어요: '+E(x.message)+' <button class="b" id="cal-retry">다시 시도</button></div>'}finally{document.getElementById('cv')?.classList.remove('ld')}};
  const go=(d)=>{cur=d;mini=new Date(d.getFullYear(),d.getMonth(),1);EV=[];HV=[];draw();load()};
