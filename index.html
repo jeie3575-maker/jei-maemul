@@ -920,6 +920,8 @@ async function api(u, o = {}) {
     case '/api/consult_edit': { const d = JSON.parse(o.body); if (!d.id) throw new Error('고칠 기록을 골라 주세요'); chk(await sb.from('consult_logs').update({text: String(d.text || '').trim().slice(0, 4000) || null}).eq('id', +d.id).not('kind', 'in', '(check,deal,stage,staff,cat)')); return {ok: true} }
     case '/api/doctpl_get': { const r = chk(await sb.from('consult_logs').select('text').eq('kind', 'doctpl').order('id', {ascending: false}).limit(1)); let t = null; try { t = JSON.parse((r[0] || {}).text || 'null') } catch (e) {} return {tpl: t} }
     case '/api/doctpl_set': { const d = JSON.parse(o.body), t = d.tpl; if (!t || !Array.isArray(t.clauses) || !t.clauses.length) throw new Error('문구가 비어 있어요'); const r = chk(await sb.from('consult_logs').update({text: JSON.stringify(t)}).eq('kind', 'doctpl').select('id')); if (!(r || []).length) throw new Error('고칠 권한이 없어요 (대표·박윤진 실장만)'); return {ok: true} }
+    case '/api/rtpin_list': { const r = chk(await sb.from('consult_logs').select('text').eq('kind', 'rtpin').order('id', {ascending: true}).limit(3000)); const m = {}; for (const x of r) { try { const v = JSON.parse(x.text); m[v.key] = {ho: v.ho || '', not: v.not || []} } catch (e) {} } return m }
+    case '/api/rtpin_set': { const d = JSON.parse(o.body); const key = String(d.key || '').slice(0, 120); if (key.split('|').length !== 5) throw new Error('잘못된 항목이에요'); const who = ((await sb.auth.getUser()).data.user || {}).email || null; chk(await sb.from('consult_logs').insert({phone: '', kind: 'rtpin', text: JSON.stringify({key, ho: String(d.ho || '').slice(0, 20), not: (d.not || []).slice(0, 20).map(x => String(x).slice(0, 20))}), by: who})); return {ok: true} }
     case '/api/smsmark_list': { const since = new Date(Date.now() - 120 * 864e5).toISOString(); const r = chk(await sb.from('consult_logs').select('text,at').eq('kind', 'smsmark').gt('at', since).order('at', {ascending: true}).limit(3000)); const m = {}; for (const x of r) { try { const v = JSON.parse(x.text); m[v.key] = {st: v.st, at: x.at} } catch (e) {} } return m }
     case '/api/smsmark_set': { const d = JSON.parse(o.body); const key = String(d.key || '').slice(0, 80); if (!/^[a-z0-9]+:\d+:\d{4}-\d\d-\d\d$/.test(key)) throw new Error('잘못된 항목이에요'); const who = ((await sb.auth.getUser()).data.user || {}).email || null; chk(await sb.from('consult_logs').insert({phone: '', kind: 'smsmark', text: JSON.stringify({key, st: d.st === 'skip' ? 'skip' : 'sent'}), by: who})); return {ok: true} }
     case '/api/terms_set': { const d = JSON.parse(o.body); const t = JSON.stringify(d.data || {}); if (t.length > 8000) throw new Error('내용이 너무 길어요'); const who = ((await sb.auth.getUser()).data.user || {}).email || null; chk(await sb.from('consult_logs').insert({phone: String(d.phone || '').replace(/\D/g, ''), kind: 'terms', text: t, by: who})); return {ok: true} }
@@ -927,7 +929,7 @@ async function api(u, o = {}) {
     case '/api/consult_first_set': { const d = JSON.parse(o.body); const t = String(d.text || '').trim().slice(0, 200); if (!t) throw new Error('처음 문의한 매물을 적어 주세요'); const who = ((await sb.auth.getUser()).data.user || {}).email || null; chk(await sb.from('consult_logs').insert({phone: String(d.phone || '').replace(/\D/g, ''), kind: 'first', text: t, by: who})); return {ok: true} }
     case '/api/consult_phone2_set': { const d = JSON.parse(o.body), ph = String(d.phone || '').replace(/\D/g, ''); if (ph.length < 8) throw new Error('손님을 골라 주세요'); const who = ((await sb.auth.getUser()).data.user || {}).email || null; chk(await sb.from('consult_logs').insert({phone: ph, kind: 'phone2', text: String(d.text || '').trim().slice(0, 200), by: who})); return {ok: true} }
     case '/api/consult_cat_set': { const d = JSON.parse(o.body); if (!String(d.cat||'').split(',').length || !String(d.cat||'').split(',').every(x => ['아파트','오피스텔','상가','오피스','전자상가','주택·빌딩·토지'].includes(x))) throw new Error('분류를 골라 주세요'); const who = ((await sb.auth.getUser()).data.user || {}).email || null; chk(await sb.from('consult_logs').insert({phone: String(d.phone || '').replace(/\D/g, ''), kind: 'cat', text: d.cat, by: who})); return {ok: true} }
-    case '/api/consult_list': return chk(await sb.from('consult_logs').select('phone,client_name,at,kind,text,want_deal,want_deposit,want_rent,move_in,cond,agent_memo,listing_ids').not('kind', 'in', '(doctpl,smsmark)').order('at', {ascending: false}).limit(5000));
+    case '/api/consult_list': return chk(await sb.from('consult_logs').select('phone,client_name,at,kind,text,want_deal,want_deposit,want_rent,move_in,cond,agent_memo,listing_ids').not('kind', 'in', '(doctpl,smsmark,rtpin)').order('at', {ascending: false}).limit(5000));
     case '/api/consult_delete': { const d = JSON.parse(o.body); let r; if (d.id) r = await sb.from('consult_logs').delete().eq('id', +d.id).select('id'); else { const ph = String(d.phone || '').replace(/\D/g, ''); if (!d.all || ph.length < 8) throw new Error('지울 기록을 골라 주세요'); r = await sb.from('consult_logs').delete().eq('phone', ph).select('id') } return {ok: true, n: (chk(r) || []).length} }
     case '/api/consult_get': return chk(await sb.from('consult_logs').select('id,phone,client_name,at,kind,text,cond,listing_ids,by,move_in,want_deal,want_deposit,want_rent,agent_memo').eq('phone', String(q.phone || '').replace(/\D/g, '')).order('at', {ascending: true}));
     case '/api/consult_add': { const d = JSON.parse(o.body); const au = await whoName(); const {data, error} = await sb.rpc('add_consult', {p_phone: d.phone, p_name: d.name || null, p_text: d.text || null, p_move_in: d.move_in || null, p_deal: d.deal || null, p_deposit: d.deposit || null, p_rent: d.rent || null, p_memo: d.memo || null, p_by: au}); if (error) throw new Error(error.message); return data }
@@ -953,7 +955,7 @@ async function api(u, o = {}) {
   }
 }
 </script>
-<style>#tabs button[data-t=io],#tg{display:none}</style><meta name="jei-build" content="1796873785"></head><body>
+<style>#tabs button[data-t=io],#tg{display:none}</style><meta name="jei-build" content="1796881175"></head><body>
 <style>
 /* 11/27 디자인 5번(주황) — 아래는 주간모드, 야간모드는 맨 끝 theme 스크립트가 이 색들을 어둡게 바꿔 줌 */
 :root{--navy:#231916;--gold:#E4742C;--gold2:#B4541A;--acc:#B4541A;--bg:#f8f5f3;--line:#e9e0da}
@@ -1109,7 +1111,14 @@ let RT=null,RTIDX=null;const DNM={"래미안":["래미안용산더센트럴"],"�
 // rt_complexes.py 추가 단지: 신고 행의 '장부'=[[장부 단지, 장부 동 칸 정규식]] → 이 매물의 것이면 비교할 동, 아니면 null
 function rtOwn(r,x){for(const [dj,pat] of x['장부']||[]){if(dj!==r.danji)continue;const s=r.dong||'';if(pat&&!new RegExp(pat).test(s))continue;const m=pat?/([A-Za-z]|\d+)\s*동(?!자)/.exec(s):/^\s*([A-Za-z]|\d+)/.exec(s);return m?m[1].toUpperCase():''}return null}
 const nDong=s=>{const m=/^\s*([A-Za-z]|\d+)/.exec(s||'');return m?m[1].toUpperCase():''};
-function rtIndex(){RTIDX={};for(const r of RT){(RTIDX[r['단지']]||=[]).push(r);const od=r['동']&&!String(r['단지']).endsWith('2단지')?String(r['동']).replace(/동$/,''):'';r._hos=String(r['예상호실']||'').split(',').map(x=>/^\s*(?:([A-Z0-9]+)동\s*)?(\d{3,4})호/.exec(x.trim())).filter(Boolean).map(m=>[m[1]||od,m[2]])}}
+let RTPIN={};
+const rtKey=e=>[e['단지'],e['거래'],e['계약일'],e['층'],e['매매가(만)']].join('|');
+const rtToks=v=>String(v||'').split(',').map(x=>x.trim()).filter(Boolean);
+async function rtPinLoad(){try{RTPIN=(await api('/api/rtpin_list'))||{}}catch(e){}}
+function rtPinApply(e){if(e._org===undefined){e._org=e['예상호실'];e._orgN=e['후보수']}
+ e['예상호실']=e._org;e['후보수']=e._orgN;const p=RTPIN[rtKey(e)];if(!p)return;
+ if(p.ho){e['예상호실']=p.ho;e['후보수']=1}else if((p.not||[]).length){const all=rtToks(e._org),left=all.filter(t=>!p.not.includes(t));e['예상호실']=left.join(', ');e['후보수']=Math.max(0,(+e._orgN||all.length)-(all.length-left.length))}}
+function rtIndex(){RTIDX={};for(const r of RT){if(r['거래']==='매매')rtPinApply(r);(RTIDX[r['단지']]||=[]).push(r);const od=r['동']&&!String(r['단지']).endsWith('2단지')?String(r['동']).replace(/동$/,''):'';r._hos=String(r['예상호실']||'').split(',').map(x=>/^\s*(?:([A-Z0-9]+)동\s*)?(\d{3,4})호/.exec(x.trim())).filter(Boolean).map(m=>[m[1]||od,m[2]])}}
 const rtPrice=r=>r['거래']==='매매'?'매 '+won(r['매매가(만)']):r['거래']==='전세'?'전 '+won(r['보증금(만)']):'월 '+won(r['보증금(만)'])+'/'+(r['월세(만)']||0);
 const med=a=>{if(!a.length)return null;a=a.slice().sort((x,y)=>x-y);return a[Math.floor(a.length/2)]};
 function rtFor(r){if(r._rt)return r._rt;const names=DNM[r.danji]||[];let pool=[];for(const n of names)pool=pool.concat((RTIDX?.[n]||[]).filter(x=>!x['장부']));
@@ -1175,7 +1184,7 @@ document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{if(!window._
 function chips(el,opts,set,cb,counts){el.innerHTML=opts.map(o=>`<span class="chip ${set.has(o)?'on':''}" data-v="${esc(o)}">${esc(o)}${counts?`<i>${counts[o]||0}</i>`:''}</span>`).join('');
  el.querySelectorAll('.chip').forEach(c=>c.onclick=()=>{const v=c.dataset.v;set.has(v)?set.delete(v):set.add(v);cb()})}
 
-async function load(){META=await api('/api/meta');fltLoad();const rtP=api('/api/rt').catch(()=>[]);ROWS=await api('/api/listings');try{RT=await rtP;rtIndex()}catch(e){RT=[]};$('#info').textContent=`매물 ${ROWS.length.toLocaleString()}건`;
+async function load(){META=await api('/api/meta');fltLoad();const pinP=rtPinLoad(),rtP=api('/api/rt').catch(()=>[]);ROWS=await api('/api/listings');try{RT=await rtP;await pinP;rtIndex()}catch(e){RT=[]};$('#info').textContent=`매물 ${ROWS.length.toLocaleString()}건`;
  renderList()}
 
 // ---- 세부 필터: 타입(끝 글자 묶음)·동·층·향·평형, 검색 대상 ----
@@ -1402,7 +1411,22 @@ const adGoneHtml=r=>{const m=(r.extra||{})['광고내려감'];if(!m)return '';co
 const telChkHtml=r=>{const m=(r.extra||{})['번호확인'];return m?`<span class="sold" style="background:#fff4e6;color:#d9480f;border-color:#ffd8a8" title="${esc(m)}">번호확인</span>`:''};
 const _ownSold=r=>{if(!RTIDX)return null;const x=rtFor(r).exact.find(e=>e['거래']==='매매'&&!e['해제']&&(e['후보수']||1)<=2);return x||null};
 const ownHtml=r=>{const ex=r.extra||{},o=ex['소유자(대장)'];if(o){const d=ex['소유확인일']||'';return `<span class="own-ok" title="건축물대장 소유자 ${esc(o)} · 소유변동 ${esc(ex['소유변동일']||'?')} · 확인 ${esc(d)}">소유확인${d?' '+esc(String(d).slice(2,7).replace('-','.')):''}</span>`}
- const x=_ownSold(r);if(!x)return '';const yr=new Date();yr.setFullYear(yr.getFullYear()-1);if(x['계약일']<yr.toISOString().slice(0,10))return '';return `<span class="sold" title="${esc(x['계약일'])} 매매 실거래(추정 호실) — 소유자가 바뀌었을 수 있어요. 🪪 소유자 확인으로 확인하세요">매매 ${esc(x['계약일'].slice(2,7).replace('-','.'))}</span>`};
+ const x=_ownSold(r);if(!x)return '';const yr=new Date();yr.setFullYear(yr.getFullYear()-1);if(x['계약일']<yr.toISOString().slice(0,10))return '';const q=(+x['후보수']||1)>=2;return `<span class="sold" data-rtpin="${esc(rtKey(x))}" data-lid="${r.id}" style="cursor:pointer${q?';opacity:.5;border-style:dashed':''}" title="${esc(x['계약일'])} 매매 실거래(추정 호실${q?' · 후보 '+x['후보수']+'곳이라 확실하지 않음':''}) — 눌러서 호실을 고칠 수 있어요">매매 ${esc(x['계약일'].slice(2,7).replace('-','.'))}${q?'?':''}</span>`};
+// 매매 표시를 눌러 호실 지정/제외 (실거래를 다시 모아도 유지)
+const rtMine=(e,r)=>{const hm=(/(\d{3,4})/.exec(r.ho||'')||[])[1],dg=e['장부']?rtOwn(r,e):nDong(r.dong),od=e['동']&&!String(e['단지']).endsWith('2단지')?String(e['동']).replace(/동$/,''):'';
+ return rtToks(e._org??e['예상호실']).filter(t=>{const m=/^(?:([A-Z0-9]+)동\s*)?(\d{3,4})호/.exec(t);if(!m||m[2]!==hm)return false;const d=m[1]||od;return !d||!dg||d===dg})};
+async function rtPinSave(e,v){const key=rtKey(e);try{await api('/api/rtpin_set',{method:'POST',body:JSON.stringify({key,ho:v.ho||'',not:v.not||[]})})}catch(x){toast('저장하지 못했어요: '+x.message);return false}
+ RTPIN[key]=v;rtIndex();for(const r of ROWS)delete r._rt;renderList();return true}
+function rtPinOpen(key,lid,x,y){const r=ROWS.find(a=>a.id===lid),e=(RT||[]).find(a=>rtKey(a)===key);if(!r||!e)return;document.getElementById('rtpin-m')?.remove();
+ const all=rtToks(e._org),mine=rtMine(e,r),pin=RTPIN[key]||{},not=pin.not||[];
+ const o=document.createElement('div');o.id='rtpin-m';o.style.cssText='position:fixed;inset:0;z-index:10000';
+ o.innerHTML=`<div style="position:fixed;width:230px;max-height:70vh;overflow:auto;background:#fff;border:1px solid #ddd;border-radius:10px;box-shadow:0 6px 24px rgba(0,0,0,.2);padding:10px;display:flex;flex-direction:column;gap:6px;left:${Math.max(6,Math.min(x,innerWidth-244))}px;top:${Math.max(6,Math.min(y+8,innerHeight-320))}px"><b style="font-size:13px">${esc(e['계약일'])} 매매 ${won(e['매매가(만)'])}</b><span class="mut" style="font-size:12px">이 거래는 어느 호실인가요?</span>${all.map((t,i)=>`<button class="b" data-ho="${i}">${esc(t)}${mine.includes(t)?' (이 매물)':''}${pin.ho===t?' ✔':''}</button>`).join('')}<button class="b d" data-not="1">이 호실 아님</button>${pin.ho||not.length?'<button class="b" data-reset="1">처음 추정으로 되돌리기</button>':''}</div>`;
+ document.body.appendChild(o);
+ o.onclick=async ev=>{ev.stopPropagation();if(ev.target===o)return o.remove();const b=ev.target.closest('button');if(!b)return;
+  const v=b.dataset.ho!==undefined?{ho:all[+b.dataset.ho],not:[]}:b.dataset.not?{ho:'',not:[...new Set([...not,...mine])]}:{ho:'',not:[]};
+  o.remove();if(await rtPinSave(e,v))toast(b.dataset.reset?'처음 추정으로 되돌렸어요':'저장했어요 · 되돌리기는 🪪 소유자 확인에서',3000)}}
+document.addEventListener('click',ev=>{const t=ev.target.closest?.('[data-rtpin]');if(!t)return;ev.preventDefault();ev.stopPropagation();clearTimeout(window.__ct);rtPinOpen(t.dataset.rtpin,+t.dataset.lid,ev.clientX,ev.clientY)},true);
+document.addEventListener('dblclick',ev=>{if(ev.target.closest?.('[data-rtpin]'))ev.stopPropagation()},true);
 // 광고 의뢰인명은 한 사람: 공동명의면 앞에 적힌 이름
 const ownerOne=v=>{let n=String(v||'').replace(/\([^)]*\)/g,'').replace(/^\s*공동\s*명의\s*:?/,'').split(/[,·\/&+\n]|\s외(?=\s|\d|$)|외\s*\d|\s*공동|\s*지분|\s및\s/)[0].trim();if(/^[가-힣]{2,4}(\s+[가-힣]{2,4})+$/.test(n))n=n.split(/\s+/)[0];return n.length<=30?n:''};
 async function ownerOpen(){if(!CUR||!CUR.id)return;const r=CUR;const A=await bldAll(),key=bldPick(A,r).key,c=key?A[key]:null,B=c&&c.bld&&c.bld[0]?c.bld[0]:{},R=c&&c.recap||{};
@@ -1411,14 +1435,14 @@ async function ownerOpen(){if(!CUR||!CUR.id)return;const r=CUR;const A=await bld
  document.getElementById('own-m')?.remove();const o=document.createElement('div');o.id='own-m';o.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:9999;display:flex;align-items:center;justify-content:center;padding:12px';
  o.innerHTML=`<div style="background:#fcf9f5;border-radius:12px;max-width:560px;width:100%;max-height:88vh;overflow:auto;padding:14px 16px"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><b>🪪 소유자 확인 · ${esc(unitName(r))}</b><button class="b" id="own-x">닫기</button></div>
  <h5 style="margin:8px 0 4px">① 실거래로 본 소유권 변동 (자동·무료)</h5>
- <div style="font-size:13px">${sales.length?sales.slice(0,5).map(e=>`<div>${esc(e['계약일'])} 매매 ${won(e['매매가(만)'])} <span class="mut">(후보 ${e['후보수']||1}호)</span></div>`).join('')+'<div class="mut" style="margin-top:3px">최근 매매가 있으면 그 무렵 소유권이전등기가 됐을 가능성이 커요(추정 호실 기준).</div>':'<div class="mut">이 호실로 추정되는 매매 실거래가 없어요.</div>'}</div>
+ <div style="font-size:13px">${sales.length?sales.slice(0,5).map(e=>`<div>${esc(e['계약일'])} 매매 ${won(e['매매가(만)'])} <span class="mut">(후보 ${e['후보수']||1}호)</span></div>`).join('')+'<div class="mut" style="margin-top:3px">최근 매매가 있으면 그 무렵 소유권이전등기가 됐을 가능성이 커요(추정 호실 기준).</div>':'<div class="mut">이 호실로 추정되는 매매 실거래가 없어요.</div>'}${(RT||[]).filter(e=>{const p=RTPIN[rtKey(e)];return p&&(p.ho||(p.not||[]).length)&&DNM[r.danji]?.includes(e['단지'])&&rtMine(e,r).length}).map(e=>`<div style="margin-top:4px">직접 고침: ${esc(e['계약일'])} 매매 → ${esc(RTPIN[rtKey(e)].ho||'이 호실 아님')} <button class="b" data-rtundo="${esc(rtKey(e))}">되돌리기</button></div>`).join('')}</div>
  <h5 style="margin:12px 0 4px">② 정부24 건축물대장 열람 (무료)</h5>
  <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><input id="own-addr" value="${esc(addr)}" style="flex:1;min-width:200px"><button class="b" id="own-cp">📋 주소 복사</button><a class="b" id="own-go" target="_blank" rel="noopener" href="https://www.gov.kr/mw/AA020InfoCappView.do?CappBizCD=15000000098" style="text-decoration:none">정부24 열기 ↗</a></div>
  <ol class="mut" style="font-size:12px;margin:6px 0 0 16px;padding:0"><li>정부24가 열리면 주소를 붙여넣어 찾기 → 집합건축물대장 열람</li><li>소유자 현황이 보이는 화면을 PDF나 캡처로 저장</li><li>텔레그램 업무봇에 보내고 “소유자 PDF 처리해줘”라고 하면 아래 칸이 자동으로 채워져요 (직접 입력해도 돼요)</li></ol>
  <h5 style="margin:12px 0 4px">③ 확인 결과</h5>
  <div style="display:grid;gap:6px;grid-template-columns:1fr 1fr"><label>소유자 <input id="own-n" value="${esc(ex['소유자(대장)']||'')}" style="width:100%"></label><label>소유권 변동일 <input id="own-d" value="${esc(ex['소유변동일']||'')}" placeholder="2024-05-20" style="width:100%"></label></div>
  <div style="margin-top:10px;display:flex;gap:6px"><button class="b p" id="own-save">확인 (임대인·광고에 반영)</button>${ex['소유자(대장)']?'<button class="b d" id="own-clear">확인 표시 지우기</button>':''}</div><div class="mut" style="font-size:12px;margin-top:6px">대장과 맞춰 본 뒤 확인을 누르면 임대인 칸에 넣고, 광고 올리기의 의뢰인명도 확인됨으로 표시해요.</div></div>`;
- document.body.appendChild(o);o.onclick=e=>{if(e.target===o)o.remove()};o.querySelector('#own-x').onclick=()=>o.remove();
+ document.body.appendChild(o);o.querySelectorAll('[data-rtundo]').forEach(b=>b.onclick=async()=>{const e=(RT||[]).find(x=>rtKey(x)===b.dataset.rtundo);if(e&&await rtPinSave(e,{ho:'',not:[]})){o.remove();ownerOpen()}});o.onclick=e=>{if(e.target===o)o.remove()};o.querySelector('#own-x').onclick=()=>o.remove();
  o.querySelector('#own-cp').onclick=async()=>{const v=o.querySelector('#own-addr').value;try{await navigator.clipboard.writeText(v);toast('주소를 복사했어요')}catch(e){o.querySelector('#own-addr').select();document.execCommand('copy');toast('주소를 복사했어요')}};
  o.querySelector('#own-go').onclick=()=>{try{navigator.clipboard.writeText(o.querySelector('#own-addr').value)}catch(e){}};
  const save=async(clear)=>{const e2={...(CUR.extra||{})},old=e2['소유자(대장)'];const n=o.querySelector('#own-n').value.trim(),d=o.querySelector('#own-d').value.trim(),off=clear||!n;
@@ -1669,7 +1693,7 @@ function phoneLookupOpen(pre){
   const rows=[];for(const r of ROWS){const h=hit(rowF(r),tk);if(h)rows.push([r,h])}
   const G=new Map();for(const x of CSL||[]){if(!x.phone)continue;(G.get(x.phone)||G.set(x.phone,[]).get(x.phone)).push(x)}
   const gs=[];for(const [ph,L0] of G){const L=L0.slice().sort((a,b)=>String(b.at).localeCompare(String(a.at)));const nm=csNameOf(L);
-   const f=[['전화',ph],['이름',nm]];for(const x of L){if(['view','check','deal','staff','cat','stage','smstpl','vendor','smsq','next','terms','doctpl','smsmark'].includes(x.kind))continue;const d=String(x.at).slice(5,10);if(x.text)f.push([d+' '+(/^📨/.test(x.text)?'문자':'메모'),x.text]);if(x.cond)f.push([d+' 조건',x.cond]);if(x.agent_memo)f.push([d+' 담당메모',x.agent_memo])}
+   const f=[['전화',ph],['이름',nm]];for(const x of L){if(['view','check','deal','staff','cat','stage','smstpl','vendor','smsq','next','terms','doctpl','smsmark','rtpin'].includes(x.kind))continue;const d=String(x.at).slice(5,10);if(x.text)f.push([d+' '+(/^📨/.test(x.text)?'문자':'메모'),x.text]);if(x.cond)f.push([d+' 조건',x.cond]);if(x.agent_memo)f.push([d+' 담당메모',x.agent_memo])}
    const h=hit(f,tk);if(h)gs.push([ph,nm,h,L.length])}
   const vds=[];for(const v of VD){const f=Object.entries(v).filter(([k,x])=>x!=null&&x!==''&&typeof x!=='object'&&!['id','del','at'].includes(k)).map(([k,x])=>[k==='cat'?'분류':k==='name'?'업체':k==='tel'?'연락처':k==='memo'?'메모':k,String(x)]);const h=hit(f,tk);if(h)vds.push([v,h])}
   const M=40,more=(n)=>n>M?`<div class="mut" style="font-size:12px;padding:4px 6px">…외 ${n-M}건 더 있어요. 단어를 더 넣어 좁혀 보세요.</div>`:'';
@@ -2085,7 +2109,7 @@ async function memOpen(){
  setInterval(badge,5000);setTimeout(badge,1500);sync()})();
 
 // ---- 12/10 시간 고르기: 브라우저 기본 창은 1~12가 반복돼 보여서 한 번씩만 나오는 목록으로 ----
-window.tmSel=(id,v,extra='')=>{const p=n=>String(n).padStart(2,'0'),L=[];for(let m=0;m<1440;m+=10)L.push(p(Math.floor(m/60))+':'+p(m%60));if(v&&!L.includes(v)){L.push(v);L.sort()}
+window.tmSel=(id,v,extra='')=>{const p=n=>String(n).padStart(2,'0'),L=[];for(let m=0;m<1440;m+=30)L.push(p(Math.floor(m/60))+':'+p(m%60));if(v&&!L.includes(v)){L.push(v);L.sort()}
  return `<select id="${id}" ${extra}><option value="">시간 없음</option>${L.map(x=>{const h=+x.slice(0,2);return `<option value="${x}" ${x===v?'selected':''}>${h<12?'오전':'오후'} ${h%12||12}:${x.slice(3,5)}</option>`}).join('')}</select>`};
 
 // ---- 11/17 날짜 선택 달력: 마우스 휠로 월 이동, 년·월 선택 ----
@@ -3083,7 +3107,7 @@ async function liveSync(){if(SYNCING||document.hidden||typeof pollChanges!=='fun
 let LASTSYNC=0;setInterval(liveSync,30000);window.addEventListener('focus',()=>{if(Date.now()-LASTSYNC>10000){LASTSYNC=Date.now();liveSync()}});
 $('#refresh').onclick=async()=>{const b=$('#refresh');if(b.disabled)return;b.disabled=true;b.textContent='⏳ 불러오는 중…';
  try{if(typeof _cache!=='undefined'){window.jeiRefresh?.();_cache.listings=null;_cache.naver=null;_cache.rt=null}
-  ROWS=await api('/api/listings');try{RT=await api('/api/rt');rtIndex()}catch(e){}RECON=null;
+  ROWS=await api('/api/listings');try{await rtPinLoad();RT=await api('/api/rt');rtIndex()}catch(e){}RECON=null;
   $('#info').textContent=`매물 ${ROWS.length.toLocaleString()}건 · ${new Date().toTimeString().slice(0,5)} 새로고침`;
   const t=document.querySelector('#tabs button.on')?.dataset.t;RTA=null;RTAIDX=null;({today:renderToday,recon:loadRecon,manki:renderManki,list:renderList,co:renderCo,rta:renderRta,call:renderCall})[t]?.();toast('최신 내용으로 새로고침했습니다')}
  catch(err){alert('새로고침 실패: '+err.message)}finally{b.disabled=false;b.textContent='새로고침'}};
@@ -3134,7 +3158,7 @@ $('#refresh').onclick=async()=>{const b=$('#refresh');if(b.disabled)return;b.dis
   <div class="box"><b>${SEL.slice(5).replace('-','/')} (${dow(SEL)}) ${NM[WHO]||''} ${sl?`<span class="wst wst-${sl.status}">${sl.status}</span>`:''}</b>
    ${sl&&sl.status==='반려'&&sl.reject_reason?`<div style="color:#e03131;margin:4px 0">반려 사유: ${E(sl.reject_reason)}</div>`:''}
    <div style="margin:8px 0;display:flex;gap:8px;flex-wrap:wrap;align-items:center"><label>구분 <select id="w-kind" ${mine?'':'disabled'}><option ${sel.kind!=='휴무'?'selected':''}>근무</option><option ${sel.kind==='휴무'?'selected':''}>휴무</option></select></label>
-   <label>출근 <input type="time" id="w-ci" value="${hm(sel.clock_in)}" ${mine?'':'disabled'}></label><label>퇴근 <input type="time" id="w-co" value="${hm(sel.clock_out)}" ${mine?'':'disabled'}></label>
+   <label>출근 ${window.tmSel('w-ci',hm(sel.clock_in),mine?'':'disabled')}</label><label>퇴근 ${window.tmSel('w-co',hm(sel.clock_out),mine?'':'disabled')}</label>
    <label>휴게 <input type="number" id="w-br" value="${sel.break_min??60}" style="width:60px" ${mine?'':'disabled'}>분</label>${mine?'<button class="b" id="w-sd">시간 저장</button>':''}</div>
    <textarea id="w-body" placeholder="오늘 한 일을 적어요. 예)\n- 현장 안내 2건 (신용산 ○○오피스텔)\n- 매물 사진·자료 정리, 전화 응대\n(중개보조원 업무: 현장안내·일반서무·단순 보조만. 광고등록·계약서 작성·잔금 처리는 쓰지 않아요)" ${mine&&!lock?'':'readonly'}>${E(sl?.body||'')}</textarea>
    <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap">${mine&&!lock?`<button class="b" id="w-draft">임시저장</button><button class="b p" id="w-sub">상신</button><button class="b" id="w-fill">내 활동 불러오기</button>`:''}
@@ -3157,7 +3181,7 @@ $('#refresh').onclick=async()=>{const b=$('#refresh');if(b.disabled)return;b.dis
    if(ci&&co&&co<=ci)throw new Error('퇴근이 출근보다 빨라요');const v={kind,clock_in:kind==='휴무'?null:tm(ci,SEL),clock_out:kind==='휴무'?null:tm(co,SEL),break_min:br};
    const r=sel.id?await sb.from('work_days').update(v).eq('id',sel.id):await sb.from('work_days').insert({email:ME,work_date:SEL,...v});if(r.error)throw r.error;toast&&toast('저장했어요')}));
   $('#w-fill')&&($('#w-fill').onclick=async()=>{try{const a=SEL+'T00:00:00+09:00',b=new Date(new Date(a).getTime()+864e5).toISOString(),au=localStorage.author||NM[ME]||'';
-    const [c,l,h]=await Promise.all([sb.from('consult_logs').select('at,text,kind,client_name,by').gte('at',a).lt('at',b).not('kind','in','(check,deal,stage,staff,cat,view,page,smsq,smstpl,vendor,pw,inquiry,name,terms,doctpl,smsmark)'),sb.from('logs').select('at,text,listing_id').eq('author',au).gte('at',a).lt('at',b),sb.from('history').select('at,listing_id,action').eq('who',ME).gte('at',a).lt('at',b)]);
+    const [c,l,h]=await Promise.all([sb.from('consult_logs').select('at,text,kind,client_name,by').gte('at',a).lt('at',b).not('kind','in','(check,deal,stage,staff,cat,view,page,smsq,smstpl,vendor,pw,inquiry,name,terms,doctpl,smsmark,rtpin)'),sb.from('logs').select('at,text,listing_id').eq('author',au).gte('at',a).lt('at',b),sb.from('history').select('at,listing_id,action').eq('who',ME).gte('at',a).lt('at',b)]);
     const hm2=t=>new Date(t).toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit',hour12:false}),rg=a=>a.length?hm2(a[0])+(a.length>1?'~'+hm2(a[a.length-1]):''):'';
     const mine=(c.data||[]).filter(x=>x.by===ME||x.by===au||x.by===NM[ME]);const calls=(c.data||[]).filter(x=>x.by==='통화자동요약'),sm=mine.filter(x=>/^📨 문자 발송|^❗ 문자/.test(x.text||'')&&false);
     const cs=mine.filter(x=>!/^📨|^❗/.test(x.text||'')).sort((x,y)=>x.at<y.at?-1:1),ls=(l.data||[]).sort((x,y)=>x.at<y.at?-1:1),hs=(h.data||[]).sort((x,y)=>x.at<y.at?-1:1);
