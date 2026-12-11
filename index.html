@@ -929,7 +929,7 @@ async function api(u, o = {}) {
     case '/api/consult_first_set': { const d = JSON.parse(o.body); const t = String(d.text || '').trim().slice(0, 200); if (!t) throw new Error('처음 문의한 매물을 적어 주세요'); const who = ((await sb.auth.getUser()).data.user || {}).email || null; chk(await sb.from('consult_logs').insert({phone: String(d.phone || '').replace(/\D/g, ''), kind: 'first', text: t, by: who})); return {ok: true} }
     case '/api/consult_phone2_set': { const d = JSON.parse(o.body), ph = String(d.phone || '').replace(/\D/g, ''); if (ph.length < 8) throw new Error('손님을 골라 주세요'); const who = ((await sb.auth.getUser()).data.user || {}).email || null; chk(await sb.from('consult_logs').insert({phone: ph, kind: 'phone2', text: String(d.text || '').trim().slice(0, 200), by: who})); return {ok: true} }
     case '/api/consult_cat_set': { const d = JSON.parse(o.body); if (!String(d.cat||'').split(',').length || !String(d.cat||'').split(',').every(x => ['아파트','오피스텔','상가','오피스','전자상가','주택·빌딩·토지'].includes(x))) throw new Error('분류를 골라 주세요'); const who = ((await sb.auth.getUser()).data.user || {}).email || null; chk(await sb.from('consult_logs').insert({phone: String(d.phone || '').replace(/\D/g, ''), kind: 'cat', text: d.cat, by: who})); return {ok: true} }
-    case '/api/consult_list': return chk(await sb.from('consult_logs').select('phone,client_name,at,kind,text,want_deal,want_deposit,want_rent,move_in,cond,agent_memo,listing_ids').not('kind', 'in', '(doctpl,smsmark,rtpin)').order('at', {ascending: false}).limit(5000));
+    case '/api/consult_list': return all(() => sb.from('consult_logs').select('phone,client_name,at,kind,text,want_deal,want_deposit,want_rent,move_in,cond,agent_memo,listing_ids').not('kind', 'in', '(doctpl,smsmark,rtpin)').order('at', {ascending: false}).order('id', {ascending: false}));
     case '/api/consult_delete': { const d = JSON.parse(o.body); let r; if (d.id) r = await sb.from('consult_logs').delete().eq('id', +d.id).select('id'); else { const ph = String(d.phone || '').replace(/\D/g, ''); if (!d.all || ph.length < 8) throw new Error('지울 기록을 골라 주세요'); r = await sb.from('consult_logs').delete().eq('phone', ph).select('id') } return {ok: true, n: (chk(r) || []).length} }
     case '/api/consult_get': return chk(await sb.from('consult_logs').select('id,phone,client_name,at,kind,text,cond,listing_ids,by,move_in,want_deal,want_deposit,want_rent,agent_memo').eq('phone', String(q.phone || '').replace(/\D/g, '')).order('at', {ascending: true}));
     case '/api/consult_add': { const d = JSON.parse(o.body); const au = await whoName(); const {data, error} = await sb.rpc('add_consult', {p_phone: d.phone, p_name: d.name || null, p_text: d.text || null, p_move_in: d.move_in || null, p_deal: d.deal || null, p_deposit: d.deposit || null, p_rent: d.rent || null, p_memo: d.memo || null, p_by: au}); if (error) throw new Error(error.message); return data }
@@ -955,7 +955,7 @@ async function api(u, o = {}) {
   }
 }
 </script>
-<style>#tabs button[data-t=io],#tg{display:none}</style><meta name="jei-build" content="1796974451"></head><body>
+<style>#tabs button[data-t=io],#tg{display:none}</style><meta name="jei-build" content="1796978914"></head><body>
 <style>
 /* 11/27 디자인 5번(주황) — 아래는 주간모드, 야간모드는 맨 끝 theme 스크립트가 이 색들을 어둡게 바꿔 줌 */
 :root{--navy:#231916;--gold:#E4742C;--gold2:#B4541A;--acc:#B4541A;--bg:#f8f5f3;--line:#e9e0da}
