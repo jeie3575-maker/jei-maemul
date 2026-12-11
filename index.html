@@ -955,7 +955,7 @@ async function api(u, o = {}) {
   }
 }
 </script>
-<style>#tabs button[data-t=io],#tg{display:none}</style><meta name="jei-build" content="1796960025"></head><body>
+<style>#tabs button[data-t=io],#tg{display:none}</style><meta name="jei-build" content="1796962541"></head><body>
 <style>
 /* 11/27 디자인 5번(주황) — 아래는 주간모드, 야간모드는 맨 끝 theme 스크립트가 이 색들을 어둡게 바꿔 줌 */
 :root{--navy:#231916;--gold:#E4742C;--gold2:#B4541A;--acc:#B4541A;--bg:#f8f5f3;--line:#e9e0da}
@@ -4011,8 +4011,8 @@ function mkPop(id){const r=ROWS.find(x=>x.id===id);if(!r)return;const el=documen
   if(k==='out'){ex['중도퇴실']='만기 퇴실';ex['퇴실일']=r.manki||TD();msg='퇴실 처리했어요 (만기 알림에서 빠져요)'}
   else{const nd=k==='y1'?nx(1):k==='y2'?nx(2):document.getElementById('mk-d').value;if(!/^\d{4}-\d\d-\d\d$/.test(nd))return alert('날짜를 골라 주세요');patch.manki=nd;delete ex['퇴실일'];ex['중도퇴실']='계약 연장';msg='재계약 처리 → 새 만기 '+mkT(nd,r)}
   try{await api('/api/listings',{method:'POST',body:JSON.stringify({id:r.id,category:r.category,...patch,extra:Object.keys(ex).length?ex:null})});Object.assign(r,patch,{extra:ex});delete r._d;derive(r);el.remove();toast(msg);renderManki()}catch(err){alert('저장 실패: '+err.message)}}}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-renew]');if(!b)return;e.preventDefault();e.stopPropagation();const body=b.closest('#d-body')||document,mi=body.querySelector('[data-k="manki"]');if(!mi)return;const v=(mi.value||'').trim();if(!/^\d{4}-\d\d-\d\d$/.test(v))return alert('만기일을 먼저 입력해 주세요 (예: 2026-12-06)');
- const td=new Date(TD()+'T00:00:00'),d=new Date(v+'T00:00:00'),m0=d.getMonth();do{d.setFullYear(d.getFullYear()+1);if(d.getMonth()!==m0)d.setDate(0)}while(d<=td);const nv=ymd(d);
+document.addEventListener('click',e=>{const b=e.target.closest('[data-renew]');if(!b)return;e.preventDefault();e.stopPropagation();const body=b.closest('#d-body')||document,mi=body.querySelector('[data-k="manki"]');if(!mi)return;const raw=(mi.value||'').trim(),ym=/^(\d\d)(0[1-9]|1[0-2])$/.exec(raw),mon=!!ym||/^\d{4}-\d\d$/.test(raw)||/^\d{4}00$/.test(raw),v=dtNorm(ym?raw+'00':raw);if(!/^\d{4}-\d\d-\d\d$/.test(v))return alert('만기일을 먼저 입력해 주세요 (예: 2026-12-06, 월만 알면 261200)');
+ const td=new Date(TD()+'T00:00:00'),d=new Date(v+'T00:00:00'),m0=d.getMonth();do{d.setFullYear(d.getFullYear()+1);if(d.getMonth()!==m0)d.setDate(0)}while(d<=td);const nv=mon?ymd(d).slice(0,7):ymd(d);
  mi.value=nv;mi.dispatchEvent(new Event('input',{bubbles:true}));mi.dispatchEvent(new Event('change',{bubbles:true}));
  const es=body.querySelector('[data-key="중도퇴실"]');if(es){es.value='계약 연장';es.dispatchEvent(new Event('change',{bubbles:true}))}const ts=body.querySelector('[data-key="퇴실일"]');if(ts&&ts.value){ts.value='';ts.dispatchEvent(new Event('change',{bubbles:true}))}
  toast('만기를 '+nv+'로 넘겼어요 (닫으면 저장돼요)')},true);
