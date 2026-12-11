@@ -955,7 +955,7 @@ async function api(u, o = {}) {
   }
 }
 </script>
-<style>#tabs button[data-t=io],#tg{display:none}</style><meta name="jei-build" content="1796972514"></head><body>
+<style>#tabs button[data-t=io],#tg{display:none}</style><meta name="jei-build" content="1796972735"></head><body>
 <style>
 /* 11/27 디자인 5번(주황) — 아래는 주간모드, 야간모드는 맨 끝 theme 스크립트가 이 색들을 어둡게 바꿔 줌 */
 :root{--navy:#231916;--gold:#E4742C;--gold2:#B4541A;--acc:#B4541A;--bg:#f8f5f3;--line:#e9e0da}
@@ -4143,7 +4143,7 @@ window.contractOpen=async function(phone,step,host){let T,L=[];try{T=(await api(
  const make=w=>{if(RK[cur]){who=w||'g';return remind()}if(cur==='prep')return T.prep[prepK]||'';if(cur==='terms')return clauses();
   if(cur==='fee'){const t=T.fee[feeK]||{},n=+String(fee).replace(/\D/g,'')||0,vat=Math.round(n*.1),v={물건:F('물건'),수수료:n?n.toLocaleString():'',부가세:n?vat.toLocaleString():'',총액:n?(n+vat).toLocaleString():'',계좌:t.acct};return String(t.msg||'').replace(/\{([^{}]+)\}/g,(m,k)=>v[k]?v[k]:m)}
   const bal=F('잔금일');const v={종류:F('종류'),물건:F('물건'),거래유형:F('거래유형'),계약금액:F('계약금액'),계약금:F('계약금'),계약일:F('계약일'),잔금:[bal?kd(bal):'',F('잔금액')].filter(Boolean).join(' '),계약기간:term(bal,+F('기간')||2),특약:clauses(),입금일:F('입금일')?kd(F('입금일')):'',계약금일부:F('계약금일부'),임대인계좌:F('임대인계좌')};
-  return String(T.pre).replace(/\{([^{}]+)\}/g,(m,k)=>v[k]?v[k]:m)};
+  const boss=window.__boss&&!window.__admin;return String(T.pre).replace(boss?/\n\n대표 공인중개사님이 작성하신[\s\S]*?(?=\n\n|$)/:'','').replace(/\{([^{}]+)\}/g,(m,k)=>v[k]?v[k]:m)};
  const inp=(k,label,type)=>`<label style="display:block;margin-bottom:7px;font-size:12.5px;font-weight:700">${label}${type==='date'?dtBox(`data-f="${k}"`,F(k),'','width:100%'):`<input data-f="${k}" value="${esc(F(k))}" style="width:100%;display:block">`}</label>`;
  const owners=[...new Set([...String((r&&r.owner_tel)||'').replace(/(\d)[\s-]+(?=\d)/g,'$1').matchAll(/01[016789]\d{7,8}/g)].map(m=>m[0]))];
  if(to2===null)to2=owners[0]||'';
