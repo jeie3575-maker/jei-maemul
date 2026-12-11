@@ -955,7 +955,7 @@ async function api(u, o = {}) {
   }
 }
 </script>
-<style>#tabs button[data-t=io],#tg{display:none}</style><meta name="jei-build" content="1796973337"></head><body>
+<style>#tabs button[data-t=io],#tg{display:none}</style><meta name="jei-build" content="1796973555"></head><body>
 <style>
 /* 11/27 디자인 5번(주황) — 아래는 주간모드, 야간모드는 맨 끝 theme 스크립트가 이 색들을 어둡게 바꿔 줌 */
 :root{--navy:#231916;--gold:#E4742C;--gold2:#B4541A;--acc:#B4541A;--bg:#f8f5f3;--line:#e9e0da}
@@ -4124,7 +4124,7 @@ window.regAddr=async function(r){try{const A=await bldAll(),{key,r:u}=bldPick(A,
  const plat=String(b.platPlc).replace(/번지$/,'').trim(),nm=String(b.bldNm||'').trim()||r.danji||'';return [plat,nm,/^[0-9A-Za-z]+$/.test(dn)?'제'+dn+'동':'','제'+flr.replace(/^지(?=\d)/,'지하')+'층','제'+ho+'호'].filter(Boolean).join(' ')}catch(_){return ''}};
 window.contractOpen=async function(phone,step,host){let T,L=[];try{T=(await api('/api/doctpl_get')).tpl;if(phone)L=await api('/api/consult_get?phone='+encodeURIComponent(phone))}catch(e){return alert('불러오지 못했어요: '+e.message)}
  if(!T||!T.clauses)return alert('계약 문구가 아직 없어요. (대표·실장 계정에서만 보여요)');
- const S=newest(L,'terms')||{};S.f=S.f||{};S.done=S.done||{};S.extra=S.extra||'';
+ const S=newest(L,'terms')||{};S.f=S.f||{};S.done=S.done||{};S.extra=S.extra||'';const DR=window.__ctDraft=window.__ctDraft||{};if(phone&&DR[phone])S.f=DR[phone];
  const form=()=>{const g=k=>host&&document.getElementById('cs-d-'+k),o={};if(!g('bal'))return o;['bal','dd','cd'].forEach(k=>{if(g(k))o[k]=dtNorm(g(k).value)});['amt','tp','cdt','balt'].forEach(k=>{if(g(k))o[k]=g(k).value.trim()});return o};
  let dv={...(newest(L,'deal')||{}),...form()};const c=phone?(CST[phone]||{}):{},r=c.listing_id?ROWS.find(x=>x.id===c.listing_id):null,name=phone?csNameOf(L):'';
  let auto;const calc=()=>{const a=dv.amt?csAmt(dv.amt):{},dep=a.dep,money=n=>n!=null?'금'+n.toLocaleString()+'만원':'';
@@ -4138,7 +4138,7 @@ window.contractOpen=async function(phone,step,host){let T,L=[];try{T=(await api(
  let who='g',rk='';const fk={g:'',o:''};let FR,fdate=today();
  let edit=null,find='',to=String(phone||''),to2=null,cur=step||'pre',tag='전체',prepK=Object.keys(T.prep)[0],feeK=Object.keys(T.fee)[0],fee='';if(/에피소드/.test((r&&r.danji)||''))feeK=Object.keys(T.fee).find(k=>T.fee[k].vat)||feeK;
  const save=async()=>{if(!phone)return;try{await api('/api/terms_set',{method:'POST',body:JSON.stringify({phone,data:S})})}catch(e){alert('저장 실패: '+e.message)}};
- let S0=JSON.stringify(S);const close=host?null:el.querySelector('#pm-x');if(close)close.addEventListener('click',()=>{if(phone&&JSON.stringify(S)!==S0)save().then(async()=>{CSL=await api('/api/consult_list');drawCSDetail(phone,true)})},true);
+ let S0=JSON.stringify(S),qt=0;const queue=now=>{if(!phone)return;DR[phone]=S.f;if(!now)return;clearTimeout(qt);qt=setTimeout(async()=>{const x=JSON.stringify(S);if(x!==S0){await save();S0=x}},700)};const close=host?null:el.querySelector('#pm-x');if(close)close.addEventListener('click',()=>{if(phone&&JSON.stringify(S)!==S0)save().then(async()=>{CSL=await api('/api/consult_list');drawCSDetail(phone,true)})},true);
  const sub=t=>String(t).replace(/\{(임대인계좌|계약금일부|건물명|등기기한|청소비)\}(원?)/g,(m,k,w)=>{const v=F(k);return v?(k==='청소비'?v:v+w):m});
  const clauses=()=>{const L2=T.clauses.filter(x=>S.sel.includes(x.id)).sort((x,y)=>S.sel.indexOf(x.id)-S.sel.indexOf(y.id)).map(x=>sub(x.text));S.extra.split('\n').map(s=>s.trim()).filter(Boolean).forEach(s=>L2.push(s));return L2.map((t,i)=>(i+1)+'. '+t).join('\n')};
  const endDate=()=>{const b=F('잔금일');if(/^\d{4}-\d\d-\d\d$/.test(b)){const d=new Date(b+'T00:00:00');d.setFullYear(d.getFullYear()+(+F('기간')||2));d.setDate(d.getDate()-1);return ymdL(d)}return String((r&&r.manki)||'').slice(0,10)};
@@ -4179,7 +4179,7 @@ window.contractOpen=async function(phone,step,host){let T,L=[];try{T=(await api(
   if(edit){if(edit.type==='clause')left=clauseForm();else right=baseForm()}
   B.innerHTML=`${host?'':'<div id="ct-tabs" style="margin-bottom:8px"></div>'}<div style="display:flex;gap:14px;flex-wrap:wrap;align-items:flex-start"><div class="ct-col">${left}</div><div class="ct-col">${right}</div></div>`;tabs();note();
   const re=()=>{B.querySelectorAll('[data-tx]').forEach(t=>{t.value=make(t.dataset.tx);fit(t)});note()};
-  B.querySelectorAll('[data-f]').forEach(i=>{i.oninput=i.onchange=()=>{S.f[i.dataset.f]=i.value;re()}});
+  B.querySelectorAll('[data-f]').forEach(i=>{i.oninput=i.onchange=e=>{S.f[i.dataset.f]=i.value;re();queue(e&&e.type==='change')}});
   B.querySelectorAll('[data-go]').forEach(x=>x.onclick=()=>{cur=x.dataset.go;draw()});
   B.querySelectorAll('[data-p]').forEach(x=>x.onclick=()=>{prepK=x.dataset.p;draw()});
   B.querySelectorAll('[data-fk]').forEach(x=>x.onclick=()=>{feeK=x.dataset.fk;draw()});
@@ -4210,7 +4210,7 @@ window.contractOpen=async function(phone,step,host){let T,L=[];try{T=(await api(
   const ed=B.querySelector('#ct-edit');if(ed)ed.onclick=()=>{edit={type:'base'};draw()};editBind();
   const q=B.querySelector('#ct-q');if(q){const run=()=>{find=q.value;const w=find.toLowerCase().split(/\s+/).filter(Boolean);B.querySelectorAll('.ct-grid [data-c]').forEach(n=>n.style.display=w.every(k=>n.dataset.s.includes(k))?'':'none')};q.oninput=run;run()}
   };
- if(host){const MAP={bal:['잔금일'],dd:['입금일'],cd:['계약일'],cdt:['계약일'],tp:['거래유형','계약금액'],amt:['계약금액','계약금','잔금액'],balt:[]};const live=e=>{if(!B.isConnected){['input','change'].forEach(n=>document.removeEventListener(n,live));return}const k=String((e.target&&e.target.id)||'').replace(/^cs-d-/,'');if(!MAP[k]||!String(e.target.id).startsWith('cs-d-'))return;MAP[k].forEach(x=>delete S.f[x]);dv={...dv,...form()};calc();if(!edit)draw()};['input','change'].forEach(n=>document.addEventListener(n,live))}
+ if(host){const MAP={bal:['잔금일'],dd:['입금일'],cd:['계약일'],cdt:['계약일'],tp:['거래유형','계약금액'],amt:['계약금액','계약금','잔금액'],balt:[]};const live=e=>{if(!B.isConnected){['input','change'].forEach(n=>document.removeEventListener(n,live));return}const k=String((e.target&&e.target.id)||'').replace(/^cs-d-/,'');if(!MAP[k]||!String(e.target.id).startsWith('cs-d-'))return;MAP[k].forEach(x=>delete S.f[x]);dv={...dv,...form()};calc();if(!edit)draw();if(e.type==='change')queue(true)};['input','change'].forEach(n=>document.addEventListener(n,live))}
  const putTpl=async()=>{await api('/api/doctpl_set',{method:'POST',body:JSON.stringify({tpl:T})});toast('기본 문구를 저장했어요')};
  const TAGS=()=>[...new Set(['공통','주거','업무용','신축·미등기','전세·대출','반려동물','중도퇴실·만료',...T.clauses.flatMap(c=>c.tags)])];
  const btns=del=>`<div style="display:flex;gap:6px;margin-top:10px"><button type="button" class="b p" id="ce-ok">저장</button><button type="button" class="b" id="ce-no">취소</button>${del?'<button type="button" class="b d" id="ce-del" style="margin-left:auto">삭제</button>':''}</div>`;
