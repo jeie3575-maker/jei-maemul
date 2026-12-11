@@ -955,7 +955,7 @@ async function api(u, o = {}) {
   }
 }
 </script>
-<style>#tabs button[data-t=io],#tg{display:none}</style><meta name="jei-build" content="1796956024"></head><body>
+<style>#tabs button[data-t=io],#tg{display:none}</style><meta name="jei-build" content="1796960025"></head><body>
 <style>
 /* 11/27 디자인 5번(주황) — 아래는 주간모드, 야간모드는 맨 끝 theme 스크립트가 이 색들을 어둡게 바꿔 줌 */
 :root{--navy:#231916;--gold:#E4742C;--gold2:#B4541A;--acc:#B4541A;--bg:#f8f5f3;--line:#e9e0da}
@@ -2296,6 +2296,7 @@ function csRestore(el){const m=CSDRAFT[el.dataset.csk]||{};for(const i in m){con
 let CSB=null;   // 지금 손님 화면에서 '보여줄 매물' (담기 바구니와 합침)
 async function drawCSDetail(phone,fromPop){CSP=phone;const el=$('#cs-detail');if(phone&&!fromPop&&!window.__inPop&&(history.state||{}).p!==phone){try{history.pushState({jv:'cs',p:phone,t:'cs'},'')}catch(_){}}let L=[],P=[];
  if(phone){try{[L,P]=await Promise.all([api('/api/consult_get?phone='+encodeURIComponent(phone)),api('/api/client_list')]);P=P.filter(p=>p.phone===phone)}catch(e){el.textContent='못 불러왔어요: '+e.message;return}}
+ if(!el.isConnected||CSP!==phone)return;  // 불러오는 사이 화면이 바뀌었으면 늦게 온 응답은 버림
  const name=csNameOf(L),last2=a=>csLast(a,'phone2');
  const last=k=>{for(let i=L.length-1;i>=0;i--)if(L[i][k])return L[i][k];return ''};
  const live=P.find(p=>new Date(p.expires)>new Date()&&!p.locked)||P.find(p=>new Date(p.expires)>new Date())||null;
