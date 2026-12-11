@@ -955,7 +955,7 @@ async function api(u, o = {}) {
   }
 }
 </script>
-<style>#tabs button[data-t=io],#tg{display:none}</style><meta name="jei-build" content="1796955396"></head><body>
+<style>#tabs button[data-t=io],#tg{display:none}</style><meta name="jei-build" content="1796956024"></head><body>
 <style>
 /* 11/27 디자인 5번(주황) — 아래는 주간모드, 야간모드는 맨 끝 theme 스크립트가 이 색들을 어둡게 바꿔 줌 */
 :root{--navy:#231916;--gold:#E4742C;--gold2:#B4541A;--acc:#B4541A;--bg:#f8f5f3;--line:#e9e0da}
@@ -1610,7 +1610,7 @@ function csMatchBind(phone){const M=document.getElementById('cs-match');if(!M)re
    document.getElementById('cs-one-pv').innerHTML=[['이름',p.name],['☎',p.ph&&p.ph.replace(/(\d{3})(\d{3,4})(\d{4})/,'$1-$2-$3')],['거래',p.deal],['보증금·예산',p.dep],['월세',p.rent],['평형',p.py],['입주',p.move],['지역·메모',p.region]].filter(x=>x[1]).map(x=>`<span class="pc">${x[0]} ${esc(x[1])}</span>`).join('')});
   o.addEventListener('keydown',e=>{if(e.key==='Enter')e.preventDefault()})}
  draw()}
-async function ensureCS(force){if(!force&&window.__csAt&&Date.now()-window.__csAt<300000)return;try{CSL=await api('/api/consult_list');const st=await api('/api/consult_stage');CST={};for(const x of st)CST[x.phone]=x;window.__csAt=Date.now()}catch(e){}if(!CSMY){try{const u=(await sb.auth.getUser()).data.user;CSMY=/daepyo/i.test((u&&u.email)||'')?'대표':'박윤진 실장'}catch(_){}}}
+async function ensureCS(force){if(!force&&window.__csAt&&Date.now()-window.__csAt<300000)return;if(!window.__csP)window.__csP=(async()=>{try{const [l,st]=await Promise.all([api('/api/consult_list'),api('/api/consult_stage')]);CSL=l;CST={};for(const x of st)CST[x.phone]=x;window.__csAt=Date.now()}catch(e){}window.__csP=null})();await window.__csP;if(!CSMY){try{const u=(await sb.auth.getUser()).data.user;CSMY=/daepyo/i.test((u&&u.email)||'')?'대표':'박윤진 실장'}catch(_){}}}
 function condsFromCSL(){const by={};(CSL||[]).forEach(x=>{(by[x.phone]=by[x.phone]||[]).push(x)});const out={};for(const p in by){const L=by[p],f=k=>{for(const x of L)if(x[k])return x[k];return ''};
  out[p]={phone:p,name:f('client_name'),deal:f('want_deal'),dep:moneyP(f('want_deposit')),rent:moneyP(f('want_rent')),depS:f('want_deposit'),rentS:f('want_rent'),move:f('move_in'),cat:(L.find(x=>x.kind==='cat')||{}).text||'',text:f('cond')+' '+f('agent_memo'),last:L[0].at,L}}return out}
 async function guestsFor(id){await ensureCS();const r=ROWS.find(x=>x.id===id);const box=document.getElementById('d-body');if(!r||!box)return;document.getElementById('d-guests')?.remove();derive(r);
@@ -1624,7 +1624,7 @@ function takeItems(){const it=[],now=new Date(),td=new Date(now.getFullYear(),no
  const lsD=(()=>{try{return JSON.parse(localStorage.takeDone||'[]')}catch(e){return []}})(),done=(r,k)=>((r.extra||{})['챙김확인']||[]).includes(k),recent=r=>{derive(r);return isAvail(r.title)&&r._chk&&(td-new Date(r._chk))/864e5<=7};
  const ev=[];ROWS.forEach(r=>{const src=String((r.extra||{})['챙길것']||'')+'\n'+String(r.memo||'');src.split(/\n/).forEach(ln=>{const m=/^\s*(\d{1,2})[\/.](\d{1,2})\s*(.*)$/.exec(ln);if(!m)return;const d=dd(new Date(now.getFullYear(),+m[1]-1,+m[2]));if(d!=null&&d>=-1&&d<=14&&!done(r,'ev:'+m[1]+'/'+m[2]+m[3].trim().slice(0,12)))ev.push({r,d,t:m[3].trim().slice(0,24),key:'ev:'+m[1]+'/'+m[2]+m[3].trim().slice(0,12)})})});
  ev.sort((a,b)=>a.d-b.d).slice(0,6).forEach(x=>it.push({i:'📝',t:`${x.t||'챙길 것'} · ${cpUnit(x.r)}`,d:x.d<=0?'오늘':'D-'+x.d,hot:x.d<=3,go:'row:'+x.r.id,rid:x.r.id,key:x.key}));
- const C=condsFromCSL();const _stf={};(CSL||[]).forEach(x=>{if(x.kind==='staff'&&!(x.phone in _stf))_stf[x.phone]=x.text});Object.values(C).forEach(c=>{if(CSMY&&_stf[c.phone]!==CSMY)return;const st=(CST[c.phone]||{}).stage||'상담중';if(st==='계약완료'||st==='상담종료')return;const days=Math.floor((now-new Date(c.last))/864e5);if(st==='상담중'&&days>=14){const k='old:'+c.phone+':'+String(c.last).slice(0,10);if(!lsD.includes(k))it.push({i:'📞',t:`연락 오래 못 함 · ${c.name||fmtPh(c.phone)}`,d:days+'일',go:'cs:'+c.phone,key:k})};
+ const C=(window.__csAt||Object.keys(CST).length)?condsFromCSL():{};const _stf={};(CSL||[]).forEach(x=>{if(x.kind==='staff'&&!(x.phone in _stf))_stf[x.phone]=x.text});Object.values(C).forEach(c=>{if(CSMY&&_stf[c.phone]!==CSMY)return;const st=(CST[c.phone]||{}).stage||'상담중';if(st==='계약완료'||st==='상담종료')return;const days=Math.floor((now-new Date(c.last))/864e5);if(st==='상담중'&&days>=14){const k='old:'+c.phone+':'+String(c.last).slice(0,10);if(!lsD.includes(k))it.push({i:'📞',t:`연락 오래 못 함 · ${c.name||fmtPh(c.phone)}`,d:days+'일',go:'cs:'+c.phone,key:k})};
   let dv={};for(const x of c.L)if(x.kind==='deal'){try{dv=JSON.parse(x.text)}catch(e){}break}
   [['dd','계약금 입금'],['cd','계약서 작성'],['bal','잔금']].forEach(([kk,l])=>{if(!dv[kk])return;const d=dd(dv[kk]);const k='dl:'+c.phone+':'+kk+dv[kk];if(d!=null&&d>=0&&d<=7&&!lsD.includes(k))it.push({i:'📑',t:`${l} · ${c.name||fmtPh(c.phone)}`,d:d?'D-'+d:'오늘',hot:d<=2,go:'cs:'+c.phone,key:k})})});
  return it}
@@ -1633,7 +1633,7 @@ function renderTake(){const sec=document.getElementById('t-list');if(!sec||!ROWS
   box.addEventListener('toggle',e=>{try{localStorage.takeOpen=e.target.open?'1':'0'}catch(_){}},true)}
  const its=takeItems();let op=true;try{op=localStorage.takeOpen!=='0'}catch(_){}
  box.innerHTML=`<details ${op?'open':''}><summary>📌 챙길 것 <b>${its.filter(x=>!x.more).length}</b><span class="mut" style="font-weight:400;font-size:12px">날짜 적은 메모 · 연락 오래 못 한 손님 · 계약 일정</span></summary>${its.length?`<div class="tk">${its.map(x=>`<div class="ti${x.more?' more':''}" data-go="${esc(x.go)}"><span>${x.i}</span><span>${esc(x.t)}</span>${x.d?`<span class="dd${x.hot?'':' o'}">${esc(x.d)}</span>`:''}${x.key?`<button type="button" class="tx" data-x="${esc(x.key)}" data-r="${x.rid||''}" title="확인했어요 — 챙길 것에서 빼기">✕</button>`:''}</div>`).join('')}</div>`:'<div class="mut" style="padding:0 14px 12px">지금 챙길 것이 없어요 👍</div>'}</details>`}
-{const _rl=renderList;renderList=function(){_rl.apply(this,arguments);try{KSEL=-1;renderTake();if(!window.__csAt&&!window.__csTry){window.__csTry=1;ensureCS().then(()=>renderTake())}}catch(e){}}}
+{const _rl=renderList;renderList=function(){_rl.apply(this,arguments);try{KSEL=-1;renderTake();if(!window.__csP&&(!window.__csAt||Date.now()-window.__csAt>=300000))ensureCS().then(()=>renderTake())}catch(e){}}}
 // ---- 모바일 첫 화면: 필터는 펼친 채로(접기 가능) ----
 (function(){const sec=document.getElementById('t-list');if(!sec)return;const bars=[...sec.children].filter(e=>e.classList.contains('bar')&&e.id!=='catbar');const sb=bars.find(b=>b.querySelector('#q'));
  bars.forEach(b=>{if(b!==sb)b.classList.add('fl-m')});document.getElementById('q-help')?.classList.add('fl-m');
