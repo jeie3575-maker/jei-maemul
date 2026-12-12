@@ -955,7 +955,7 @@ async function api(u, o = {}) {
   }
 }
 </script>
-<style>#tabs button[data-t=io],#tg{display:none}</style><meta name="jei-build" content="1797052389"></head><body>
+<style>#tabs button[data-t=io],#tg{display:none}</style><meta name="jei-build" content="1797056682"></head><body>
 <style>
 /* 11/27 디자인 5번(주황) — 아래는 주간모드, 야간모드는 맨 끝 theme 스크립트가 이 색들을 어둡게 바꿔 줌 */
 :root{--navy:#231916;--gold:#E4742C;--gold2:#B4541A;--acc:#B4541A;--bg:#f8f5f3;--line:#e9e0da}
@@ -4517,7 +4517,7 @@ function filt(list,cat,method){const c={},a={},g={};let all=0,aall=0;
 function candRows(){let v=filt(cands(),catOf,auto);v=sorted(v);let top='';ALL=[];
  if(recOn()){const rk=new Map(v.map(r=>[r.id,recRank(r)]));if([...rk.values()].includes(0)){top='<div class="bar mut">추천순 계산 중…</div>';recFill(v)}else v=[...v].sort((x,y)=>isE(y)-isE(x)||rk.get(x.id)-rk.get(y.id)||cday(y)-cday(x))}
  if(!v.length)return top+'<div class="empty">조건에 맞는 가능 매물이 없어요.</div>';
- const item=r=>{derive(r);const m=auto(r),c=check({id:'',listing_id:r.id,method:m,status:'작성 대기'});return {id:r.id,r,method:`<b>${m}</b>${m==='전자홍보'&&full()?'<em class="st">자리 대기</em>':''}`,mark:marks(c),act:`<button class="b aq-go" ${c.stop.length?'disabled':''}>올리기</button><button class="b aq-hold">대기로</button>`}};
+ const item=r=>{derive(r);const m=auto(r),c=check({id:'',listing_id:r.id,method:m,status:'작성 대기'});return {id:r.id,r,method:`<b>${m}</b>${m==='전자홍보'&&full()?'<em class="st">자리 대기</em>':''}`,mark:marks(c),act:`<button class="b aq-go" ${c.stop.length?'disabled':''}>올리기</button><button class="b aq-ta" title="다른 호실로 광고 (실제 의뢰·거래 가능한 호실만)">타호실</button><button class="b aq-hold">대기로</button>`}};
  ALL=v.filter(r=>!check({id:'',listing_id:r.id,method:auto(r),status:'승인 대기'}).stop.length).map(r=>r.id);
  const more=n=>n>0?`<div class="bar" style="justify-content:center"><button class="b" id="aq-more">더 보기 (${n}${GROUP?'묶음':'건'} 남음)</button></div>`:'';
  if(!GROUP)return top+grid(v.slice(0,PG*50).map(item),'올리기')+more(v.length-PG*50);
@@ -4687,6 +4687,25 @@ async function dropQ(ids,only){const fl=(SLOT.counts||{}).fill||{},keep=[],del=[
  let err='';if(del.length){const r=await sb.from('ad_queue').delete().in('id',del);if(r.error)err=r.error.message}
  if(keep.length){const r=await sb.from('ad_queue').update({canceled_at:new Date().toISOString()}).in('id',keep);if(r.error)err=r.error.message}
  return {del:del.length,keep:keep.length,err}}
+// 타호실광고 고르기: 같은 단지에서 면적 비슷한 '가능' 호실 목록 → 사람이 확인 체크 후 올림
+function taPick(id){const o=L(id);if(!o)return;let d=document.getElementById('aq-tad');
+ if(!d){d=document.createElement('dialog');d.id='aq-tad';document.body.appendChild(d)}
+ const py=+o.pyeong||0,same=r=>String(r.dong||'')===String(o.dong||'')&&String(r.ho||'')===String(o.ho||'');
+ const list=ROWS.filter(r=>r.id!==o.id&&r.category!=='휴지통'&&r.danji===o.danji&&r.ho&&isAvail(r.title)&&!same(r)).map(r=>({r,gap:Math.abs((+r.pyeong||0)-py),t:r.typ===o.typ?0:1})).sort((a,b)=>a.t-b.t||a.gap-b.gap).slice(0,30);
+ d.innerHTML=`<div style="font-weight:700;margin-bottom:6px">타호실광고 · 원본 ${E(unitName(o))}${E(sizeTxt(o)?' ('+sizeTxt(o)+')':'')}</div>
+ <div class="mut" style="font-size:12.5px;margin-bottom:8px">같은 단지에서 '가능'인 호실이에요(타입·면적 비슷한 순). 실제로 의뢰받았고 거래 가능한 호실만 고르세요.</div>
+ <div style="max-height:46vh;overflow:auto;border:1px solid #dfe3ea;border-radius:8px;padding:4px 8px">${list.length?list.map((x,i)=>`<label style="display:block;padding:3px 0"><input type="radio" name="tap" value="${i}"> <b>${E(unitName(x.r))}</b> <span class="mut">${E(sizeTxt(x.r))} · ${E(x.r.deal||'')} ${E(askPrice(x.r)||'')}</span></label>`).join(''):'<div class="mut">비슷한 가능 호실이 없어요. 아래에 직접 입력하세요.</div>'}</div>
+ <div style="margin-top:8px">직접 입력: 동 <input id="ta-d" size="5" value="${E(o.dong||'')}"> 호 <input id="ta-h" size="6"></div>
+ <label style="display:block;margin-top:8px"><input type="checkbox" id="ta-ok"> 이 호실을 실제로 의뢰받았고 거래 가능한 것을 확인했습니다</label>
+ <div style="margin-top:10px;display:flex;gap:6px;justify-content:flex-end"><button class="b" id="ta-x">닫기</button><button class="b p" id="ta-go">타호실로 올리기</button></div>`;
+ d.querySelector('#ta-x').onclick=()=>d.close();
+ d.querySelector('#ta-go').onclick=async()=>{const pk=d.querySelector('input[name=tap]:checked'),h=d.querySelector('#ta-h').value.trim().replace(/호$/,'');
+  let dong,ho;if(h){dong=d.querySelector('#ta-d').value.trim().replace(/동$/,'');ho=h}else if(pk){const r=list[+pk.value].r;dong=String(r.dong||'');ho=String(r.ho||'')}else return toastS('호실을 고르거나 입력해 주세요');
+  if(dong===String(o.dong||'')&&ho===String(o.ho||''))return toastS('원본과 같은 호실이에요. [올리기]를 눌러 주세요');
+  if(!d.querySelector('#ta-ok').checked)return toastS('실제 의뢰·거래 가능 확인에 체크해 주세요');
+  d.querySelector('#ta-go').disabled=true;
+  if(await add(o.id,false,{dong,ho})){d.close();try{const t=new Date(),m=String(t.getMonth()+1).padStart(2,'0')+'/'+String(t.getDate()).padStart(2,'0');await api('/api/log',{method:'POST',body:JSON.stringify({listing_id:o.id,text:`${m} 타호실광고: ${unitName(o)} 매물로 ${unitName({danji:o.danji,dong,ho})} 광고 올림`,author:localStorage.author||''})})}catch(e){console.warn('이력 메모 실패',e)}SEL.clear();draw()}else d.querySelector('#ta-go').disabled=false};
+ if(!d.open)d.showModal()}
 async function release(ids){if(!ids.length)return toastS('먼저 매물을 선택하세요');if(ids.length>1&&!confirm(ids.length+'건을 승인 대기에 다시 올릴까요?'))return;let n=0,skip=0,err='';
  for(const id of ids){const q=Q.find(x=>x.id===id);if(!q||q.status!=='작성 대기')continue;const r=L(q.listing_id);if(!r||check(q).stop.length){skip++;continue}
   let patch={status:'승인 대기'};if(!q.descr){derive(r);const w=compose(r,await refsOf(r.id),0);patch={...patch,feature:w.feature,descr:w.descr}}
@@ -4723,6 +4742,7 @@ T.addEventListener('click',async e=>{const t=e.target,f=t.closest('[data-f]'),th
  else if(t.classList.contains('aq-go')){t.disabled=true;await up([+id])}
  else if(t.id==='aq-up')up([...SEL].map(Number))
  else if(t.id==='aq-upall'){if(BUSY){BUSY.stop=true;busyDraw()}else upMany([...ALL],true)}
+ else if(t.classList.contains('aq-ta')){taPick(+id)}
  else if(t.classList.contains('aq-hold')){t.disabled=true;await hold([+id])}
  else if(t.id==='aq-holdsel')hold([...SEL].map(Number))
  else if(t.classList.contains('aq-qhold')){t.disabled=true;await holdQ([id])}
@@ -4748,7 +4768,7 @@ T.addEventListener('click',async e=>{const t=e.target,f=t.closest('[data-f]'),th
  else if(t.id==='aq-slot'){const v=prompt('뱅크에서 서비스중인 공동주택 전자홍보 광고 수',SLOT.e_count??'');if(v==null)return;if(!/^\d{1,3}$/.test(v.trim()))return toastS('숫자만 넣어 주세요');const r=await sb.from('ad_slot').update({e_count:+v,at:new Date().toISOString(),by_name:await me()}).eq('id',1);if(r.error)toastS('저장하지 못했어요: '+r.error.message);open()}});
 // 매물 상세의 '광고 대기' 버튼: 저장된 매물일 때만 보임
 const DB2=document.getElementById('d-adq2');
-if(DB2){DB2.hidden=false;DB2.onclick=async()=>{if(!CUR||!CUR.id)return toastS('먼저 매물을 저장하세요');const o=L(CUR.id);if(!o)return;
+if(DB2){DB2.hidden=false;DB2.onclick=async()=>{if(!CUR||!CUR.id)return toastS('먼저 매물을 저장하세요');const o=L(CUR.id);if(!o)return;if(T.hidden===false||true){taPick(CUR.id);return}
  const dg=prompt('타호실광고 — 광고에 쓸 동 (없으면 비워 두세요)\n원본: '+unitName(o),String(o.dong||''));if(dg==null)return;
  const hg=prompt('광고에 쓸 호수 (예: 1305)\n원본: '+unitName(o));if(hg==null)return;
  const dong=dg.trim().replace(/동$/,''),ho=hg.trim().replace(/호$/,'');if(!ho)return toastS('호수를 넣어 주세요');
