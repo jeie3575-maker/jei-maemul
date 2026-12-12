@@ -955,7 +955,7 @@ async function api(u, o = {}) {
   }
 }
 </script>
-<style>#tabs button[data-t=io],#tg{display:none}</style><meta name="jei-build" content="1797058406"></head><body>
+<style>#tabs button[data-t=io],#tg{display:none}</style><meta name="jei-build" content="1797058984"></head><body>
 <style>
 /* 11/27 디자인 5번(주황) — 아래는 주간모드, 야간모드는 맨 끝 theme 스크립트가 이 색들을 어둡게 바꿔 줌 */
 :root{--navy:#231916;--gold:#E4742C;--gold2:#B4541A;--acc:#B4541A;--bg:#f8f5f3;--line:#e9e0da}
@@ -4634,9 +4634,11 @@ function compose(r,x,n){if(!n){const e0=r.extra||{};if(e0['광고특징']&&e0['�
  const intro=I?'🏢 단지 소개\n'+I.l.filter(s=>!/단기가능|층|[A-Z], ?[A-Z]동|\d{3}동|래미안|센트럴|아스테리움|써밋|에테르|에피소드|호반|삼성물산|^\S{2}건설|\d세대(?!당)|^총|평수|타입|호실|이벤트/.test(s)).map(s=>'▪️ '+s.replace(/\(\d+월중오픈\)/,'')).join('\n'):'';
  const areas=A?Object.keys(A).map((s,i)=>(i?'':'🌈 인근지역 정보\n')+`${{'교통':'🚇','편의시설':'🛍️','개발 호재':'🚀'}[s]||'📍'} ${s}\n`+A[s].map(v=>'▪️ '+v).join('\n')):[];
  const use2=new Set([top,claims,unit]);const len=()=>[feature,...use2].join('\n\n').length;
- for(const b of [areas[0],areas[1],areas[2],intro]){if(!b)continue;use2.add(b);if(len()>1000)use2.delete(b)}
+ for(const b of AD_FACT_ONLY?[]:[areas[0],areas[1],areas[2],intro]){if(!b)continue;use2.add(b);if(len()>1000)use2.delete(b)}
  const descr=[feature,...[top,claims,unit,intro,...areas].filter(b=>use2.has(b))].join('\n\n').slice(0,1000);
  return {feature,descr:adBody(descr,r)}}
+// 12/12: 확인 안 된 단지소개·인근지역 문구는 광고 상세설명에 넣지 않음(팩트만). 확인된 정보만 채운 뒤 false 로
+const AD_FACT_ONLY=true;
 function queueRows(){const arch=F==='보관',base=arch?QA:Q.filter(q=>q.status===F),v=filt(base,q=>catOf(L(q.listing_id)||{}),q=>q.method);
  const held=F==='작성 대기';
  const top=arch?'<div class="mut" style="margin-bottom:6px">취소·보관한 광고예요. 광고번호가 있는 건은 삭제하지 않고 여기 남아요. [복원]하면 다시 목록으로 가요.</div>':`<div class="bar">선택 <b id="aq-n">${SEL.size}</b>건 ${held?'<button class="b p" id="aq-relsel">선택 다시 올리기</button>':F==='승인 대기'?'<button class="b" id="aq-qholdsel">선택 대기로</button>':''} <button class="b" id="aq-del">${held?'후보로 되돌리기':'목록에서 빼기'}</button></div>`;
