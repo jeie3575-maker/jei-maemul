@@ -955,7 +955,7 @@ async function api(u, o = {}) {
   }
 }
 </script>
-<style>#tabs button[data-t=io],#tg{display:none}</style><meta name="jei-build" content="1797057801"></head><body>
+<style>#tabs button[data-t=io],#tg{display:none}</style><meta name="jei-build" content="1797058204"></head><body>
 <style>
 /* 11/27 디자인 5번(주황) — 아래는 주간모드, 야간모드는 맨 끝 theme 스크립트가 이 색들을 어둡게 바꿔 줌 */
 :root{--navy:#231916;--gold:#E4742C;--gold2:#B4541A;--acc:#B4541A;--bg:#f8f5f3;--line:#e9e0da}
@@ -4708,7 +4708,7 @@ function taPick(id){const o=L(id);if(!o)return;let d=document.getElementById('aq
   let dong,ho;if(h){dong=d.querySelector('#ta-d').value.trim().replace(/동$/,'');ho=h}else if(pk){const r=list[+pk.value].r;dong=String(r.dong||'');ho=String(r.ho||'')}else return toastS('호실을 고르거나 입력해 주세요');
   if(dong===String(o.dong||'')&&ho===String(o.ho||''))return toastS('원본과 같은 호실이에요. [올리기]를 눌러 주세요');
   d.querySelector('#ta-go').disabled=true;
-  if(await add(o.id,false,{dong,ho})){d.close();try{const t=new Date(),m=String(t.getMonth()+1).padStart(2,'0')+'/'+String(t.getDate()).padStart(2,'0');await api('/api/log',{method:'POST',body:JSON.stringify({listing_id:o.id,text:`${m} 타호실광고: ${unitName(o)} 매물로 ${unitName({danji:o.danji,dong,ho})} 광고 올림`,author:localStorage.author||''})})}catch(e){console.warn('이력 메모 실패',e)}SEL.clear();draw()}else d.querySelector('#ta-go').disabled=false};
+  if(await add(o.id,false,{dong,ho})){d.close();try{const tg=String(o.ad||'').split(', ').filter(Boolean);if(!tg.includes('타호실광고')){tg.push('타호실광고');await api('/api/listings',{method:'POST',body:JSON.stringify({id:o.id,category:o.category,ad:tg.join(', ')})});ROWS=await api('/api/listings');renderList()}}catch(e){console.warn('광고 칩 켜기 실패',e)}try{const t=new Date(),m=String(t.getMonth()+1).padStart(2,'0')+'/'+String(t.getDate()).padStart(2,'0');await api('/api/log',{method:'POST',body:JSON.stringify({listing_id:o.id,text:`${m} 타호실광고: ${unitName(o)} 매물로 ${unitName({danji:o.danji,dong,ho})} 광고 올림`,author:localStorage.author||''})})}catch(e){console.warn('이력 메모 실패',e)}SEL.clear();draw()}else d.querySelector('#ta-go').disabled=false};
  if(!d.open)d.showModal()}
 async function release(ids){if(!ids.length)return toastS('먼저 매물을 선택하세요');if(ids.length>1&&!confirm(ids.length+'건을 승인 대기에 다시 올릴까요?'))return;let n=0,skip=0,err='';
  for(const id of ids){const q=Q.find(x=>x.id===id);if(!q||q.status!=='작성 대기')continue;const r=L(q.listing_id);if(!r||check(q).stop.length){skip++;continue}
