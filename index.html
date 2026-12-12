@@ -955,7 +955,7 @@ async function api(u, o = {}) {
   }
 }
 </script>
-<style>#tabs button[data-t=io],#tg{display:none}</style><meta name="jei-build" content="1797061692"></head><body>
+<style>#tabs button[data-t=io],#tg{display:none}</style><meta name="jei-build" content="1797061988"></head><body>
 <style>
 /* 11/27 디자인 5번(주황) — 아래는 주간모드, 야간모드는 맨 끝 theme 스크립트가 이 색들을 어둡게 바꿔 줌 */
 :root{--navy:#231916;--gold:#E4742C;--gold2:#B4541A;--acc:#B4541A;--bg:#f8f5f3;--line:#e9e0da}
@@ -2111,6 +2111,7 @@ async function memOpen(){
    const r=b.getBoundingClientRect();menu.style.top=(r.bottom+6)+'px';if(innerWidth<=760){menu.style.left='10px';menu.style.right='10px'}else{menu.style.left=Math.max(8,Math.min(r.left,innerWidth-menu.offsetWidth-8))+'px'}};
   return b};
  const gb=G.map(mk);
+ {const bb=B('blog'),w=gb[1]&&gb[1].parentElement;if(bb&&w)w.after(bb)}
  {const wb=B('work');if(wb){nav.appendChild(wb);wb.style.display='none'}}
  const sync=()=>{const cur=nav.querySelector('button[data-t].on')?.dataset.t;G.forEach((g,i)=>gb[i].classList.toggle('on',g.items.some(([t])=>t===cur)))};
  nav.querySelectorAll('button[data-t]').forEach(b=>b.addEventListener('click',()=>setTimeout(sync,0)));
@@ -4833,6 +4834,65 @@ if(DB){DB.hidden=false;DB.onclick=async()=>{if(!CUR||!CUR.id)return toastS('먼�
 #t-adq .aqm{display:flex;gap:8px;align-items:center;justify-content:space-between;margin-top:6px}#t-adq .mc .l1 input{margin:0}
 @media(max-width:1180px){#t-adq .aqw table{font-size:12.5px}#t-adq .aqw th,#t-adq .aqw td{padding:3px}#t-adq .aqw .b{padding:3px 6px}}
 </style>
+<script type="text/plain" id="blogplan-src"><!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>호반J부동산 블로그 운영안</title>
+<meta name="claude:search" content="용산 지역 부동산 블로그의 검색 노출 글과 주제를 분석하고, 매물 소개 대신 비교·안내 글을 쓰는 네이버블로그와 공부 일지로 쓰는 티스토리의 4주 계획, 글 틀, 점검 기준을 정리한 읽기용 문서입니다."><style>
+:root{--o:#EB6100;--ink:#1c1b1a;--sub:#66615c;--line:#e8e3de;--soft:#fff6ef;--bg:#fff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 -apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;word-break:keep-all}
+main{max-width:880px;margin:0 auto;padding:36px 20px 72px}
+h1{font-size:28px;line-height:1.35;margin:0 0 6px}h2{font-size:21px;margin:48px 0 12px;padding-bottom:8px;border-bottom:2px solid var(--o)}h3{font-size:17px;margin:28px 0 8px}
+.meta{color:var(--sub);font-size:14px;margin:0}
+.key{background:var(--soft);border-left:4px solid var(--o);padding:14px 18px;margin:22px 0;border-radius:4px}
+.key p{margin:4px 0}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}nav a{border:1px solid var(--line);border-radius:20px;padding:4px 14px;font-size:14px;color:var(--ink);text-decoration:none}
+a{color:#a84600}
+table{width:100%;border-collapse:collapse;font-size:14.5px;margin:8px 0}th{text-align:left;background:#faf8f6;font-weight:600}th,td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+.note{font-size:14px;color:var(--sub)}
+ol,ul{padding-left:22px;margin:8px 0}
+.tmpl{border:1px solid var(--line);border-radius:8px;padding:6px 18px 14px;margin:14px 0}
+.title{background:#faf8f6;border-radius:4px;padding:8px 12px;margin:6px 0;font-weight:600;font-size:15px}
+@media(max-width:620px){thead{display:none}table,tbody,tr,td{display:block;width:100%}tr{border:1px solid var(--line);border-radius:8px;margin:10px 0;padding:4px 0}td{border:0;padding:3px 12px}td:before{content:attr(data-l)" · ";color:var(--sub);font-size:12.5px}}
+</style></head><body><main>
+<h1>호반J부동산 블로그 운영안</h1>
+<p class="meta">네이버블로그 · 티스토리 | 2026년 12월 11일 조사 | 시험 기간 12/14~1/8</p>
+<div class="key">
+<p><b>매물 소개 글은 쓰지 않습니다.</b> 네이버는 손님이 궁금해하는 비교·안내 글, 티스토리는 내 이름으로 쌓는 용산 공부 일지로 씁니다.</p>
+<p><b>네이버는 주 1편, 티스토리는 월 2편</b>으로 4주 해 보고 정합니다.</p>
+<p><b>감수할 점:</b> 검색에 걸린 중개업소 글은 매물 글이 많았습니다. 문의가 바로 늘지 않을 수 있습니다.</p>
+</div>
+<nav><a href="#a">검색에 걸린 글</a><a href="#b">블로그별 주제</a><a href="#c">운영 방향</a><a href="#d">4주 일정</a><a href="#e">글 틀</a><a href="#f">규칙·점검</a></nav>
+
+<h2 id="a">1. 검색에 실제로 걸린 글</h2>
+<p>네이버 블로그 검색 8개 검색어의 상위 15위에서, 용산 중개업소 글과 "월세" 검색 상위 글을 열어 봤습니다.</p>
+<div class="tw"><table><thead><tr><th>블로그</th><th>제목</th><th>검색어와 순위</th><th>글자·사진</th></tr></thead><tbody><tr><td data-l="블로그"><a href="https://blog.naver.com/earth7129993">용산시대</a></td><td data-l="제목">용산역 중심가 래미안 오피스텔 급매</td><td data-l="검색어와 순위">신용산역 부동산 1, 용산역 부동산 1, 용산 오피스텔 부동산 1, 신용산역 오피스텔 월세 1</td><td data-l="글자·사진">1,170자 · 3장</td></tr><tr><td data-l="블로그"><a href="https://blog.naver.com/yongsan-realtycafe">용산부동산카페</a></td><td data-l="제목">[용산시티파크 오피스텔 월세] 더블 역세권 사무실 월세</td><td data-l="검색어와 순위">용산 오피스텔 월세 1, 용산 오피스텔 부동산 5</td><td data-l="글자·사진">1,383자 · 12장</td></tr><tr><td data-l="블로그"><a href="https://blog.naver.com/jkyongsan">지경부동산</a></td><td data-l="제목">용산오피스텔 투자와 매매등 분위기동향</td><td data-l="검색어와 순위">용산 오피스텔 부동산 2</td><td data-l="글자·사진">2,231자 · 15장</td></tr><tr><td data-l="블로그"><a href="https://blog.naver.com/titanrealty">리맥스 타이탄</a></td><td data-l="제목">용산 한강로 3가 하이브 사옥 옆 오피스텔 매매</td><td data-l="검색어와 순위">용산 오피스텔 부동산 3, 용산 오피스텔 월세 3</td><td data-l="글자·사진">2,008자 · 15장</td></tr><tr><td data-l="블로그"><a href="https://blog.naver.com/onesks99">아크로한남</a></td><td data-l="제목">용산 부동산 현황 총정리! 한남뉴타운 구역별 단계와 급매 2건</td><td data-l="검색어와 순위">용산 부동산 5</td><td data-l="글자·사진">1,723자 · 7장</td></tr><tr><td data-l="블로그"><a href="https://blog.naver.com/shell0907">용산타임</a></td><td data-l="제목">아스테리움 용산 오피스텔 C타입 월세 | 4억/80만원</td><td data-l="검색어와 순위">신용산역 부동산 8, 신용산역 오피스텔 월세 10</td><td data-l="글자·사진">1,356자 · 12장</td></tr><tr><td data-l="블로그"><a href="https://blog.naver.com/ysphone-7907976">YS 와이에스</a></td><td data-l="제목">◆용산상가 사무실 임대 10곳｜12~60평◆</td><td data-l="검색어와 순위">신용산역 부동산 11</td><td data-l="글자·사진">1,426자 · 4장</td></tr><tr><td data-l="블로그"><a href="https://blog.naver.com/eyes1070">용산센트럴</a></td><td data-l="제목">26년 11월 첫째 주 한강로 1가·2가 아파트 시세</td><td data-l="검색어와 순위">한강로 부동산 4</td><td data-l="글자·사진">1,441자 · 1장 · 표 4개</td></tr><tr><td data-l="블로그"><a href="https://blog.naver.com/hangangro6676">한강로부동산</a></td><td data-l="제목">래미안용산더센트럴 오피스텔 귀한 전입가능월세</td><td data-l="검색어와 순위">신용산역 오피스텔 월세 5</td><td data-l="글자·사진">597자 · 7장</td></tr></tbody></table></div><ul>
+<li>중개업소의 걸린 글 13편은 가운데값이 <b>약 1,700자, 사진 약 12장</b>이었습니다. 짧거나 사진이 적은 글도 있어 필수 조건은 아닙니다.</li>
+<li>걸린 글의 제목에는 대부분 지역이나 건물 이름과 거래 종류(매매·월세·임대·시세)가 있었습니다.</li>
+<li>여러 건을 묶은 글(사무실 10곳, 급매 2건, 단지 시세표)도 걸렸습니다.</li>
+</ul>
+<h2 id="b">2. 블로그별 주제</h2><p>각 블로그의 최근 글 제목 20개를 보고 나눴습니다.</p><div class="tw"><table><thead><tr><th>블로그</th><th>주로 쓰는 것</th><th>우리가 가져올 점</th></tr></thead><tbody><tr><td data-l="블로그">용산시대</td><td data-l="주로 쓰는 것">대부분 매물. 같은 건물 몇 곳을 반복</td><td data-l="우리가 가져올 점">건물을 정해 꾸준히 반복</td></tr><tr><td data-l="블로그">용산타임</td><td data-l="주로 쓰는 것">단지별 매물, 거래완료 표시, 실거래 분석, 가끔 맛집</td><td data-l="우리가 가져올 점">거래완료를 남겨 거래 이력으로 보여주기</td></tr><tr><td data-l="블로그">용산부동산카페</td><td data-l="주로 쓰는 것">매물에 세금·제도·외국인 안내를 섞음</td><td data-l="우리가 가져올 점">손님 질문에 답하는 글, 영어 안내</td></tr><tr><td data-l="블로그">용산센트럴</td><td data-l="주로 쓰는 것">동네를 돌아가며 주간 시세표</td><td data-l="우리가 가져올 점">같은 형식의 시세표 정기 발행</td></tr><tr><td data-l="블로그">아크로한남</td><td data-l="주로 쓰는 것">한남뉴타운 한 가지. 매물 비교와 질문형 제목</td><td data-l="우리가 가져올 점">한 분야를 깊게, 비교로 보여주기</td></tr><tr><td data-l="블로그">YS 와이에스</td><td data-l="주로 쓰는 것">센트럴파크 매물 반복, 상가·사무실 묶음</td><td data-l="우리가 가져올 점">매물 묶음이라 가져오지 않음</td></tr><tr><td data-l="블로그">용산리치</td><td data-l="주로 쓰는 것">매물과 등기부·잔금 서류 같은 안내</td><td data-l="우리가 가져올 점">계약 실무 안내</td></tr><tr><td data-l="블로그">행복부동산</td><td data-l="주로 쓰는 것">임대 매물과 재개발 빌라</td><td data-l="우리가 가져올 점">건물 번호를 붙인 매물 정리</td></tr><tr><td data-l="블로그">지경부동산</td><td data-l="주로 쓰는 것">서초·여의도까지 넓게, 분위기 분석</td><td data-l="우리가 가져올 점">따라 하지 않음 (범위가 넓음)</td></tr><tr><td data-l="블로그">리맥스 타이탄</td><td data-l="주로 쓰는 것">마포·상암·강남 상가와 사옥</td><td data-l="우리가 가져올 점">따라 하지 않음 (지역이 다름)</td></tr></tbody></table></div><h3>유명·참고 블로그 10곳</h3><p>중개업소가 아닌 곳이 섞여 있어, 우리에게 맞는 것만 골랐습니다.</p><div class="tw"><table><thead><tr><th>블로그</th><th>글에서 확인한 내용</th><th>우리가 가져올 점</th></tr></thead><tbody><tr><td data-l="블로그"><a href="https://blog.naver.com/ppassong">빠숑</a></td><td data-l="글에서 확인한 내용">질문과 답, 끝에 요약 목록</td><td data-l="우리가 가져올 점">질문과 답, 요약</td></tr><tr><td data-l="블로그"><a href="https://blog.naver.com/a-cute-bear">아기곰</a></td><td data-l="글에서 확인한 내용">통계로 풀어 쓴 긴 해설</td><td data-l="우리가 가져올 점">가져오지 않음 (분량·통계 중심)</td></tr><tr><td data-l="블로그"><a href="https://blog.naver.com/core_tumi">투미부동산</a></td><td data-l="글에서 확인한 내용">질문형 제목, 비교, 확인 목록</td><td data-l="우리가 가져올 점">비교표와 확인 목록</td></tr><tr><td data-l="블로그"><a href="https://blog.naver.com/asclepina">붇옹산</a></td><td data-l="글에서 확인한 내용">카페 추천글을 날짜별로 모은 목록과 개인 일상 글</td><td data-l="우리가 가져올 점">가져오지 않음</td></tr><tr><td data-l="블로그"><a href="https://blog.naver.com/biboi99">렘군</a></td><td data-l="글에서 확인한 내용">최근 본 3편은 사주 프로그램, 독서모임. 그 전 제목에는 부동산 도구·수업</td><td data-l="우리가 가져올 점">가져오지 않음</td></tr><tr><td data-l="블로그"><a href="https://blog.naver.com/jun11177">김준영</a></td><td data-l="글에서 확인한 내용">강연 안내와 긴 시장 분석. 분석 글은 "결론부터 말씀드리면"으로 답을 먼저 제시</td><td data-l="우리가 가져올 점">결론 먼저. 집값 전망은 하지 않음</td></tr><tr><td data-l="블로그">THE부동산 (티스토리)</td><td data-l="글에서 확인한 내용">강남·성수 고급주택 매물. 첫 문단 소개, 매물 정보 목록(번호·가격·면적·층·방향·주차·승인일·입주일), 번호 붙인 장점, 중개사 정보 순서</td><td data-l="우리가 가져올 점">매물 글의 정보 목록 순서</td></tr><tr><td data-l="블로그">호대표 (티스토리)</td><td data-l="글에서 확인한 내용">첫 문장에 답, 목차, 비교표, 끝에 기준일과 출처 링크, 카카오톡 상담</td><td data-l="우리가 가져올 점">안내 글에 기준일·출처 표시</td></tr><tr><td data-l="블로그">국세청 출신 세무 (티스토리)</td><td data-l="글에서 확인한 내용">질문으로 시작해 절차를 순서대로 설명, 4,000~8,000자, 끝에 세무사 안내</td><td data-l="우리가 가져올 점">절차 순서 설명. 분량은 따라 하지 않음</td></tr><tr><td data-l="블로그">재테크신의성실 (티스토리)</td><td data-l="글에서 확인한 내용">전국의 토지·상가 매물, 긴 제목과 투자 권유 문구</td><td data-l="우리가 가져올 점">가져오지 않음</td></tr></tbody></table></div><p class="note">티스토리 4곳 가운데 용산 중개업소는 없습니다. "유명한 곳"이라는 평가는 따로 검증하지 않았습니다.</p>
+<h2 id="c">3. 운영 방향</h2>
+<h3>주로 볼 건물</h3><p>래미안용산더센트럴, 용산푸르지오써밋, 호반써밋에이디션, 용산센트럴파크, 용산시티파크. 여기에 한강로 상가·사무실을 더합니다.</p><div class="tw"><table><thead><tr><th>구분</th><th>네이버블로그</th><th>티스토리</th></tr></thead><tbody><tr><td data-l="구분">역할</td><td data-l="네이버블로그">손님 질문에 답하는 글</td><td data-l="티스토리">나의 용산 노트 (공부 일지)</td></tr><tr><td data-l="구분">횟수</td><td data-l="네이버블로그">주 1편 (수)</td><td data-l="티스토리">월 2편 (격주 화)</td></tr><tr><td data-l="구분">주제</td><td data-l="네이버블로그">비교, 계약 전 확인, 관리비</td><td data-l="티스토리">월세·전세 흐름, 단지 비교, 계약하면서 알게 된 것</td></tr><tr><td data-l="구분">쓰는 사람</td><td data-l="네이버블로그">대표님과 함께 쓰는 블로그 안의 실장 카테고리</td><td data-l="티스토리">실장 개인 기록</td></tr><tr><td data-l="구분">원칙</td><td data-l="네이버블로그">두 곳에 같은 글을 복사하지 않음</td><td data-l="티스토리">검색 효과는 미확인. 모르는 것은 모른다고 적음</td></tr></tbody></table></div><h3>대표님과 함께 쓰는 네이버블로그</h3><ul>
+<li>대표님 글은 그대로 두고 실장 카테고리를 따로 만듭니다.</li>
+<li>제목 형식, 글씨체, 첫머리, 마무리를 하나로 정해 씁니다.</li>
+<li>블로그 방향에 관한 일이라 시작 전에 대표님께 말씀드립니다.</li></ul><div class="tw"><table><thead><tr><th>담당</th><th>할 일</th></tr></thead><tbody><tr><td data-l="담당">실장님</td><td data-l="할 일">주제 확인, "현장에서 본 이유" 적기, 확인 후 발행</td></tr><tr><td data-l="담당">Claude</td><td data-l="할 일">실거래 확인과 표·그래프, 초안, 호수·개인정보 걸러내기, 요청 시 순위 확인</td></tr></tbody></table></div><h2 id="d">4. 4주 일정</h2><div class="tw"><table><thead><tr><th>주</th><th>네이버블로그 (수)</th><th>티스토리 (화)</th></tr></thead><tbody><tr><td data-l="주">12/14</td><td data-l="네이버블로그 (수)">신용산역 오피스텔 월세, 3곳 비교하면</td><td data-l="티스토리 (화)">12/15 래미안용산더센트럴 월세, 최근 1년은 어떻게 움직였나</td></tr><tr><td data-l="주">12/21</td><td data-l="네이버블로그 (수)">용산 오피스텔 관리비에는 무엇이 들어갈까</td><td data-l="티스토리 (화)">쉼</td></tr><tr><td data-l="주">12/28</td><td data-l="네이버블로그 (수)">오피스텔 월세 계약 전에 확인할 것</td><td data-l="티스토리 (화)">12/29 용산푸르지오써밋 월세, 래미안과 무엇이 다를까</td></tr><tr><td data-l="주">1/4</td><td data-l="네이버블로그 (수)">한강로 사무실 구할 때 확인할 것</td><td data-l="티스토리 (화)">쉼</td></tr></tbody></table></div><p class="note">비교와 흐름 글은 실거래 자료로 씁니다. 건물별 거래 건수가 충분한지는 아직 확인하지 않았고, 적으면 건수를 밝히거나 주제를 바꿉니다.</p>
+<h2 id="e">5. 글 틀</h2>
+<div class="tmpl"><h3>티스토리: 용산 노트</h3><div class="title">래미안용산더센트럴 월세, 최근 1년은 어떻게 움직였나</div>
+<ol><li>궁금했던 것 (결론 두 줄)</li><li>찾아본 숫자: 표나 그래프 1개, 거래 건수</li><li>내 생각: 현장에서 본 이유</li><li>아직 모르는 것</li><li>기준일과 출처 링크</li></ol></div>
+<div class="tmpl"><h3>네이버: 비교 글</h3><div class="title">신용산역 오피스텔 월세 비교 | 12월 셋째 주, 3곳</div>
+<ol><li>결론 두 줄 (실거래에서 보인 차이)</li><li>표: 건물, 면적, 보증금/월세, 관리비, 기준일 (끝에 확인한 출처)</li><li>건물마다 장단점 세 줄</li><li>어떤 분께 어디가 맞는지</li></ol></div>
+<div class="tmpl"><h3>네이버: 안내 글</h3><div class="title">용산 오피스텔 관리비에는 무엇이 들어갈까</div>
+<ol><li>첫 세 줄에 답</li><li>소제목 4개</li><li>표 1개</li><li>상담에서 자주 받는 질문 (개인을 알 수 있는 내용은 제외)</li><li>확인 기준일과 출처 링크</li><li>사무소 정보</li></ol></div>
+<h2 id="f">6. 규칙과 점검</h2>
+<h3>반드시 지킬 것</h3><ul>
+<li>네이버 글의 사무소 정보: 명칭, 소재지, 연락처, 등록번호, 개업공인중개사 성명</li>
+<li>우리 매물을 언급하게 되면 매물 표시사항도 필요: 소재지, 가격(단일가), 거래형태, 면적, 종류, 총층수, 입주가능일, 방·욕실 수, 사용승인일 (<a href="https://www.guro.go.kr/www/contents.do?key=4498">구로구청 안내</a>)</li>
+<li>주차·관리비·방향 표시 의무는 첫 발행 전에 원문 확인</li>
+<li>호수, 소유자·임차인 정보는 쓰지 않음</li>
+<li>시세 글에는 기준일을 적음</li>
+<li>거래가 적으면 올랐다·내렸다고 단정하지 않고, 가격 전망은 쓰지 않음</li>
+<li>해제된 거래는 빼고, 최근 달은 신고가 더 들어올 수 있다고 적음</li></ul>
+<h3>점검</h3><div class="tw"><table><thead><tr><th>언제</th><th>무엇을</th><th>판단</th></tr></thead><tbody><tr><td data-l="언제">매주 금</td><td data-l="무엇을">발행 편수, 방문자, 유입 검색어</td><td data-l="판단">밀리면 편수를 늘리지 말고 날짜를 조정</td></tr><tr><td data-l="언제">1/8</td><td data-l="무엇을">"신용산역 오피스텔 월세", "용산 오피스텔 관리비" 순위와 문의 수</td><td data-l="판단">걸린 글 형식을 늘리고 안 걸린 형식은 줄임</td></tr><tr><td data-l="언제">2/5</td><td data-l="무엇을">티스토리 검색 유입</td><td data-l="판단">거의 없어도 일지로 계속 쓸지 실장님이 결정</td></tr></tbody></table></div><p>문의 전화에는 어디서 봤는지 묻고 상담일지에 "블로그"라고 남깁니다.</p>
+<h3>이 분석의 한계</h3><p class="note">하루치 로그아웃 검색 결과라 순위는 달라질 수 있습니다. 순위가 오른 원인은 확인할 수 없고, "건물 이름 반복"은 관찰에서 나온 추정입니다. 중개업소 주제 분류는 제목을 보고 했습니다. 유명·참고 블로그는 블로그마다 2~3편만 읽었고, 긴 글은 앞·중간·끝 일부를 봤습니다.</p>
+</main></body></html></script>
 <script>
 // ---- 블로그·홈페이지 방문 현황 (클라우드 전용, 박윤진 실장 본인만) — cloud/site_hits.sql ----
 (function(){
@@ -4842,16 +4902,25 @@ if(!window.SB_URL||typeof sb==='undefined'){NAV.remove();return}
 const OWNER='86a0cb0a-8cb5-4f10-bbd2-b6f5d291c188';
 const toastS=m=>typeof toast==='function'?toast(m):alert(m);
 const E=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-let RANGE=30,HITS=[],POSTS=[],LOADED=false,ERR='';
+let SUB='st',RANGE=30,HITS=[],POSTS=[],LOADED=false,ERR='';
 const kstB=d=>new Date(d.getTime()+9*36e5).toISOString().slice(0,10);
 const PNM={'/':'홈','/listings.html':'매물 보기','/info.html':'안내','/client.html':'손님 페이지','/c/':'명함 페이지'};
-(async()=>{try{const u=(await sb.auth.getUser()).data.user;if(u&&u.id===OWNER)NAV.hidden=false;else NAV.remove()}catch(e){NAV.remove()}})();
+(async()=>{try{const u=(await sb.auth.getUser()).data.user;let ok=!!(u&&u.id===OWNER);if(!ok){const r=await sb.rpc('is_boss');ok=r.data===true}if(ok)NAV.hidden=false;else NAV.remove()}catch(e){NAV.remove()}})();
 async function load(){ERR='';
  const since=kstB(new Date(Date.now()-90*864e5));
  const [h,p]=await Promise.all([sb.from('site_hits').select('*').gte('day',since).limit(5000),sb.from('blog_posts').select('*').order('posted',{ascending:false,nullsFirst:false}).limit(300)]);
  if(h.error||p.error)ERR=(h.error||p.error).message;HITS=h.data||[];POSTS=p.data||[];LOADED=true}
 const sum=(rows,k)=>rows.reduce((a,r)=>a+(+r[k]||0),0);
+
+const subBar=()=>`<div class="bgsub">${[['st','📊 현황'],['plan','🗺 운영안(큰 그림)']].map(([k,l])=>`<button type="button" class="b${k===SUB?' on':''}" data-sub="${k}">${l}</button>`).join('')}</div>`;
+function drawPlan(){
+ T.innerHTML=`<style>#t-blog .bgsub{display:flex;gap:6px;margin:4px 0 10px}#t-blog .bgsub .b.on{background:#EB6100;color:#fff;border-color:#EB6100}#t-blog .bgbox{background:#fff6ef;border-left:4px solid #EB6100;border-radius:4px;padding:10px 16px;margin:0 0 10px;font-size:14px;line-height:1.7}#t-blog iframe.bgpl{width:100%;height:calc(100vh - 260px);min-height:480px;border:1px solid #dfe3ea;border-radius:10px;background:#fff}</style>
+ <div class="bgw">${subBar()}<div class="bgbox"><b>12/12 확정 일정</b> · 네이버 화요일 오전 10시(12/16·12/23·12/30·1/6) · 티스토리 목요일 저녁 8시(12/17 래미안 월세·1/7) · 말투 '~다' · 네이버 첫 글 = 만기 3개월 전 세입자가 할 일<br><span class="mut">아래 운영안은 12/11 조사 기준이에요. 위 확정 일정이 먼저예요. 매물 소개 글은 쓰지 않아요.</span></div>
+ <iframe class="bgpl" id="bg-pl" title="블로그 운영안"></iframe></div>`;
+ T.querySelector('#bg-pl').srcdoc=document.getElementById('blogplan-src').textContent;
+ T.querySelectorAll('[data-sub]').forEach(b=>b.onclick=()=>{SUB=b.dataset.sub;draw()})}
 function draw(){
+ if(SUB==='plan')return drawPlan();
  const today=kstB(new Date()),from=n=>kstB(new Date(Date.now()-(n-1)*864e5));
  const inR=n=>HITS.filter(r=>r.day>=from(n));
  const kp=(l,rows)=>`<div class="bgk"><small>${l}</small><b>${sum(rows,'visitors').toLocaleString()}</b><span>방문자 · 조회 ${sum(rows,'views').toLocaleString()}</span></div>`;
@@ -4865,7 +4934,7 @@ function draw(){
  const blogIn=grp('src').find(([k])=>k==='블로그');
  const posts=POSTS.map(p=>`<tr data-id="${p.id}"><td>${E(p.platform)}</td><td>${E(p.posted||'')}</td><td>${p.url?`<a href="${E(p.url)}" target="_blank" rel="noopener">${E(p.title)}</a>`:E(p.title)}</td><td class="bgn" data-f="views">${p.views??'-'}</td><td class="bgn" data-f="likes">${p.likes??'-'}</td><td class="bgn" data-f="comments">${p.comments??'-'}</td><td class="mut">${E(p.memo||'')}</td><td><button class="b" data-del>삭제</button></td></tr>`).join('');
  T.innerHTML=`<style>#t-blog .bgw{max-width:980px}#t-blog .bgks{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0}#t-blog .bgk{background:#fff;border:1px solid #dfe3ea;border-radius:12px;padding:10px 16px;min-width:150px}#t-blog .bgk small{display:block;color:#6b7280}#t-blog .bgk b{font-size:26px}#t-blog .bgk span{font-size:12.5px;color:#6b7280}#t-blog .bgc{display:flex;gap:2px;align-items:flex-end;height:120px;background:#fff;border:1px solid #dfe3ea;border-radius:12px;padding:10px 8px 4px}#t-blog .bgb{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;min-width:0}#t-blog .bgb i{display:block;width:100%;max-width:18px;background:#EB6100;border-radius:3px 3px 0 0;min-height:1px}#t-blog .bgb small{font-size:9px;color:#9aa1ac}#t-blog .bgg{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin:12px 0}#t-blog .bgg>div{background:#fff;border:1px solid #dfe3ea;border-radius:12px;padding:10px 14px}#t-blog h4{margin:0 0 6px}#t-blog table.bgt,#t-blog table.bgp{width:100%;border-collapse:collapse;font-size:13.5px}#t-blog .bgt td:nth-child(n+2){text-align:right;width:60px}#t-blog .bgp th,#t-blog .bgp td{padding:5px 6px;border-bottom:1px solid #eef0f4;text-align:left}#t-blog .bgn{cursor:pointer;text-align:right;color:#0f4c81}#t-blog .bgf{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}#t-blog .bgf input,#t-blog .bgf select{padding:5px 7px}</style>
- <div class="bgw"><div class="bar"><b>홈페이지 방문</b> <span class="mut">나만 보임 · 이름·연락처는 저장하지 않고 날짜·페이지·유입처별 숫자만 세요</span> <span style="flex:1"></span>${[7,30,90].map(n=>`<button class="b${n===RANGE?' on':''}" data-r="${n}">${n}일</button>`).join('')} <button class="b" data-ref>새로고침</button></div>
+ <div class="bgw">${subBar()}<div class="bar"><b>홈페이지 방문</b> <span class="mut">나만 보임 · 이름·연락처는 저장하지 않고 날짜·페이지·유입처별 숫자만 세요</span> <span style="flex:1"></span>${[7,30,90].map(n=>`<button class="b${n===RANGE?' on':''}" data-r="${n}">${n}일</button>`).join('')} <button class="b" data-ref>새로고침</button></div>
  ${ERR?`<div style="color:#c0392b">불러오지 못했어요: ${E(ERR)} (cloud/site_hits.sql 실행 확인)</div>`:''}
  <div class="bgks">${kp('오늘',HITS.filter(r=>r.day===today))}${kp('최근 7일',inR(7))}${kp('최근 30일',inR(30))}${kp('블로그에서 온 방문(최근 '+RANGE+'일)',blogIn?[{visitors:blogIn[1].v,views:blogIn[1].w}]:[])}</div>
  <div class="bgc">${bars}</div>
@@ -4874,6 +4943,7 @@ function draw(){
  <h3 style="margin-top:20px">블로그 글 기록</h3><div class="mut" style="font-size:12.5px">네이버·티스토리는 방문 수를 밖에서 읽어 올 수 없어서, 글을 올리고 며칠 뒤 블로그 통계의 조회수를 숫자 칸을 눌러 적어 두는 방식이에요.</div>
  <div class="bgf"><select id="bg-pf"><option>네이버</option><option>티스토리</option></select><input type="date" id="bg-dt" value="${today}"><input id="bg-ti" placeholder="글 제목" style="flex:1;min-width:200px"><input id="bg-ur" placeholder="글 주소(선택)" style="width:220px"><button class="b on" id="bg-add">추가</button></div>
  <table class="bgp"><tr><th>구분</th><th>발행일</th><th>제목</th><th>조회</th><th>공감</th><th>댓글</th><th>메모</th><th></th></tr>${posts||'<tr><td colspan="8" class="mut">아직 기록한 글이 없어요</td></tr>'}</table></div>`;
+ T.querySelectorAll('[data-sub]').forEach(b=>b.onclick=()=>{SUB=b.dataset.sub;draw()});
  T.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{RANGE=+b.dataset.r;draw()});
  T.querySelector('[data-ref]').onclick=async()=>{await load();draw()};
  T.querySelector('#bg-add').onclick=async()=>{const ti=T.querySelector('#bg-ti').value.trim();if(!ti)return toastS('제목을 적어 주세요');
