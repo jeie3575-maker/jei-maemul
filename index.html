@@ -955,7 +955,7 @@ async function api(u, o = {}) {
   }
 }
 </script>
-<style>#tabs button[data-t=io],#tg{display:none}</style><meta name="jei-build" content="1797059628"></head><body>
+<style>#tabs button[data-t=io],#tg{display:none}</style><meta name="jei-build" content="1797060694"></head><body>
 <style>
 /* 11/27 디자인 5번(주황) — 아래는 주간모드, 야간모드는 맨 끝 theme 스크립트가 이 색들을 어둡게 바꿔 줌 */
 :root{--navy:#231916;--gold:#E4742C;--gold2:#B4541A;--acc:#B4541A;--bg:#f8f5f3;--line:#e9e0da}
@@ -1006,7 +1006,7 @@ main input:not([type=checkbox]):not([type=radio]),main select,main textarea{max-
 
 }</style>
 <header><b id="home-t" style="cursor:pointer" title="메인(매물장)으로">제이부동산 매물장</b><input id="pl-top" placeholder="이름·전화·단지·메모 통합조회" title="이름·전화번호·단지·메모 등 아무거나 + Enter: 매물장·손님상담일지·문자·협력업체 전체 검색"><nav id="tabs">
-<button data-t="sise">시세</button><button data-t="today" class="on">오늘</button><button data-t="list">매물장</button><button data-t="call">전화 목록</button><button data-t="cs">손님상담일지</button><button data-t="fee">수수료</button><button data-t="adq">광고</button><button data-t="cal">달력</button><button data-t="work">내 근무</button><button data-t="brief">정책·뉴스</button><button data-t="recon">네이버 광고 대조</button><button data-t="manki">만기 알림</button><button data-t="io">백업</button></nav>
+<button data-t="sise">시세</button><button data-t="today" class="on">오늘</button><button data-t="list">매물장</button><button data-t="call">전화 목록</button><button data-t="cs">손님상담일지</button><button data-t="fee">수수료</button><button data-t="adq">광고</button><button data-t="cal">달력</button><button data-t="work">내 근무</button><button data-t="brief">정책·뉴스</button><button data-t="blog" hidden>블로그·방문</button><button data-t="recon">네이버 광고 대조</button><button data-t="manki">만기 알림</button><button data-t="io">백업</button></nav>
 <span class="sp"></span><small id="info"></small><button class="fsb" id="fs-" title="글씨 작게">가−</button><button class="fsb" id="fs0" title="글씨 크기 원래대로">원본보기</button><button class="fsb" id="fs+" title="글씨 크게">가+</button><button id="refresh" title="최신 내용 다시 불러오기">새로고침</button><button type="button" id="theme-b" title="주간·야간 화면 바꾸기"></button><span id="who-b" hidden></span></header>
 <main>
 <section id="t-today"></section>
@@ -1039,6 +1039,7 @@ main input:not([type=checkbox]):not([type=radio]),main select,main textarea{max-
 <section id="t-work" hidden></section>
 <section id="t-fee" hidden></section>
 <section id="t-adq" hidden></section>
+<section id="t-blog" hidden></section>
 <section id="t-recon" hidden><div class="bar"><span id="recon-info" class="mut"></span><button class="b" id="recon-reload">새로고침</button></div>
  <div class="bar" id="recon-catbar" style="margin-bottom:8px"></div><div class="chips" id="recon-danji" style="margin-bottom:8px"></div><div class="chips" id="recon-kind" style="margin-bottom:8px"></div><div class="chips" id="recon-cats" style="margin-bottom:10px"></div><div id="recon"></div></section>
 <section id="t-cal" hidden><div class="bar"><span class="mut">호반제이 구글 캘린더 (앱에서 바로 추가·수정·삭제)</span><a class="b" id="cal-open" target="_blank" rel="noopener" href="https://calendar.google.com/calendar/u/0/r?cid=e3623f5aed2ef4d6314f6135a5b7607fc9962ea23b3df7148b8fb809bfdf979e@group.calendar.google.com">새 창에서 열기</a></div><div id="cal-box"></div></section>
@@ -4828,4 +4829,57 @@ if(DB){DB.hidden=false;DB.onclick=async()=>{if(!CUR||!CUR.id)return toastS('먼�
 #t-adq .aqm{display:flex;gap:8px;align-items:center;justify-content:space-between;margin-top:6px}#t-adq .mc .l1 input{margin:0}
 @media(max-width:1180px){#t-adq .aqw table{font-size:12.5px}#t-adq .aqw th,#t-adq .aqw td{padding:3px}#t-adq .aqw .b{padding:3px 6px}}
 </style>
+<script>
+// ---- 블로그·홈페이지 방문 현황 (클라우드 전용, 박윤진 실장 본인만) — cloud/site_hits.sql ----
+(function(){
+const NAV=document.querySelector('#tabs [data-t="blog"]'),T=document.getElementById('t-blog');
+if(!NAV||!T)return;
+if(!window.SB_URL||typeof sb==='undefined'){NAV.remove();return}
+const OWNER='86a0cb0a-8cb5-4f10-bbd2-b6f5d291c188';
+const toastS=m=>typeof toast==='function'?toast(m):alert(m);
+const E=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let RANGE=30,HITS=[],POSTS=[],LOADED=false,ERR='';
+const kstB=d=>new Date(d.getTime()+9*36e5).toISOString().slice(0,10);
+const PNM={'/':'홈','/listings.html':'매물 보기','/info.html':'안내','/client.html':'손님 페이지','/c/':'명함 페이지'};
+(async()=>{try{const u=(await sb.auth.getUser()).data.user;if(u&&u.id===OWNER)NAV.hidden=false;else NAV.remove()}catch(e){NAV.remove()}})();
+async function load(){ERR='';
+ const since=kstB(new Date(Date.now()-90*864e5));
+ const [h,p]=await Promise.all([sb.from('site_hits').select('*').gte('day',since).limit(5000),sb.from('blog_posts').select('*').order('posted',{ascending:false,nullsFirst:false}).limit(300)]);
+ if(h.error||p.error)ERR=(h.error||p.error).message;HITS=h.data||[];POSTS=p.data||[];LOADED=true}
+const sum=(rows,k)=>rows.reduce((a,r)=>a+(+r[k]||0),0);
+function draw(){
+ const today=kstB(new Date()),from=n=>kstB(new Date(Date.now()-(n-1)*864e5));
+ const inR=n=>HITS.filter(r=>r.day>=from(n));
+ const kp=(l,rows)=>`<div class="bgk"><small>${l}</small><b>${sum(rows,'visitors').toLocaleString()}</b><span>방문자 · 조회 ${sum(rows,'views').toLocaleString()}</span></div>`;
+ const days=[];for(let i=RANGE-1;i>=0;i--)days.push(from(i+1));
+ const byDay={};HITS.forEach(r=>{const o=byDay[r.day]||(byDay[r.day]={v:0,w:0});o.v+=r.visitors;o.w+=r.views});
+ const mx=Math.max(1,...days.map(d=>(byDay[d]||{v:0}).v));
+ const bars=days.map(d=>{const o=byDay[d]||{v:0,w:0};return `<div class="bgb" title="${d} · 방문자 ${o.v} · 조회 ${o.w}"><i style="height:${Math.round(o.v/mx*100)}%"></i><small>${d.slice(8)}</small></div>`}).join('');
+ const rr=inR(RANGE);
+ const grp=(key,map)=>{const m={};rr.forEach(r=>{const k=map?map(r[key]):r[key];const o=m[k]||(m[k]={v:0,w:0});o.v+=r.visitors;o.w+=r.views});return Object.entries(m).sort((a,b)=>b[1].v-a[1].v||b[1].w-a[1].w)};
+ const tbl=(rows)=>rows.length?`<table class="bgt">${rows.map(([k,o])=>`<tr><td>${E(k)}</td><td>${o.v}</td><td class="mut">${o.w}</td></tr>`).join('')}</table>`:'<div class="mut">아직 기록이 없어요</div>';
+ const blogIn=grp('src').find(([k])=>k==='블로그');
+ const posts=POSTS.map(p=>`<tr data-id="${p.id}"><td>${E(p.platform)}</td><td>${E(p.posted||'')}</td><td>${p.url?`<a href="${E(p.url)}" target="_blank" rel="noopener">${E(p.title)}</a>`:E(p.title)}</td><td class="bgn" data-f="views">${p.views??'-'}</td><td class="bgn" data-f="likes">${p.likes??'-'}</td><td class="bgn" data-f="comments">${p.comments??'-'}</td><td class="mut">${E(p.memo||'')}</td><td><button class="b" data-del>삭제</button></td></tr>`).join('');
+ T.innerHTML=`<style>#t-blog .bgw{max-width:980px}#t-blog .bgks{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0}#t-blog .bgk{background:#fff;border:1px solid #dfe3ea;border-radius:12px;padding:10px 16px;min-width:150px}#t-blog .bgk small{display:block;color:#6b7280}#t-blog .bgk b{font-size:26px}#t-blog .bgk span{font-size:12.5px;color:#6b7280}#t-blog .bgc{display:flex;gap:2px;align-items:flex-end;height:120px;background:#fff;border:1px solid #dfe3ea;border-radius:12px;padding:10px 8px 4px}#t-blog .bgb{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;min-width:0}#t-blog .bgb i{display:block;width:100%;max-width:18px;background:#EB6100;border-radius:3px 3px 0 0;min-height:1px}#t-blog .bgb small{font-size:9px;color:#9aa1ac}#t-blog .bgg{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin:12px 0}#t-blog .bgg>div{background:#fff;border:1px solid #dfe3ea;border-radius:12px;padding:10px 14px}#t-blog h4{margin:0 0 6px}#t-blog table.bgt,#t-blog table.bgp{width:100%;border-collapse:collapse;font-size:13.5px}#t-blog .bgt td:nth-child(n+2){text-align:right;width:60px}#t-blog .bgp th,#t-blog .bgp td{padding:5px 6px;border-bottom:1px solid #eef0f4;text-align:left}#t-blog .bgn{cursor:pointer;text-align:right;color:#0f4c81}#t-blog .bgf{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}#t-blog .bgf input,#t-blog .bgf select{padding:5px 7px}</style>
+ <div class="bgw"><div class="bar"><b>홈페이지 방문</b> <span class="mut">나만 보임 · 이름·연락처는 저장하지 않고 날짜·페이지·유입처별 숫자만 세요</span> <span style="flex:1"></span>${[7,30,90].map(n=>`<button class="b${n===RANGE?' on':''}" data-r="${n}">${n}일</button>`).join('')} <button class="b" data-ref>새로고침</button></div>
+ ${ERR?`<div style="color:#c0392b">불러오지 못했어요: ${E(ERR)} (cloud/site_hits.sql 실행 확인)</div>`:''}
+ <div class="bgks">${kp('오늘',HITS.filter(r=>r.day===today))}${kp('최근 7일',inR(7))}${kp('최근 30일',inR(30))}${kp('블로그에서 온 방문(최근 '+RANGE+'일)',blogIn?[{visitors:blogIn[1].v,views:blogIn[1].w}]:[])}</div>
+ <div class="bgc">${bars}</div>
+ <div class="bgg"><div><h4>페이지별 (${RANGE}일)</h4>${tbl(grp('path',p=>PNM[p]||p))}</div><div><h4>어디서 왔나 (${RANGE}일)</h4>${tbl(grp('src'))}</div></div>
+ <div class="mut" style="font-size:12.5px">방문자 = 그날 처음 연 브라우저 수(같은 기기는 하루 1명). 내 기기는 <b>https://jeie-realty.github.io/?me=1</b> 로 한 번 열면 그 기기부터 집계에서 빠져요(휴대폰·맥 각각 1번). 집계는 12/12 오후부터 시작이에요.</div>
+ <h3 style="margin-top:20px">블로그 글 기록</h3><div class="mut" style="font-size:12.5px">네이버·티스토리는 방문 수를 밖에서 읽어 올 수 없어서, 글을 올리고 며칠 뒤 블로그 통계의 조회수를 숫자 칸을 눌러 적어 두는 방식이에요.</div>
+ <div class="bgf"><select id="bg-pf"><option>네이버</option><option>티스토리</option></select><input type="date" id="bg-dt" value="${today}"><input id="bg-ti" placeholder="글 제목" style="flex:1;min-width:200px"><input id="bg-ur" placeholder="글 주소(선택)" style="width:220px"><button class="b on" id="bg-add">추가</button></div>
+ <table class="bgp"><tr><th>구분</th><th>발행일</th><th>제목</th><th>조회</th><th>공감</th><th>댓글</th><th>메모</th><th></th></tr>${posts||'<tr><td colspan="8" class="mut">아직 기록한 글이 없어요</td></tr>'}</table></div>`;
+ T.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{RANGE=+b.dataset.r;draw()});
+ T.querySelector('[data-ref]').onclick=async()=>{await load();draw()};
+ T.querySelector('#bg-add').onclick=async()=>{const ti=T.querySelector('#bg-ti').value.trim();if(!ti)return toastS('제목을 적어 주세요');
+  const r=await sb.from('blog_posts').insert({platform:T.querySelector('#bg-pf').value,posted:T.querySelector('#bg-dt').value||null,title:ti,url:T.querySelector('#bg-ur').value.trim()||null});
+  if(r.error)return toastS('저장 못 했어요: '+r.error.message);await load();draw()};
+ T.querySelectorAll('.bgn').forEach(td=>td.onclick=async()=>{const id=+td.closest('tr').dataset.id,f=td.dataset.f,v=prompt('숫자를 입력하세요 (비우면 지움)',td.textContent==='-'?'':td.textContent);if(v===null)return;
+  const n=v.trim()===''?null:parseInt(v.replace(/\D/g,''),10);const r=await sb.from('blog_posts').update({[f]:n}).eq('id',id);if(r.error)return toastS('저장 못 했어요: '+r.error.message);await load();draw()});
+ T.querySelectorAll('[data-del]').forEach(b=>b.onclick=async()=>{const tr=b.closest('tr');if(!confirm('이 글 기록을 지울까요?'))return;const r=await sb.from('blog_posts').delete().eq('id',+tr.dataset.id);if(r.error)return toastS('지우지 못했어요: '+r.error.message);await load();draw()});
+}
+NAV.addEventListener('click',async()=>{if(!LOADED){T.innerHTML='<div class="mut" style="padding:12px">불러오는 중…</div>';await load()}draw()});
+})();
+</script>
 </body></html>
