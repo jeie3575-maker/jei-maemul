@@ -955,7 +955,7 @@ async function api(u, o = {}) {
   }
 }
 </script>
-<style>#tabs button[data-t=io],#tg{display:none}</style><meta name="jei-build" content="1797056682"></head><body>
+<style>#tabs button[data-t=io],#tg{display:none}</style><meta name="jei-build" content="1797057554"></head><body>
 <style>
 /* 11/27 디자인 5번(주황) — 아래는 주간모드, 야간모드는 맨 끝 theme 스크립트가 이 색들을 어둡게 바꿔 줌 */
 :root{--navy:#231916;--gold:#E4742C;--gold2:#B4541A;--acc:#B4541A;--bg:#f8f5f3;--line:#e9e0da}
@@ -4693,16 +4693,14 @@ function taPick(id){const o=L(id);if(!o)return;let d=document.getElementById('aq
  const py=+o.pyeong||0,same=r=>String(r.dong||'')===String(o.dong||'')&&String(r.ho||'')===String(o.ho||'');
  const list=ROWS.filter(r=>r.id!==o.id&&r.category!=='휴지통'&&r.danji===o.danji&&r.ho&&isAvail(r.title)&&!same(r)).map(r=>({r,gap:Math.abs((+r.pyeong||0)-py),t:r.typ===o.typ?0:1})).sort((a,b)=>a.t-b.t||a.gap-b.gap).slice(0,30);
  d.innerHTML=`<div style="font-weight:700;margin-bottom:6px">타호실광고 · 원본 ${E(unitName(o))}${E(sizeTxt(o)?' ('+sizeTxt(o)+')':'')}</div>
- <div class="mut" style="font-size:12.5px;margin-bottom:8px">같은 단지에서 '가능'인 호실이에요(타입·면적 비슷한 순). 실제로 의뢰받았고 거래 가능한 호실만 고르세요.</div>
+ <div class="mut" style="font-size:12.5px;margin-bottom:8px">같은 단지에서 '가능'인 호실이에요(타입·면적 비슷한 순).</div>
  <div style="max-height:46vh;overflow:auto;border:1px solid #dfe3ea;border-radius:8px;padding:4px 8px">${list.length?list.map((x,i)=>`<label style="display:block;padding:3px 0"><input type="radio" name="tap" value="${i}"> <b>${E(unitName(x.r))}</b> <span class="mut">${E(sizeTxt(x.r))} · ${E(x.r.deal||'')} ${E(askPrice(x.r)||'')}</span></label>`).join(''):'<div class="mut">비슷한 가능 호실이 없어요. 아래에 직접 입력하세요.</div>'}</div>
  <div style="margin-top:8px">직접 입력: 동 <input id="ta-d" size="5" value="${E(o.dong||'')}"> 호 <input id="ta-h" size="6"></div>
- <label style="display:block;margin-top:8px"><input type="checkbox" id="ta-ok"> 이 호실을 실제로 의뢰받았고 거래 가능한 것을 확인했습니다</label>
  <div style="margin-top:10px;display:flex;gap:6px;justify-content:flex-end"><button class="b" id="ta-x">닫기</button><button class="b p" id="ta-go">타호실로 올리기</button></div>`;
  d.querySelector('#ta-x').onclick=()=>d.close();
  d.querySelector('#ta-go').onclick=async()=>{const pk=d.querySelector('input[name=tap]:checked'),h=d.querySelector('#ta-h').value.trim().replace(/호$/,'');
   let dong,ho;if(h){dong=d.querySelector('#ta-d').value.trim().replace(/동$/,'');ho=h}else if(pk){const r=list[+pk.value].r;dong=String(r.dong||'');ho=String(r.ho||'')}else return toastS('호실을 고르거나 입력해 주세요');
   if(dong===String(o.dong||'')&&ho===String(o.ho||''))return toastS('원본과 같은 호실이에요. [올리기]를 눌러 주세요');
-  if(!d.querySelector('#ta-ok').checked)return toastS('실제 의뢰·거래 가능 확인에 체크해 주세요');
   d.querySelector('#ta-go').disabled=true;
   if(await add(o.id,false,{dong,ho})){d.close();try{const t=new Date(),m=String(t.getMonth()+1).padStart(2,'0')+'/'+String(t.getDate()).padStart(2,'0');await api('/api/log',{method:'POST',body:JSON.stringify({listing_id:o.id,text:`${m} 타호실광고: ${unitName(o)} 매물로 ${unitName({danji:o.danji,dong,ho})} 광고 올림`,author:localStorage.author||''})})}catch(e){console.warn('이력 메모 실패',e)}SEL.clear();draw()}else d.querySelector('#ta-go').disabled=false};
  if(!d.open)d.showModal()}
