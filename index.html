@@ -955,7 +955,7 @@ async function api(u, o = {}) {
   }
 }
 </script>
-<style>#tabs button[data-t=io],#tg{display:none}</style><meta name="jei-build" content="1797058204"></head><body>
+<style>#tabs button[data-t=io],#tg{display:none}</style><meta name="jei-build" content="1797058406"></head><body>
 <style>
 /* 11/27 디자인 5번(주황) — 아래는 주간모드, 야간모드는 맨 끝 theme 스크립트가 이 색들을 어둡게 바꿔 줌 */
 :root{--navy:#231916;--gold:#E4742C;--gold2:#B4541A;--acc:#B4541A;--bg:#f8f5f3;--line:#e9e0da}
@@ -4767,7 +4767,7 @@ T.addEventListener('click',async e=>{const t=e.target,f=t.closest('[data-f]'),th
   if(q.status==='승인 대기'){const m=missing(txt(q),q.method);if(m.length){MISS.add(id);OPEN.set(id,true);body();T.querySelector('.aqmsg')&&T.querySelector(`[data-id="${id}"] .aqmsg`)?.scrollIntoView({block:'center',behavior:'smooth'});return toastS('먼저 채워 주세요: '+m.join(', '))}MISS.delete(id);t.disabled=true;await saveTxt(q,{status:'입력 대기'})}
   else upd([id],{status:q.status==='입력 대기'&&q.method==='전자홍보'?'서명 대기':'등록 완료'})}
  else if(t.id==='aq-more'){PG++;body()}
- else if(t.id==='aq-re'){NV.clear();open()}
+ else if(t.id==='aq-re'){NV.clear();t.disabled=true;await open();toastS('새로 불러왔어요 · 광고 목록 '+Q.length+'건, 보관 '+QA.length+'건')}
  else if(t.id==='aq-del'){if(!SEL.size)return toastS('먼저 매물을 선택하세요');if(!confirm(SEL.size+(F==='작성 대기'?'건을 후보로 되돌릴까요?':'건을 목록에서 뺄까요? (매물은 그대로 남고, 광고번호가 있는 건은 삭제하지 않고 보관해요)')))return;const r=await dropQ([...SEL]);if(r.err)toastS('빼지 못했어요: '+r.err);else if(r.keep)toastS(r.keep+'건은 지우지 않고 보관했어요');SEL.clear();open()}
  else if(t.id==='aq-slot'){const v=prompt('뱅크에서 서비스중인 공동주택 전자홍보 광고 수',SLOT.e_count??'');if(v==null)return;if(!/^\d{1,3}$/.test(v.trim()))return toastS('숫자만 넣어 주세요');const r=await sb.from('ad_slot').update({e_count:+v,at:new Date().toISOString(),by_name:await me()}).eq('id',1);if(r.error)toastS('저장하지 못했어요: '+r.error.message);open()}});
 // 매물 상세의 '광고 대기' 버튼: 저장된 매물일 때만 보임
