@@ -955,7 +955,7 @@ async function api(u, o = {}) {
   }
 }
 </script>
-<style>#tabs button[data-t=io],#tg{display:none}</style><meta name="jei-build" content="1797049244"></head><body>
+<style>#tabs button[data-t=io],#tg{display:none}</style><meta name="jei-build" content="1797049668"></head><body>
 <style>
 /* 11/27 디자인 5번(주황) — 아래는 주간모드, 야간모드는 맨 끝 theme 스크립트가 이 색들을 어둡게 바꿔 줌 */
 :root{--navy:#231916;--gold:#E4742C;--gold2:#B4541A;--acc:#B4541A;--bg:#f8f5f3;--line:#e9e0da}
@@ -4039,7 +4039,7 @@ window.jeiCall=(()=>{const PRE='☎ 답 없으면 전화',is=t=>String(t&&t.titl
    m.innerHTML=`<div style="background:#fff;color:#222;padding:16px;border-radius:12px;width:min(340px,92vw)"><div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px"><button type="button" class="b" data-pv>◀</button><b>${y}년 ${mo+1}월</b><button type="button" class="b" data-nx>▶</button></div><div style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center;font-size:12px;color:#888;margin-bottom:4px">${'일월화수목금토'.split('').map(x=>'<span>'+x+'</span>').join('')}</div><div style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px">${c}</div><div style="text-align:right;margin-top:10px"><button type="button" class="b" data-n>취소</button></div></div>`;
    m.querySelector('[data-pv]').onclick=()=>{cur=new Date(y,mo-1,1);paint()};m.querySelector('[data-nx]').onclick=()=>{cur=new Date(y,mo+1,1);paint()};m.querySelector('[data-n]').onclick=()=>f(null);m.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>f(b.dataset.d))};
   m.addEventListener('click',e=>{if(e.target===m)f(null)});document.body.appendChild(m);paint()});
- const mv=async(L,ts,after)=>{const d=await askDate();if(!d)return;const r=await sb.from('cal_tasks').update({due:d}).in('id',ts.map(t=>t.id));if(r.error){alert('옮기지 못했어요: '+r.error.message);return}ts.forEach(t=>{const i=L.indexOf(t);if(i>=0)L.splice(i,1)});after&&after()};
+ const mv=async(L,ts,after)=>{const d=await askDate();if(!d)return;const r=await sb.from('cal_tasks').update({due:d}).in('id',ts.map(t=>t.id));if(r.error){alert('옮기지 못했어요: '+r.error.message);return}const ids=new Set(ts.map(t=>String(t.id)));try{TK.forEach(x=>{if(ids.has(String(x.id)))x.due=d})}catch(_){}ts.forEach(t=>{t.due=d;const i=L.indexOf(t);if(i>=0)L.splice(i,1)});after&&after()};
  const bind=(el,L,after)=>{const ma=el.querySelector('[data-cmvall]');if(ma)ma.onclick=()=>mv(L,L.filter(t=>!t.done),after);el.querySelectorAll('[data-call]').forEach(d=>{const t=L.find(x=>String(x.id)===d.dataset.call);d.querySelector('[data-cmv]').onclick=()=>mv(L,[t],after);d.querySelector('[data-cck]').onchange=async e=>{const v=e.target.checked,u={done:v,done_at:v?new Date().toISOString():null};e.target.disabled=true;const r=await sb.from('cal_tasks').update(u).eq('id',t.id);if(r.error){alert('저장 실패: '+r.error.message);e.target.checked=!v;e.target.disabled=false;return}Object.assign(t,u);after&&after(t)};
    const c=d.querySelector('[data-ccs]');if(c)c.onclick=()=>{document.getElementById('evm')?.remove();CSP=c.dataset.ccs;document.querySelector('#tabs button[data-t="cs"]').click()};
    const l=d.querySelector('[data-cl]');if(l)l.onclick=()=>{document.getElementById('evm')?.remove();openDrawer(+l.dataset.cl)}})};
