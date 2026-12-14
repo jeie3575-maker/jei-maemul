@@ -955,7 +955,7 @@ async function api(u, o = {}) {
   }
 }
 </script>
-<style>#tabs button[data-t=io],#tg{display:none}</style><meta name="jei-build" content="1797236674"></head><body>
+<style>#tabs button[data-t=io],#tg{display:none}</style><meta name="jei-build" content="1797237159"></head><body>
 <style>
 /* 11/27 디자인 5번(주황) — 아래는 주간모드, 야간모드는 맨 끝 theme 스크립트가 이 색들을 어둡게 바꿔 줌 */
 :root{--navy:#231916;--gold:#E4742C;--gold2:#B4541A;--acc:#B4541A;--bg:#f8f5f3;--line:#e9e0da}
@@ -4097,7 +4097,7 @@ window.renderToday=async function(){const T=document.getElementById('t-today');i
   h.querySelectorAll('[data-adopen]').forEach(a=>a.onclick=e=>{e.preventDefault();openDrawer(+a.dataset.adopen)});
   h.querySelectorAll('[data-adok]').forEach(b=>b.onclick=async()=>{const r=ROWS.find(x=>x.id===+b.dataset.adok);if(!r)return;const ex={...(r.extra||{})};delete ex['광고내려감'];const ext=Object.keys(ex).length?ex:null;b.disabled=true;try{await api('/api/listings',{method:'POST',body:JSON.stringify({id:r.id,category:r.category,extra:ext})});r.extra=ext;renderToday()}catch(err){alert('저장 실패: '+err.message);b.disabled=false}})}}
  (async()=>{const h=document.getElementById('td-next');if(!h)return;try{if(typeof CSL==='undefined'||!CSL||!CSL.length){CSL=await api('/api/consult_list');CST={};for(const x of await api('/api/consult_stage'))CST[x.phone]=x}
-  {const C=document.getElementById('td-ct');if(C){const day=s=>/^\d{4}-\d\d-\d\d$/.test(s||'')?dday(s):null,items=csGroups().filter(o=>['계약진행','계약완료'].includes(csStage(o.phone))).map(o=>{const d=o.dl||{},ds=[['계약서 작성',d.cd,d.cdt],['중도금',d.mid],['잔금·입주',d.bal,d.balt]].map(([l,v,t])=>({l,v,t,n:day(v)})).filter(x=>x.n!=null&&x.n>=0&&x.n<=30);if(d.bal&&day(d.bal)!=null){const m=day(d.bal)-7;if(m>=0&&m<=30){const x=new Date(d.bal+'T00:00:00');x.setDate(x.getDate()-7);ds.push({l:'관리비 정산 요청',v:x.toLocaleDateString('sv-SE'),n:m})}}ds.sort((a,b)=>a.n-b.n);return{o,ds}}).filter(x=>x.ds.length).sort((a,b)=>a.ds[0].n-b.ds[0].n);
+  {const C=document.getElementById('td-ct');if(C){const day=s=>/^\d{4}-\d\d-\d\d$/.test(s||'')?dday(s):null,items=csGroups().filter(o=>['계약진행'].includes(csStage(o.phone))).map(o=>{const d=o.dl||{},ds=[['계약서 작성',d.cd,d.cdt],['중도금',d.mid],['잔금·입주',d.bal,d.balt]].map(([l,v,t])=>({l,v,t,n:day(v)})).filter(x=>x.n!=null&&x.n>=0&&x.n<=30);if(d.bal&&day(d.bal)!=null){const m=day(d.bal)-7;if(m>=0&&m<=30){const x=new Date(d.bal+'T00:00:00');x.setDate(x.getDate()-7);ds.push({l:'관리비 정산 요청',v:x.toLocaleDateString('sv-SE'),n:m})}}ds.sort((a,b)=>a.n-b.n);return{o,ds}}).filter(x=>x.ds.length).sort((a,b)=>a.ds[0].n-b.ds[0].n);
    C.innerHTML=items.length?items.map(({o,ds})=>{const lid=(CST[o.phone]||{}).listing_id,r=lid&&ROWS.find(x=>x.id===lid);return `<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><b>${esc(o.name||fmtPh(o.phone))}</b><span class="mut">${esc(r?cpUnit(r):'')}</span>${ds.map(x=>`<span class="dd ${x.n<=3?'r':'o'}">${x.l} ${x.v.slice(5).replace('-','/')}${x.t?' '+x.t:''} (${x.n?'D-'+x.n:'오늘'})</span>`).join(' ')}${o.chk?`<span class="mut">☑ ${o.chk}</span>`:''}<button type="button" class="b p" data-ctcs="${esc(o.phone)}" style="margin-left:auto">서류·체크 열기</button></div>`}).join(''):'<span class="mut">30일 안에 잡힌 계약 일정이 없어요</span>';
    C.querySelectorAll('[data-ctcs]').forEach(b=>b.onclick=()=>{CSP=b.dataset.ctcs;document.querySelector('#tabs button[data-t="cs"]').click()})}}
   const td=TD();const L=csGroups().filter(o=>/^\d{4}-\d\d-\d\d$/.test(o.next||'')&&o.next<=td&&!['상담종료','계약완료'].includes(csStage(o.phone))).sort((a,b)=>a.next<b.next?-1:1);
