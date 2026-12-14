@@ -955,7 +955,7 @@ async function api(u, o = {}) {
   }
 }
 </script>
-<style>#tabs button[data-t=io],#tg{display:none}</style><meta name="jei-build" content="1797221000"></head><body>
+<style>#tabs button[data-t=io],#tg{display:none}</style><meta name="jei-build" content="1797223834"></head><body>
 <style>
 /* 11/27 디자인 5번(주황) — 아래는 주간모드, 야간모드는 맨 끝 theme 스크립트가 이 색들을 어둡게 바꿔 줌 */
 :root{--navy:#231916;--gold:#E4742C;--gold2:#B4541A;--acc:#B4541A;--bg:#f8f5f3;--line:#e9e0da}
@@ -2416,7 +2416,7 @@ ${phone?'':`<div class="csec"><h4>👤 손님 정보·조건</h4><div style="dis
    if(kCh)await api('/api/consult_check_set',{method:'POST',body:JSON.stringify({phone:ph,items:K1})});
    if(dCh)await api('/api/consult_deal_set',{method:'POST',body:JSON.stringify({phone:ph,...D1})});
    if(dCh&&window.jeiFee&&D1.bal&&D1.bal!==((D0||{}).bal||'')){const rj=await jeiFee.jd(ph,D1.bal);window.__feeT=0;if(rj.ch)toast('수수료 장부 잔금일도 바꿨어요');else if(rj.ok===false&&rj.msg)alert('수수료 장부 잔금일은 못 바꿨어요: '+rj.msg)}
-   if(sgV!=='상담중'){await api('/api/consult_stage_set',{method:'POST',body:JSON.stringify({phone:ph,stage:sgV,listing_id:sgL})});CST={};for(const x of await api('/api/consult_stage'))CST[x.phone]=x;await csOurSync(ph,sgV,sgL||(CST[ph]||{}).listing_id)}
+   if(sgV!=='상담중'){await api('/api/consult_stage_set',{method:'POST',body:JSON.stringify({phone:ph,stage:sgV,listing_id:sgL})});CST={};for(const x of await api('/api/consult_stage'))CST[x.phone]=x;await csOurSync(ph,sgV,sgL||(CST[ph]||{}).listing_id);await csFeeDone(ph,sgV)}
    const sf=$('#cs-staff')?.value;if(sf)await api('/api/consult_staff_set',{method:'POST',body:JSON.stringify({phone:ph,staff:sf})});
    if(feeCh){const rr=await jeiFee.set(ph,{...FE1,name:nm});window.__feeT=0;if(rr.ok)toast('수수료 장부에도 저장했어요');else alert('수수료는 저장하지 못했어요: '+rr.msg)}
    delete CSDRAFT[el.dataset.csk];el.dataset.csk='';
@@ -2464,6 +2464,7 @@ function csStageHtml(phone,L){const c=CST[phone]||{},st=c.stage||'상담중',ids
   <div id="cs-pick" hidden style="margin-top:6px">어느 매물인가요? <select id="cs-pick-sel"><option value="">보여 준 매물에서 고르기</option>${ids.map(i=>`<option value="${i}">${esc(cpUnit(ROWS.find(r=>r.id===i)))}</option>`).join('')}</select>
    <input id="cs-pick-q" list="cs-pick-dl" placeholder="또는 단지 동 호 입력" style="width:200px"><datalist id="cs-pick-dl"></datalist> <button class="b p" id="cs-pick-ok">계약진행으로</button> <button class="b" id="cs-pick-x">취소</button></div>${auto}</div>`}
 // ---- 11/17 상담일지 최종 선택 매물 → 매물장 '우리 계약' 자동 반영 ----
+async function csFeeDone(phone,stage){if(stage!=='계약완료'||!window.jeiFee)return;try{const r=await jeiFee.done(phone);window.__feeT=0;if(r.ch)toast('수수료 장부도 정산완료로 바꿨어요');else if(r.none)toast('수수료 장부에 이 계약 줄이 아직 없어요 (계약일·금액 저장 후 다시 계약완료를 눌러 주세요)');else if(r.ok===false&&r.msg)alert('수수료 장부 정산완료는 못 바꿨어요: '+r.msg)}catch(_){}}
 async function csOurSync(phone,stage,lid){if(!lid||!['계약진행','계약완료'].includes(stage))return;
  const g=i=>{const e=document.getElementById(i);return e?e.value:''},t=new Date(),td=t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0');
  try{
@@ -2485,7 +2486,7 @@ async function csOurSync(phone,stage,lid){if(!lid||!['계약진행','계약완�
    const ex0=dtNorm(g('cs-d-exp')||'');if(/^\d{4}-\d\d-\d\d$/.test(ex0)){if(r.manki!==ex0)up.manki=ex0}else if(/^\d{4}-\d\d-\d\d$/.test(bal)){const us=String(r.usage||''),yr=(r.category||'오피스텔')==='오피스텔'&&us.includes('주거')?2:1,y=+bal.slice(0,4)+yr,mo=+bal.slice(5,7),dy=Math.min(+bal.slice(8),new Date(y,mo,0).getDate()),dd1=new Date(y,mo-1,dy-1),mk=dd1.getFullYear()+'-'+String(dd1.getMonth()+1).padStart(2,'0')+'-'+String(dd1.getDate()).padStart(2,'0');if(r.manki!==mk)up.manki=mk}
    if(Object.keys(up).length){await api('/api/listings',{method:'POST',body:JSON.stringify({id:lid,category:r.category,...up})});Object.assign(r,up);renderList();toast('임차인·현 보증/차임·만기도 업데이트했어요: '+cpUnit(r))}}
  }catch(e){toast('우리 계약 반영 실패: '+e.message)}}
-function csStageBind(phone){const save=async(stage,lid)=>{try{await api('/api/consult_stage_set',{method:'POST',body:JSON.stringify({phone,stage,listing_id:lid||null})});toast('단계를 '+stage+'(으)로 바꿨어요');CST={};for(const x of await api('/api/consult_stage'))CST[x.phone]=x;await csOurSync(phone,stage,lid||(CST[phone]||{}).listing_id);CSL=await api('/api/consult_list');drawCSDetail(phone)}catch(e){alert('저장 실패: '+e.message)}};
+function csStageBind(phone){const save=async(stage,lid)=>{try{await api('/api/consult_stage_set',{method:'POST',body:JSON.stringify({phone,stage,listing_id:lid||null})});toast('단계를 '+stage+'(으)로 바꿨어요');CST={};for(const x of await api('/api/consult_stage'))CST[x.phone]=x;await csOurSync(phone,stage,lid||(CST[phone]||{}).listing_id);await csFeeDone(phone,stage);CSL=await api('/api/consult_list');drawCSDetail(phone)}catch(e){alert('저장 실패: '+e.message)}};
  document.querySelectorAll('[data-cst]').forEach(b=>b.onclick=()=>{const t=b.dataset.cst;if(t==='계약진행'){$('#cs-pick').hidden=false;return}save(t,t==='계약완료'?(CST[phone]||{}).listing_id:null)});
  const q=$('#cs-pick-q');
  const pkFind=w=>{const tk=w.toLowerCase().split(/\s+/).filter(Boolean);if(!tk.length||w.replace(/\s/g,'').length<1)return [];const seen=new Set([...document.querySelectorAll('#cs-pick-sel option')].map(o=>+o.value).filter(Boolean));
@@ -3971,7 +3972,8 @@ window.jeiFee=(()=>{let ready=0;
  const open=async(p,cb)=>{const g=await get(p);if(!g.row)return alert('수수료 장부에 이 계약 줄이 아직 없어요. 계약서 작성일이나 계약금액을 넣고 저장한 뒤 다시 눌러 주세요');editor(g.row);
   if(cb){const mo=new MutationObserver(()=>{if(!document.getElementById('evm')){mo.disconnect();ready=0;cb()}});mo.observe(document.body,{childList:true})}};
  const jd=async(p,d)=>{try{await init();let r=find(p);if(!r){await syncConsult();r=find(p)}r=await adopt(p,r);if(!r||!d||r.jdate===d)return{ok:!!r};const q=await sb.from('fees').update({jdate:d}).eq('id',r.id).select().single();if(q.error)return{ok:false,msg:q.error.message};R=R.map(x=>x.id===r.id?q.data:x);ready=0;return{ok:true,ch:true}}catch(e){return{ok:false,msg:e.message}}};
- return{get,stat,set,open,jd}})();
+ const done=async p=>{try{await init();let r=find(p);if(!r){await syncConsult();r=find(p)}r=await adopt(p,r);if(!r)return{ok:false,none:true};if(r.l_done&&r.t_done)return{ok:true};const q=await sb.from('fees').update({l_done:true,t_done:true}).eq('id',r.id).select().single();if(q.error)return{ok:false,msg:q.error.message};R=R.map(x=>x.id===r.id?q.data:x);ready=0;return{ok:true,ch:true}}catch(e){return{ok:false,msg:e.message}}};
+ return{get,stat,set,open,jd,done}})();
 document.querySelector('#tabs [data-t="fee"]')?.addEventListener('click',()=>draw());
 })();
 </script>
