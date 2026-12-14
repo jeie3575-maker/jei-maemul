@@ -955,7 +955,7 @@ async function api(u, o = {}) {
   }
 }
 </script>
-<style>#tabs button[data-t=io],#tg{display:none}</style><meta name="jei-build" content="1797216618"></head><body>
+<style>#tabs button[data-t=io],#tg{display:none}</style><meta name="jei-build" content="1797216816"></head><body>
 <style>
 /* 11/27 디자인 5번(주황) — 아래는 주간모드, 야간모드는 맨 끝 theme 스크립트가 이 색들을 어둡게 바꿔 줌 */
 :root{--navy:#231916;--gold:#E4742C;--gold2:#B4541A;--acc:#B4541A;--bg:#f8f5f3;--line:#e9e0da}
@@ -4216,6 +4216,7 @@ window.contractOpen=async function(phone,step,host){let T,L=[];try{T=(await api(
   const sv=B.querySelector('#ct-save');if(sv)sv.onclick=async()=>{await save();S0=JSON.stringify(S);toast('저장했어요')};
   B.querySelectorAll('[data-kd]').forEach(x=>x.onclick=()=>{const [w,v]=x.dataset.kd.split('|');fk[w]=fk[w]===v?'':v;const keep=[...B.querySelectorAll('[data-tx]')].map(t=>t.value);draw();B.querySelectorAll('[data-tx]').forEach((t,i)=>{t.value=keep[i];fit(t)});note()});
   const fdt=B.querySelector('#ct-fdate');if(fdt)fdt.onchange=fdt.oninput=()=>{fdate=fdt.value};
+  const feeAuto=async w=>{const k=w==='g'?'t':'l',n=+String(fee).replace(/\D/g,'')||0;if(!n||!fk[w]||!/^\d{4}-\d\d-\d\d$/.test(fdate)){toast('장부 자동 입력은 금액·증빙·받은 날이 다 있어야 해요 — 채우고 ✅ 완료를 눌러 주세요');return}if(FR&&FR[k+'_kind']===fk[w]&&(+FR[k+'_fee']||0)===n&&FR[k+'_done'])return;try{const j=await api('/api/fee_side_set',{method:'POST',body:JSON.stringify({phone,side:k,fee:n,kind:fk[w],date:fdate})});FR=j.row;toast('수수료 장부에도 자동으로 넣었어요 ('+(w==='g'?'임차인':'임대인')+')');await mark('fee');draw()}catch(e){alert('문자는 보냈지만 장부 자동 입력은 실패했어요: '+e.message)}};
   B.querySelectorAll('[data-fdone]').forEach(x=>x.onclick=async()=>{const w=x.dataset.fdone,k=w==='g'?'t':'l',who2=w==='g'?'임차인':'임대인',n=+String(fee).replace(/\D/g,'')||0;
    if(!n)return alert('중개수수료 금액(부가세 제외)을 먼저 넣어 주세요');if(!fk[w])return alert(who2+' 증빙(증빙 없음·세금계산서·현금영수증)을 골라 주세요');if(!/^\d{4}-\d\d-\d\d$/.test(fdate))return alert('받은 날을 넣어 주세요');
    const vat=fk[w]==='현금'?0:Math.round(n*.1),old=FR&&FR[k+'_kind']?'\n\n※ 장부에 이미 있는 값('+FR[k+'_kind']+' '+(+FR[k+'_fee']||0).toLocaleString()+'원)을 바꿔요.':'';
@@ -4224,7 +4225,7 @@ window.contractOpen=async function(phone,step,host){let T,L=[];try{T=(await api(
    const num=w=>String(w==='g'?to:to2).replace(/\D/g,''),lab=w=>w==='g'?'임차인':'임대인',bad=(w)=>{if(/\{[^{}]*\}/.test(txt(w).value))return '빈칸 { } 을 먼저 채워 주세요';if(num(w).length<10)return lab(w)+' 번호를 넣어 주세요';return ''};
   B.querySelectorAll('[data-to]').forEach(i=>i.oninput=()=>{if(i.dataset.to==='g')to=i.value;else to2=i.value});B.querySelectorAll('[data-own]').forEach(x=>x.onclick=()=>{to2=x.dataset.own;B.querySelector('[data-to=o]').value=to2});
   B.querySelectorAll('[data-app]').forEach(a=>a.onclick=e=>{const w=a.dataset.app,m=bad(w);if(m){e.preventDefault();return alert(m)}a.href='sms:'+num(w)+(/iP(hone|ad|od)|Mac/.test(navigator.userAgent)?'&':'?')+'body='+encodeURIComponent(txt(w).value);if(phone)mark(cur)});
-  B.querySelectorAll('[data-send]').forEach(b=>b.onclick=async()=>{const w=b.dataset.send,m=bad(w);if(m)return alert(m);const t=txt(w);if(t.value.length>4000)return alert('4,000자까지만 보낼 수 있어요');const n=num(w);if(!confirm(lab(w)+' '+n+' 번호로 지금 보낼까요? ('+t.value.length+'자)\n\n'+(t.value.length>600?t.value.slice(0,600)+'\n…':t.value)))return;b.disabled=true;try{await api('/api/sms_send',{method:'POST',body:JSON.stringify({phone:phone||'',to:n,text:t.value,ch:(()=>{try{return localStorage.smch||''}catch(_){return ''}})()})});toast('발송 요청했어요 — 결과는 상담일지에 남아요');if(phone)mark(cur)}catch(e){alert('요청 실패: '+e.message)}b.disabled=false});
+  B.querySelectorAll('[data-send]').forEach(b=>b.onclick=async()=>{const w=b.dataset.send,m=bad(w);if(m)return alert(m);const t=txt(w);if(t.value.length>4000)return alert('4,000자까지만 보낼 수 있어요');const n=num(w);if(!confirm(lab(w)+' '+n+' 번호로 지금 보낼까요? ('+t.value.length+'자)\n\n'+(t.value.length>600?t.value.slice(0,600)+'\n…':t.value)))return;b.disabled=true;try{await api('/api/sms_send',{method:'POST',body:JSON.stringify({phone:phone||'',to:n,text:t.value,ch:(()=>{try{return localStorage.smch||''}catch(_){return ''}})()})});toast('발송 요청했어요 — 결과는 상담일지에 남아요');if(phone){mark(cur);if(cur==='fee')await feeAuto(w)}}catch(e){alert('요청 실패: '+e.message)}b.disabled=false});
   const dn=B.querySelector('#ct-done');if(dn)dn.onclick=()=>mark(cur);
   const ed=B.querySelector('#ct-edit');if(ed)ed.onclick=()=>{edit={type:'base'};draw()};editBind();
   const q=B.querySelector('#ct-q');if(q){const run=()=>{find=q.value;const w=find.toLowerCase().split(/\s+/).filter(Boolean);B.querySelectorAll('.ct-grid [data-c]').forEach(n=>n.style.display=w.every(k=>n.dataset.s.includes(k))?'':'none')};q.oninput=run;run()}
