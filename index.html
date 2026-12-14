@@ -955,7 +955,7 @@ async function api(u, o = {}) {
   }
 }
 </script>
-<style>#tabs button[data-t=io],#tg{display:none}</style><meta name="jei-build" content="1797226445"></head><body>
+<style>#tabs button[data-t=io],#tg{display:none}</style><meta name="jei-build" content="1797226986"></head><body>
 <style>
 /* 11/27 디자인 5번(주황) — 아래는 주간모드, 야간모드는 맨 끝 theme 스크립트가 이 색들을 어둡게 바꿔 줌 */
 :root{--navy:#231916;--gold:#E4742C;--gold2:#B4541A;--acc:#B4541A;--bg:#f8f5f3;--line:#e9e0da}
@@ -4221,7 +4221,7 @@ window.contractOpen=async function(phone,step,host){let T,L=[];try{T=(await api(
   const sv=B.querySelector('#ct-save');if(sv)sv.onclick=async()=>{await save();S0=JSON.stringify(S);toast('저장했어요')};
   B.querySelectorAll('[data-kd]').forEach(x=>x.onclick=()=>{const [w,v]=x.dataset.kd.split('|');fk[w]=fk[w]===v?'':v;const keep=[...B.querySelectorAll('[data-tx]')].map(t=>t.value);draw();B.querySelectorAll('[data-tx]').forEach((t,i)=>{t.value=keep[i];fit(t)});note()});
   const fdt=B.querySelector('#ct-fdate');if(fdt)fdt.onchange=fdt.oninput=()=>{fdate=fdt.value};
-  const apprTask=async(w,kd)=>{if(!['현금영수증','세금계산서'].includes(kd)||!window.sb)return;const k=w==='g'?'t':'l',mk='[승인번호:'+phone+':'+k+']';try{const ex=await sb.from('cal_tasks').select('id').eq('done',false).like('note','%'+mk+'%').limit(1);if(ex.data&&ex.data.length)return;const kd0=new Date(new Date().toLocaleString('en-US',{timeZone:'Asia/Seoul'}));kd0.setDate(kd0.getDate()+((5-kd0.getDay()+7)%7));const tm=kd0.toLocaleDateString('sv-SE');const me=(await sb.auth.getUser()).data.user;await sb.from('cal_tasks').insert({title:'🧾 '+kd+' 승인번호 입력 — '+F('물건')+' ('+(w==='g'?'임차인':'임대인')+')',due:tm,note:'매주 금요일 한꺼번에 확인 · 수수료 탭 → 계약 수정 → '+(w==='g'?'임차인':'임대인')+' 승인번호 칸에 적으면 이 할 일이 자동으로 완료돼요 '+mk,scope:'shared',by_name:(typeof ME!=='undefined'&&ME)||'',owner:me?me.id:undefined})}catch(_){}};
+  const apprTask=async(w,kd)=>{if(!['현금영수증','세금계산서'].includes(kd)||typeof sb==='undefined')return;const k=w==='g'?'t':'l',mk='[승인번호:'+phone+':'+k+']';try{const ex=await sb.from('cal_tasks').select('id').eq('done',false).like('note','%'+mk+'%').limit(1);if(ex.data&&ex.data.length)return;const kd0=new Date(new Date().toLocaleString('en-US',{timeZone:'Asia/Seoul'}));kd0.setDate(kd0.getDate()+((5-kd0.getDay()+7)%7));const tm=kd0.toLocaleDateString('sv-SE');const me=(await sb.auth.getUser()).data.user;await sb.from('cal_tasks').insert({title:'🧾 '+kd+' 승인번호 입력 — '+F('물건')+' ('+(w==='g'?'임차인':'임대인')+')',due:tm,note:'매주 금요일 한꺼번에 확인 · 수수료 탭 → 계약 수정 → '+(w==='g'?'임차인':'임대인')+' 승인번호 칸에 적으면 이 할 일이 자동으로 완료돼요 '+mk,scope:'shared',by_name:(typeof ME!=='undefined'&&ME)||'',owner:me?me.id:undefined})}catch(_){}};
   const feeAuto=async w=>{const k=w==='g'?'t':'l',n=+String(fee).replace(/\D/g,'')||0;if(!n||!fk[w]||!/^\d{4}-\d\d-\d\d$/.test(fdate)){toast('장부 자동 입력은 금액·증빙·받은 날이 다 있어야 해요 — 채우고 ✅ 완료를 눌러 주세요');return}if(FR&&FR[k+'_kind']===fk[w]&&(+FR[k+'_fee']||0)===n&&FR[k+'_done'])return;try{const j=await api('/api/fee_side_set',{method:'POST',body:JSON.stringify({phone,side:k,fee:n,kind:fk[w],date:fdate})});FR=j.row;toast('수수료 장부에도 자동으로 넣었어요 ('+(w==='g'?'임차인':'임대인')+')');await apprTask(w,fk[w]);await mark('fee');draw()}catch(e){alert('문자는 보냈지만 장부 자동 입력은 실패했어요: '+e.message)}};
   B.querySelectorAll('[data-fdone]').forEach(x=>x.onclick=async()=>{const w=x.dataset.fdone,k=w==='g'?'t':'l',who2=w==='g'?'임차인':'임대인',n=+String(fee).replace(/\D/g,'')||0;
    if(!n)return alert('중개수수료 금액(부가세 제외)을 먼저 넣어 주세요');if(!fk[w])return alert(who2+' 증빙(증빙 없음·세금계산서·현금영수증)을 골라 주세요');if(!/^\d{4}-\d\d-\d\d$/.test(fdate))return alert('받은 날을 넣어 주세요');
