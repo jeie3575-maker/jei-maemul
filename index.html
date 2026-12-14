@@ -955,7 +955,7 @@ async function api(u, o = {}) {
   }
 }
 </script>
-<style>#tabs button[data-t=io],#tg{display:none}</style><meta name="jei-build" content="1797223834"></head><body>
+<style>#tabs button[data-t=io],#tg{display:none}</style><meta name="jei-build" content="1797224470"></head><body>
 <style>
 /* 11/27 디자인 5번(주황) — 아래는 주간모드, 야간모드는 맨 끝 theme 스크립트가 이 색들을 어둡게 바꿔 줌 */
 :root{--navy:#231916;--gold:#E4742C;--gold2:#B4541A;--acc:#B4541A;--bg:#f8f5f3;--line:#e9e0da}
@@ -4409,11 +4409,11 @@ async function add(id,quiet,ta){const r=L(id);if(!r)return false;await load();if
  if(ta){const kk=taKey(r,{ad_dong:td,ad_ho:th});if(Q.some(q=>q.status!=='등록 완료'&&L(q.listing_id)&&taKey(L(q.listing_id),q)===kk)){toastS('같은 호실로 이미 올리기 목록에 있어요');return false}}
  if(!quiet&&!isAvail(r.title)&&!confirm("'가능' 표시가 없는 매물이에요. 그래도 담을까요?"))return false;
  derive(r);const w=compose(r,await refsOf(id),0);
- const by=await me(),q0={listing_id:id,method:auto(r),feature:w.feature,descr:w.descr,...(epiR(r)?{seller_nm:EPI_NM,name_ok:true}:{})},mi=missing(txt(q0),q0.method).filter(x=>x!=='층 노출 선택'),go=!mi.length,res=await sb.from('ad_queue').insert({listing_id:id,method:auto(r),status:go?'입력 대기':'승인 대기',...(epiR(r)?{seller_nm:EPI_NM,name_ok:true}:{}),...(ta?{ad_dong:td||null,ad_ho:th||null,ad_confirmed:true,ad_confirmed_by:by,ad_confirmed_at:new Date().toISOString()}:{}),feature:w.feature,descr:w.descr,by_name:by}).select('id');
+ const by=await me(),q0={listing_id:id,method:auto(r),feature:w.feature,descr:w.descr,...(epiR(r)?{seller_nm:EPI_NM,name_ok:true}:{})},mi=missing(txt(q0),q0.method).filter(x=>x!=='층 노출 선택'),go=!mi.length;if(!go){toastS('빠진 항목이 있어 올리지 못했어요 ('+mi.join(', ')+'): '+nm(ta?{...r,dong:td,ho:th}:r));return false}const res=await sb.from('ad_queue').insert({listing_id:id,method:auto(r),status:'입력 대기',...(epiR(r)?{seller_nm:EPI_NM,name_ok:true}:{}),...(ta?{ad_dong:td||null,ad_ho:th||null,ad_confirmed:true,ad_confirmed_by:by,ad_confirmed_at:new Date().toISOString()}:{}),feature:w.feature,descr:w.descr,by_name:by}).select('id');
  if(res.error){toastS('담지 못했어요: '+res.error.message);return false}
  const k=fillKinds(r),qid=res.data&&res.data[0]&&res.data[0].id;let ask=false;
  if(go&&qid&&k.length===1){try{await fillReq(qid,k[0],true);ask=true}catch(e){}}
- if(!quiet)toastS(go?(ask?'글을 채워 입력 대기에 넣고 뱅크 임시저장을 요청했어요: ':'글을 채워 입력 대기에 넣었어요(뱅크 작성 버튼을 눌러 주세요): ')+nm(ta?{...r,dong:td,ho:th}:r)+(ta?' [타호실광고]':''):'빠진 항목이 있어 승인 대기에 넣었어요('+mi.join(', ')+'): '+nm(ta?{...r,dong:td,ho:th}:r));await load();return true}
+ if(!quiet)toastS((ask?'글을 채우고 뱅크 임시저장을 요청했어요(끝나면 서명 대기로 가요): ':'글을 채워 서명 대기에 넣었어요(뱅크 작성 버튼을 눌러 주세요): ')+nm(ta?{...r,dong:td,ho:th}:r)+(ta?' [타호실광고]':''));await load();return true}
 const openIds=()=>new Set(Q.filter(q=>q.status!=='등록 완료'&&!isTa(q)).map(q=>q.listing_id));
 // 확인일(제목 앞 MMDD) → 최근 순. 오늘보다 뒤 날짜는 작년으로 봄
 const cday=r=>{const m=String(r.title||'').match(/^\s*(\d\d)(\d\d)/);if(!m)return 0;const t=new Date(),md=+(m[1]+m[2]),now=(t.getMonth()+1)*100+t.getDate();return (t.getFullYear()-(md>now?1:0))*10000+md};
@@ -4569,7 +4569,7 @@ function paintMiss(){T.querySelectorAll('.aqed').forEach(ed=>{const id=ed.closes
 const fillKinds=r=>{const d=String(r.deal||'');return [/매매(?!완료)|급매/.test(d)&&+r.sale&&'매매',/임대전세/.test(d)&&+r.jeonse&&'전세',/임대월세|반전세|단기/.test(d)&&+r.rent&&'월세'].filter(Boolean)};
 let FILLT=null;
 function fillCell(q,r){const f=((SLOT.counts||{}).fill||{})[q.id];if(q.status==='서명 대기')return f&&f.s==='done'?`<em class="ok">임시저장 ${E(f.no||'')}</em> <span class="mut" style="font-size:11.5px">${E(f.msg||'')}</span>`:'';if(q.status!=='입력 대기')return '';const busy=f&&(f.s==='req'||f.s==='run'),old=busy&&Date.now()-new Date(f.at)>5*6e4;
- if(busy&&!FILLT)FILLT=setTimeout(async()=>{FILLT=null;if(T.hidden||F!=='입력 대기')return;if(T.contains(document.activeElement?.closest?.('input,textarea,select')||null)){body();return}await load();draw()},15000);
+ if(busy&&!FILLT)FILLT=setTimeout(async()=>{FILLT=null;if(T.hidden||F!=='서명 대기')return;if(T.contains(document.activeElement?.closest?.('input,textarea,select')||null)){body();return}await load();draw()},15000);
  const k=fillKinds(r),btn=busy&&!old?'':k.length?k.map(x=>`<button class="b p aq-fill" data-kind="${x}">뱅크 작성${k.length>1?'('+x+')':''}</button>`).join(''):'<em class="wn">거래·금액 확인</em>';
  const st=!f?'':busy?`<em class="wn">${old?'5분 넘게 대기 · 사무실 맥이 켜져 있는지 확인':f.s==='run'?'작성 중…':'요청함 · 곧 시작'}</em>`:f.s==='done'?`<em class="ok">임시저장 ${E(f.no||'')}</em> <span class="mut" style="font-size:11.5px">${E(f.msg||'')}</span>`:`<em class="st">작성 실패: ${E(f.msg||'')}</em>`;
  return btn+st}
@@ -4663,7 +4663,7 @@ function compose(r,x,n){if(!n){const e0=r.extra||{};if(e0['광고특징']&&e0['�
  return {feature,descr:adBody(descr,r)}}
 // 12/12: 확인 안 된 단지소개·인근지역 문구는 광고 상세설명에 넣지 않음(팩트만). 확인된 정보만 채운 뒤 false 로
 const AD_FACT_ONLY=true;
-function queueRows(){const arch=F==='보관',base=arch?QA:Q.filter(q=>q.status===F&&(!POPF||q.pop_checked)),v=filt(base,q=>catOf(L(q.listing_id)||{}),q=>q.method);
+function queueRows(){const arch=F==='보관',base=arch?QA:Q.filter(q=>(q.status===F||(F==='서명 대기'&&q.status==='입력 대기'))&&(!POPF||q.pop_checked)),v=filt(base,q=>catOf(L(q.listing_id)||{}),q=>q.method);
  const held=F==='작성 대기';
  const top=arch?'<div class="mut" style="margin-bottom:6px">취소·보관한 광고예요. 광고번호가 있는 건은 삭제하지 않고 여기 남아요. [복원]하면 다시 목록으로 가요.</div>':`<div class="bar">선택 <b id="aq-n">${SEL.size}</b>건 ${held?'<button class="b p" id="aq-relsel">선택 다시 올리기</button>':F==='승인 대기'?'<button class="b" id="aq-qholdsel">선택 대기로</button>':''} <button class="b" id="aq-del">${held?'삭제':'목록에서 빼기'}</button></div>`;
 if(!v.length&&base.length)return '<div class="empty">고른 분류·광고타입에 맞는 항목이 없어요.</div>';
@@ -4683,26 +4683,26 @@ function tools(){const {all=0,cats=[],n={},g={},a={},aall=0}=CATN,o=(v,t,cur)=>`
  return `<select id="aq-ct" aria-label="분류">${o('전체','분류 전체 '+all,CT)}${Object.keys(GRP).map(i=>o(i,GRP[i][0]+' '+(g[i]||0),CT)).join('')}<optgroup label="하나씩">${[...cats,...keep].map(c=>o(c,c+' '+(n[c]||0),CT)).join('')}</optgroup></select><select id="aq-at" aria-label="광고타입">${o('전체','광고타입 전체 '+aall,AT)}${M.map(m=>o(m,m+' '+(a[m]||0),AT)).join('')}</select>`+(F!=='후보'?'':`<select id="aq-ord" aria-label="정렬">${o('rec','추천순',ORD)}${o('day','확인일순',ORD)}</select><label><input type="checkbox" id="aq-group" ${GROUP?'checked':''}> 비슷한 매물 묶기</label><label><input type="checkbox" id="aq-bank" ${BANK?'checked':''}> 뱅크 표시도</label><span class="sp" style="flex:1"></span><span class="mut">선택 <b id="aq-n">${SEL.size}</b></span><button class="b" id="aq-holdsel">선택 대기로</button><button class="b p" id="aq-up">선택 올리기</button><button class="b p" id="aq-upall" ${!BUSY&&!ALL.length?'disabled':''}>${BUSY?busyTxt():'전부 올리기 ('+ALL.length+'건)'}</button>`)}
 function draw(){alloc();const n=SLOT.e_count,rows=ERR?'':F==='후보'?candRows():F==='재업로드'?reRows():queueRows();
  T.innerHTML=`<div class="aqs">${tally()}<span title="${n==null?'':E(new Date(SLOT.at).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'numeric',minute:'2-digit'}))+' '+E(SLOT.by_name||'')+' 기준'}">공동주택 전자홍보 ${n==null?'<b>미입력</b>':`남음 <b class="${n+reAdj()>=100?'aqfull':''}">${Math.max(0,100-n-reAdj())}</b><span class="mut">/100</span>`}</span><button class="b" id="aq-slot">고치기</button>${quota()}</div>
- <div class="bar chips">${['후보',...ST].map(x=>`<span class="chip ${F===x?'on':''}" data-f="${x}">${LB(x)} ${x==='후보'?cands().length:Q.filter(q=>q.status===x).length}</span>`).join('')}<span class="chip ${F==='재업로드'?'on':''}" data-f="재업로드">재업로드 ${RL().filter(x=>RS(x.id).s!=='done').length}</span><span class="chip ${F==='보관'?'on':''}" data-f="보관">보관 ${QA.length}</span><span class="chip ${POPF?'on':''}" data-pf="1" title="주력매물로 체크한 광고만 보기">주력만 ${Q.filter(q=>q.pop_checked).length}</span><button class="b" id="aq-re">새로고침</button></div>
+ <div class="bar chips">${['후보','작성 대기','서명 대기','등록 완료'].map(x=>`<span class="chip ${F===x?'on':''}" data-f="${x}">${LB(x)} ${x==='후보'?cands().length:Q.filter(q=>q.status===x||(x==='서명 대기'&&q.status==='입력 대기')).length}</span>`).join('')}<span class="chip ${F==='재업로드'?'on':''}" data-f="재업로드">재업로드 ${RL().filter(x=>RS(x.id).s!=='done').length}</span><span class="chip ${F==='보관'?'on':''}" data-f="보관">보관 ${QA.length}</span><span class="chip ${POPF?'on':''}" data-pf="1" title="주력매물로 체크한 광고만 보기">주력만 ${Q.filter(q=>q.pop_checked).length}</span><button class="b" id="aq-re">새로고침</button></div>
  <div class="bar" id="aq-tools">${F==='후보'||F==='재업로드'?`<input id="aq-q" placeholder="단지 동 호" value="${E(KEY)}">`:''}<span id="aq-tl">${F==='재업로드'?reTools():tools()}</span></div>
  <div id="aq-body">${ERR?`<div class="aqfull">목록을 불러오지 못했어요: ${E(ERR)}</div>`:rows}</div>
- <p class="mut" style="font-size:12.5px">네이버 칸은 같은 동·층·타입·거래로 찾은 추정이에요(네이버는 호수 비공개). 마지막 수집 자료 기준. 글자를 누르면 광고가 열려요.<br>흐름: 후보 → 올리기(특징·설명 자동 채움, 빠진 항목 없으면 바로 입력 대기+뱅크 임시저장 요청 / 있으면 승인 대기) → 입력 대기 → (전자홍보는 서명 대기: 의뢰인 본인이 마우스로 이름 쓰기) → 등록 완료. 지금 안 올릴 매물은 [대기로] 빼 두고 대기 칸에서 다시 검토해요. 의뢰받은 거래 가능한 호실만 올려 주세요.</p>`;nvFill();paintMiss()}
+ <p class="mut" style="font-size:12.5px">네이버 칸은 같은 동·층·타입·거래로 찾은 추정이에요(네이버는 호수 비공개). 마지막 수집 자료 기준. 글자를 누르면 광고가 열려요.<br>흐름: 후보 → 올리기(특징·설명 자동 채움 + 뱅크 임시저장 요청, 빠진 항목이 있으면 못 올려요) → 서명 대기(작성 중 포함, 전자홍보는 의뢰인 본인이 마우스로 이름 쓰기) → 등록 완료. 지금 안 올릴 매물은 [대기로] 빼 두고 대기 칸에서 다시 검토해요. 의뢰받은 거래 가능한 호실만 올려 주세요.</p>`;nvFill();paintMiss()}
 const open=async()=>{draw();await load();SEL=new Set([...SEL].filter(i=>Q.some(q=>q.id===i)));draw()};
 NAV.addEventListener('click',open);
 const upd=async(ids,patch)=>{const r=await sb.from('ad_queue').update(patch).in('id',ids);if(r.error)toastS('바꾸지 못했어요: '+r.error.message);await open()};
 const busyTxt=()=>`올리는 중 ${BUSY.i}/${BUSY.n} · ${BUSY.stop?'멈추는 중':'누르면 멈춤'}`;
 const busyDraw=()=>{const b=T.querySelector('#aq-upall');if(b&&BUSY){b.disabled=false;b.textContent=busyTxt()}};
-// 여러 건 올리기: 목록은 한 번만 읽고, 한 건씩 글을 채워 승인 대기에 넣음
+// 여러 건 올리기: 목록은 한 번만 읽고, 한 건씩 글을 채워 뱅크 임시저장 요청(서명 대기로 감)
 async function upMany(ids,all){if(!ids.length)return toastS('먼저 매물을 선택하세요');if(BUSY)return toastS('올리는 중이에요');
- if(!confirm((all?'지금 조건의 후보 ':'선택한 ')+ids.length+'건을 올릴까요? (빠진 게 없으면 입력 대기로 가서 뱅크 임시저장이 요청돼요)'+(all?'\n(대기로 뺀 매물과 올리면 안 되는 매물은 빠져요)':'')))return;
- BUSY={i:0,n:ids.length,stop:false};let ok=0,bad=0,err='',nIn=0;const FQ=[];
+ if(!confirm((all?'지금 조건의 후보 ':'선택한 ')+ids.length+'건을 올릴까요? (글을 채워 뱅크 임시저장을 요청해요. 빠진 항목이 있는 건은 못 올려요)'+(all?'\n(대기로 뺀 매물과 올리면 안 되는 매물은 빠져요)':'')))return;
+ BUSY={i:0,n:ids.length,stop:false};let ok=0,bad=0,err='',nIn=0,nMiss=0;const FQ=[];
  try{await load();if(ERR)throw new Error(ERR);const o=openIds(),by=await me();
   for(const id of ids){if(BUSY.stop)break;BUSY.i++;busyDraw();const r=L(id);if(!r||o.has(id))continue;
-   try{derive(r);const w=compose(r,await refsOf(id),0),q0={listing_id:id,method:auto(r),feature:w.feature,descr:w.descr,...(epiR(r)?{seller_nm:EPI_NM,name_ok:true}:{})},go=!missing(txt(q0),q0.method).filter(x=>x!=='층 노출 선택').length,res=await sb.from('ad_queue').insert({listing_id:id,method:auto(r),status:go?'입력 대기':'승인 대기',...(epiR(r)?{seller_nm:EPI_NM,name_ok:true}:{}),feature:w.feature,descr:w.descr,by_name:by}).select('id');if(res.error)throw new Error(res.error.message);const kk=fillKinds(r);if(go){nIn++;if(kk.length===1&&res.data&&res.data[0])FQ.push([res.data[0].id,kk[0]])}ok++}catch(e){bad++;err=e.message}}
+   try{derive(r);const w=compose(r,await refsOf(id),0),q0={listing_id:id,method:auto(r),feature:w.feature,descr:w.descr,...(epiR(r)?{seller_nm:EPI_NM,name_ok:true}:{})},go=!missing(txt(q0),q0.method).filter(x=>x!=='층 노출 선택').length;if(!go){nMiss++;continue}const res=await sb.from('ad_queue').insert({listing_id:id,method:auto(r),status:'입력 대기',...(epiR(r)?{seller_nm:EPI_NM,name_ok:true}:{}),feature:w.feature,descr:w.descr,by_name:by}).select('id');if(res.error)throw new Error(res.error.message);const kk=fillKinds(r);if(go){nIn++;if(kk.length===1&&res.data&&res.data[0])FQ.push([res.data[0].id,kk[0]])}ok++}catch(e){bad++;err=e.message}}
  }catch(e){err=e.message}finally{BUSY=null}
  if(FQ.length){try{await load();const c=SLOT.counts||{},fill={...(c.fill||{})},at=new Date().toISOString();FQ.forEach(([i,k])=>{fill[i]={s:'req',kind:k,at}});const rr=await sb.from('ad_slot').update({counts:{...c,fill}}).eq('id',1).select('id');if(rr.error||!rr.data?.length)err='뱅크 작성 요청 실패'}catch(e){err=e.message}}
  SEL.clear();await load();const held=Q.filter(q=>q.status==='작성 대기').length;if(all&&held)F='작성 대기';draw();
- toastS(ok+'건을 올렸어요 (입력 대기 '+nIn+' · 승인 대기 '+(ok-nIn)+')'+(bad||(!ok&&err)?' · 실패 '+bad+'건: '+err:'')+(held?' · 대기 '+held+'건은 다시 검토해 주세요':''))}
+ toastS(ok+'건을 올렸어요 (뱅크 임시저장 요청, 끝나면 서명 대기)'+(nMiss?' · 빠진 항목 있어 못 올린 '+nMiss+'건':'')+(bad||(!ok&&err)?' · 실패 '+bad+'건: '+err:'')+(held?' · 대기 '+held+'건은 다시 검토해 주세요':''))}
 async function up(ids){if(ids.length!==1)return upMany(ids);await add(ids[0]);SEL.clear();draw()}
 // 후보를 대기로 (글은 다시 올릴 때 채움)
 async function hold(ids){if(!ids.length)return toastS('먼저 매물을 선택하세요');await load();if(ERR)return toastS('목록을 불러오지 못했어요: '+ERR);const o=openIds(),by=await me();
@@ -4737,10 +4737,11 @@ function taPick(id){const o=L(id);if(!o)return;let d=document.getElementById('aq
   d.querySelector('#ta-go').disabled=true;
   if(await add(o.id,false,{dong,ho})){d.close();try{const tg=String(o.ad||'').split(', ').filter(Boolean);if(!tg.includes('타호실광고')){tg.push('타호실광고');await api('/api/listings',{method:'POST',body:JSON.stringify({id:o.id,category:o.category,ad:tg.join(', ')})});ROWS=await api('/api/listings');renderList()}}catch(e){console.warn('광고 칩 켜기 실패',e)}try{const t=new Date(),m=String(t.getMonth()+1).padStart(2,'0')+'/'+String(t.getDate()).padStart(2,'0');await api('/api/log',{method:'POST',body:JSON.stringify({listing_id:o.id,text:`${m} 타호실광고: ${unitName(o)} 매물로 ${unitName({danji:o.danji,dong,ho})} 광고 올림`,author:localStorage.author||''})})}catch(e){console.warn('이력 메모 실패',e)}SEL.clear();draw()}else d.querySelector('#ta-go').disabled=false};
  if(!d.open)d.showModal()}
-async function release(ids){if(!ids.length)return toastS('먼저 매물을 선택하세요');if(ids.length>1&&!confirm(ids.length+'건을 승인 대기에 다시 올릴까요?'))return;let n=0,skip=0,err='';
+async function release(ids){if(!ids.length)return toastS('먼저 매물을 선택하세요');if(ids.length>1&&!confirm(ids.length+'건을 다시 올릴까요? (뱅크 임시저장 요청)'))return;let n=0,skip=0,err='';
  for(const id of ids){const q=Q.find(x=>x.id===id);if(!q||q.status!=='작성 대기')continue;const r=L(q.listing_id);if(!r||check(q).stop.length){skip++;continue}
-  let patch={status:'승인 대기'};if(!q.descr){derive(r);const w=compose(r,await refsOf(r.id),0);patch={...patch,feature:w.feature,descr:w.descr}}
-  const res=await sb.from('ad_queue').update(patch).eq('id',id).eq('status','작성 대기');if(res.error)err=res.error.message;else n++}
+  let patch={status:'입력 대기'};if(!q.descr){derive(r);const w=compose(r,await refsOf(r.id),0);patch={...patch,feature:w.feature,descr:w.descr}}
+  if(missing(txt({...q,...patch}),q.method).filter(x=>x!=='층 노출 선택').length){skip++;continue}
+  const res=await sb.from('ad_queue').update(patch).eq('id',id).eq('status','작성 대기');if(res.error)err=res.error.message;else{n++;const kk=fillKinds(r);if(kk.length===1){try{await fillReq(id,kk[0],true)}catch(e){}}}}
  SEL.clear();toastS(n+'건을 다시 올렸어요'+(skip?' · '+skip+'건은 올릴 수 없어 남겼어요':'')+(err?' · 실패: '+err:''));await open()}
 const body=()=>{alloc();T.querySelector('#aq-body').innerHTML=F==='후보'?candRows():F==='재업로드'?reRows():queueRows();const t=T.querySelector('#aq-tl');if(t)t.innerHTML=F==='재업로드'?reTools():tools();nvFill();paintMiss()};
 if(typeof renderList==='function'){const base=renderList;renderList=function(){const v=base.apply(this,arguments);if(!T.hidden&&!T.contains(document.activeElement?.closest?.('input,textarea,select')||null)){NV.clear();body()}return v}}
