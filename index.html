@@ -955,7 +955,7 @@ async function api(u, o = {}) {
   }
 }
 </script>
-<style>#tabs button[data-t=io],#tg{display:none}</style><meta name="jei-build" content="1797227982"></head><body>
+<style>#tabs button[data-t=io],#tg{display:none}</style><meta name="jei-build" content="1797232265"></head><body>
 <style>
 /* 11/27 디자인 5번(주황) — 아래는 주간모드, 야간모드는 맨 끝 theme 스크립트가 이 색들을 어둡게 바꿔 줌 */
 :root{--navy:#231916;--gold:#E4742C;--gold2:#B4541A;--acc:#B4541A;--bg:#f8f5f3;--line:#e9e0da}
@@ -3426,7 +3426,7 @@ const t=setInterval(()=>{if(typeof META!=='undefined'&&META&&typeof ROWS!=='unde
  const draw=(keepScroll)=>{const v=document.getElementById('cv');if(!v)return;const bk=document.getElementById('cal-back');if(bk){bk.hidden=!(backV&&V!=='month'&&V!=='google'&&!SQ)}const gg=document.getElementById('cal-gg');if(gg){gg.hidden=V!=='google';v.hidden=V==='google'}if(V==='google'){document.getElementById('cal-ttl').textContent='구글 캘린더 (보기 전용)';document.getElementById('cal-vs').value=V;document.querySelectorAll('#cal-seg button').forEach(b=>b.classList.toggle('on',b.dataset.v===V));drawSide();return}const sc=document.getElementById('tsc'),st=sc?sc.scrollTop:null;document.getElementById('cal-ttl').textContent=title();document.getElementById('cal-vs').value=V;document.querySelectorAll('#cal-seg button').forEach(b=>b.classList.toggle('on',b.dataset.v===V));v.classList.toggle('fill',V==='month'&&!SQ);v.innerHTML=(SQ||V==='agenda')?agH():V==='month'?monthH():timeH();if(V==='month'&&!SQ&&!remeasured){const wk=v.querySelector('.gc-wk');if(wk&&Math.abs(wk.offsetHeight-ROWH)>6){ROWH=wk.offsetHeight;remeasured=true;v.innerHTML=monthH();remeasured=false}}const s2=document.getElementById('tsc');if(s2)s2.scrollTop=(keepScroll&&st!=null)?st:7*HP;drawSide()};
  // ----- 데이터 -----
  const callG=body=>api('/api/gcal',{method:'POST',body:JSON.stringify(body)});
- const loadT=async()=>{if(typeof sb==='undefined')return;const r=await sb.from('cal_tasks').select('*').order('created_at',{ascending:false});if(!r.error){TK=r.data||[];gRecon()}};
+ const loadT=async()=>{if(typeof sb==='undefined')return;const r=await sb.from('cal_tasks').select('*').order('created_at',{ascending:false});if(!r.error){TK=(r.data||[]).filter(t=>!(t.scope==='personal'&&t.owner&&UID&&t.owner!==UID));gRecon()}};
  // 10분마다 매물장 할 일 ↔ 구글 '업무 할 일' 대조: 중복은 하나만 남기고, 완료표시(☐/✔)를 맞춤 (빠진 일정 생성·구글 삭제 반영은 맥의 tools/gcal_tasks.py가 함: 여기서 다시 만들면 구글에서 지운 일정이 되살아남)
  const gRecon=async()=>{if(typeof sb==='undefined'||Date.now()-(+localStorage.grec||0)<600000)return;try{localStorage.grec=Date.now()}catch(_){return}
   try{if(!UID)await who();if(!ADM)return;await gLock(async()=>{const now=new Date(),a=YMD(addD(now,-30)),b=YMD(addD(now,180));
