@@ -955,7 +955,7 @@ async function api(u, o = {}) {
   }
 }
 </script>
-<style>#tabs button[data-t=io],#tg{display:none}</style><meta name="jei-build" content="1797237242"></head><body>
+<style>#tabs button[data-t=io],#tg{display:none}</style><meta name="jei-build" content="1797237763"></head><body>
 <style>
 /* 11/27 디자인 5번(주황) — 아래는 주간모드, 야간모드는 맨 끝 theme 스크립트가 이 색들을 어둡게 바꿔 줌 */
 :root{--navy:#231916;--gold:#E4742C;--gold2:#B4541A;--acc:#B4541A;--bg:#f8f5f3;--line:#e9e0da}
@@ -4108,7 +4108,7 @@ window.renderToday=async function(){const T=document.getElementById('t-today');i
  (async()=>{const h=document.getElementById('td-ans');if(!h||typeof sb==='undefined')return;try{const r=await sb.from('cal_tasks').select('*').like('title',jeiCall.PRE+'%').lte('due',today).or('done.eq.false,due.eq.'+today).order('due').order('created_at');const L=r.data||[];if(!L.length)return;await jeiCall.ready();
   const draw=()=>{const n=L.filter(t=>!t.done).length;h.innerHTML=`<div style="padding:10px 14px;border:1px solid var(--line);border-radius:8px;background:#fff7e6"><b>☎ 답 없으면 전화 ${n}명</b> <span class="mut" style="font-size:12px">통화했으면 체크 · 못 한 건 내일로 넘어가요</span><div style="margin-top:6px">${jeiCall.rows(L)}</div></div>`;jeiCall.bind(h,L,draw)};draw()}catch(e){h.textContent='전화 목록을 못 불러왔어요: '+(e&&e.message||e)}})();
  // 할 일 (클라우드에서만)
- (async()=>{const B=document.getElementById('td-tk');try{if(typeof sb==='undefined')throw 0;const r=await sb.from('cal_tasks').select('title,due,done').eq('done',false).not('title','like',jeiCall.PRE+'%').order('due',{ascending:true,nullsFirst:false}).limit(60);const L=(r.data||[]).filter(x=>x.due&&x.due<=today);B.innerHTML=L.length?L.slice(0,12).map(x=>`<div>${x.due<today?'<b style="color:#c0392b">지남</b> ':''}${esc(x.title||'')} <span class="mut">${esc((x.due||'').slice(5))}</span></div>`).join('')+(L.length>12?`<div class="mut">… 외 ${L.length-12}건 (📅 달력 탭)</div>`:''):'<span class="mut">오늘까지인 할 일이 없어요 👍</span>'}catch(e){B.innerHTML='<span class="mut">클라우드 매물장에서 보여요 (달력 탭의 할 일)</span>'}})();
+ (async()=>{const B=document.getElementById('td-tk');try{if(typeof sb==='undefined')throw 0;const r=await sb.from('cal_tasks').select('title,due,done,by_name,note').eq('done',false).not('title','like',jeiCall.PRE+'%').order('due',{ascending:true,nullsFirst:false}).limit(60);const L=(r.data||[]).filter(x=>x.due&&x.due<=today);B.innerHTML=L.length?L.slice(0,12).map(x=>`<div>${x.due<today?'<b style="color:#c0392b">지남</b> ':''}${esc(x.title||'')}${/\[월급확인:/.test(x.note||'')&&x.by_name?` <b>(${esc(/실장/.test(x.by_name)?'실장':/대표/.test(x.by_name)?'대표':x.by_name)})</b>`:''} <span class="mut">${esc((x.due||'').slice(5))}</span></div>`).join('')+(L.length>12?`<div class="mut">… 외 ${L.length-12}건 (📅 달력 탭)</div>`:''):'<span class="mut">오늘까지인 할 일이 없어요 👍</span>'}catch(e){B.innerHTML='<span class="mut">클라우드 매물장에서 보여요 (달력 탭의 할 일)</span>'}})();
  // 광고 대조 요약 + 수집 상태
  (async()=>{const box=document.getElementById('td-rc'),fr=document.getElementById('td-fr');try{if(!RECON)RECON=await api('/api/recon');const c={};RECON.rows.forEach(r=>{const k=r.cat;const cc=r.category||'오피스텔';(c[k]=c[k]||{})[cc]=(c[k][cc]||0)+1});const sum=k=>Object.values(c[k]||{}).reduce((a,b)=>a+b,0);const hr=fresh(RECON.naver_time);const old=hr!=null&&hr>40;
   box.innerHTML=[['가격다름','💲 광고 가격이 장부와 다름','장부 가격과 네이버 광고 가격 비교',1],['광고누락','📢 광고 누락','가능인데 네이버에 광고가 없음',1],['허위의심(집주인X)','🚩 허위 의심 광고(타사)','집주인 확인 표시 없는 타사 광고',0]].map(([k,l,s,w])=>card(w&&sum(k)?'warn':'',l,sum(k),s,'rc:')).join('');
