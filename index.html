@@ -955,7 +955,7 @@ async function api(u, o = {}) {
   }
 }
 </script>
-<style>#tabs button[data-t=io],#tg{display:none}</style><meta name="jei-build" content="1797232265"></head><body>
+<style>#tabs button[data-t=io],#tg{display:none}</style><meta name="jei-build" content="1797236674"></head><body>
 <style>
 /* 11/27 디자인 5번(주황) — 아래는 주간모드, 야간모드는 맨 끝 theme 스크립트가 이 색들을 어둡게 바꿔 줌 */
 :root{--navy:#231916;--gold:#E4742C;--gold2:#B4541A;--acc:#B4541A;--bg:#f8f5f3;--line:#e9e0da}
@@ -1777,7 +1777,7 @@ async function smsSendOpen(phone){let cur={},VDL=[],CH=[{id:'6003',name:'6003'}]
  el.querySelectorAll('select[id$="-k"]').forEach(sl=>{const og=[...sl.querySelectorAll('optgroup')].find(o=>o.label==='계약 안내');if(og)ks.forEach(k=>{const o=document.createElement('option');o.value='fee:'+k;o.textContent='수수료 안내 · '+k+(k===defK?' (추천)':'');og.appendChild(o)})})})();
  const feeSms=(k,side)=>{const f=((FT&&FT.fee)||{})[k];if(!f){alert('수수료 문구를 불러오지 못했어요. 잠시 뒤 다시 골라 주세요');return null}
  let n=0,est=false;const R=FRW||{};const sv=+R[(side==='o'?'l':'t')+'_fee']||0;
- if(sv)n=sv;else{const c=window.feeCapW?window.feeCapW({cat:R.cat||(r0&&r0.category),deal:R.deal||dv.tp,amt:R.amt||dv.amt}):0;if(c){n=c;est=true}}
+ if(sv)n=sv;else{const c=window.feeCapW?window.feeCapW({cat:R.cat||(r0&&r0.category),deal:R.deal||dv.tp,amt:R.amt||dv.amt,listing_id:R.listing_id||(r0&&r0.id)}):0;if(c){n=c;est=true}}
  const vat=Math.round(n*.1),v={물건:unit,수수료:n?n.toLocaleString():'{수수료}',부가세:n?vat.toLocaleString():'{부가세}',총액:n?(n+vat).toLocaleString():'{총액}',계좌:f.acct};
  if(est)toast('장부에 수수료가 없어 법정 상한 기준 금액으로 넣었어요. 확인해 주세요');else if(!n)toast('금액을 알 수 없어요 — { } 칸을 직접 채워 주세요');
  return String(f.msg||'').replace(/\{([^{}]+)\}/g,(m,x)=>v[x]||m)};
@@ -3619,11 +3619,12 @@ const eok1=x=>{x=String(x||'').replace(/[^\d.,억천만]/g,'');if(!/억|천|만/
 const nAmt=a=>{a=String(a??'').trim();if(!/억|천/.test(a))return a;return a.split('/').map(eok1).join('/')};   // '4.9억'·'4억 9,000'·'4억9천' → '49000'(만원)
 window.jeiNAmt=nAmt;
 const parseAmt=a=>{a=nAmt(String(a||'').trim());if(!a)return 0;if(a.includes('/')){let [d,r]=a.split('/');d=+String(d).replace(/[^\d.]/g,'')||0;r=+String(r).replace(/[^\d.]/g,'')||0;let v=d+r*100;if(v<5000)v=d+r*70;return v}return +a.replace(/[^\d.]/g,'')||0};
-const cap1=(cat,deal,amt)=>{const a=parseAmt(amt);if(!a)return 0;const sale=/매매/.test(deal||'');
+const cap1=(cat,deal,amt,big)=>{const a=parseAmt(amt);if(!a)return 0;const sale=/매매/.test(deal||'');
  if(cat==='아파트'){const Tb=sale?[[5000,.6,25],[20000,.5,80],[90000,.4,0],[120000,.5,0],[150000,.6,0],[1e12,.7,0]]:[[5000,.5,20],[10000,.4,30],[60000,.3,0],[120000,.4,0],[150000,.5,0],[1e12,.6,0]];const r=Tb.find(x=>a<x[0]);let f=a*r[1]/100;if(r[2]&&f>r[2])f=r[2];return Math.round(f)}
- if(cat==='오피스텔')return Math.round(a*(sale?.5:.4)/100);return Math.round(a*.9/100)};
+ if(cat==='오피스텔')return Math.round(a*(big?.9:(sale?.5:.4))/100);return Math.round(a*.9/100)};
 const coOne=r=>!!String(r.split_to||'').trim();   // 공동중개(다른 부동산과) = 우리 손님 쪽 한쪽만 받음
-const est=r=>cap1(r.cat,r.deal,r.amt)*(coOne(r)?1:2);
+const bigOf=r=>{if(!r||r.cat!=='오피스텔')return false;if(r.big!=null)return !!r.big;let l=null;try{l=ROWS.find(x=>x.id===+r.listing_id)}catch(_){}if(!l)return false;let a=+(l.extra||{})['주거전용면적(㎡)']||0;if(!a){const m=String(l.typ||'').match(/^\s*[\d.]+[A-Za-z]*\s*\/\s*([\d.]+)/);if(m)a=+m[1]}return a>85};
+const est=r=>cap1(r.cat,r.deal,r.amt,bigOf(r))*(coOne(r)?1:2);
 const hasDue=r=>r.fee_due!=null&&r.fee_due!=='';
 const due=r=>hasDue(r)?+r.fee_due:est(r);
 const got=r=>r.st_p?((r.fee_got!=null&&r.fee_got!=='')?+r.fee_got:due(r)):0;
@@ -3634,7 +3635,7 @@ const parseT=t=>{t=String(t||'').trim();const m=t.match(/^(.*?)\s*(?:(\S+?)동)?
 const isEpi=r=>/에피소드/.test((r.title||'')+(r.danji||''))&&!/신촌/.test((r.title||'')+(r.danji||''));
 const epiExp=j=>{if(!j)return '';const d=new Date(j+'T12:00:00+09:00'),y=d.getFullYear(),m=d.getMonth();return ymd(d.getDate()<=15?new Date(y,m,25,12):new Date(y,m+1,10,12))};   // 에피소드 임대인: 잔금 15일까지→그달 25일, 이후→다음달 10일 (주말·공휴일은 앞뒤로 밀릴 수 있음)
 const upc=r=>!r.st_p&&!!r.jdate&&r.jdate>TODAY();   // 잔금일 전 = 아직 받을 때가 안 된 것(미수 아님)
-const capW=r=>cap1(r.cat,r.deal,r.amt)*10000;window.feeCapW=capW;
+const capW=r=>cap1(r.cat,r.deal,r.amt,bigOf(r))*10000;window.feeCapW=capW;
 const edt=(r,k)=>{const d=r[k+'_date']||'';return k==='l'&&!d&&isEpi(r)&&r.jdate?{date:epiExp(r.jdate),dEst:true}:{date:d,dEst:false}};
 const sd=(r,k)=>{const f=r[k+'_fee'];if(f==null||f==='')return null;const v=r[k+'_vat'];return{...edt(r,k),kind:r[k+'_kind']||'',done:!!r[k+'_done'],name:r[k+'_name']||'',fee:+f,vat:(v==null||v==='')?Math.round(+f*.1):+v}};
 function sides(r){const l=sd(r,'l'),t=sd(r,'t');
@@ -3908,7 +3909,7 @@ function editor(r){document.getElementById('evm')?.remove();const o=!!r;r=r||{cd
  document.body.appendChild(el);const $=i=>el.querySelector('#'+i),num=i=>{const t=$(i).value.replace(/[,\s]/g,'');return t===''?null:(isNaN(+t)?null:+t)};
  $('x-x').onclick=()=>el.remove();
  const gv=(i)=>{const t=$(i).value.replace(/[,\s]/g,'');return t===''?null:(isNaN(+t)?null:+t)};
- const calc=()=>{const tmp={cat:$('x-ct').value,deal:$('x-dl').value,amt:$('x-am').value};const cap=capW(tmp);let tf=0,tv=0,any=false;
+ const calc=()=>{const tmp={cat:$('x-ct').value,deal:$('x-dl').value,amt:$('x-am').value,listing_id:orig.listing_id};const cap=capW(tmp);let tf=0,tv=0,any=false;
   ['l','t'].forEach(k=>{const f=gv('x-'+k+'f'),vv=gv('x-'+k+'v');$('x-'+k+'v').placeholder=f!=null?'비우면 10% '+WON(Math.round(f*.1)):'비우면 10%';if(f!=null){any=true;const vat=vv==null?Math.round(f*.1):vv;tf+=f;tv+=vat;$('x-'+k+'t').textContent=WON(f+vat)}else $('x-'+k+'t').textContent='-'});
   if(auto){const b=hasDue(orig)&&tmp.amt===(orig.amt||'')&&tmp.deal===orig.deal&&tmp.cat===orig.cat?Math.round(+orig.fee_due*10000/2):cap;$('x-lf').value=($('x-st')&&$('x-st').value.trim())?'':(b||'');$('x-tf').value=b||'';tf=0;tv=0;any=false;['l','t'].forEach(k=>{const f=gv('x-'+k+'f');if(f!=null){any=true;const vv=gv('x-'+k+'v'),vat=vv==null?Math.round(f*.1):vv;tf+=f;tv+=vat;$('x-'+k+'t').textContent=WON(f+vat);$('x-'+k+'v').placeholder='비우면 10% '+WON(Math.round(f*.1))}else $('x-'+k+'t').textContent='-'})}
   const ap=parseAmt(tmp.amt)*10000,rt=ap&&any?(tf/ap*100):0;
