@@ -82,7 +82,7 @@ html:has(#promo),html:has(#qa),html:has(#evm),html:has(#refroom),body:has(#promo
 #promo .box{background:#fcf9f5;border-radius:14px;width:min(720px,94%);max-height:90vh;overflow:auto;box-shadow:0 12px 40px #0006}
 @media(max-width:760px){#promo{align-items:flex-start!important;padding:max(8px,env(safe-area-inset-top)) 0 8px}#promo .box,#promo .box.ct-box{max-height:calc(100vh - 110px)!important;max-height:calc(100dvh - 16px - env(safe-area-inset-top))!important}#promo .box .ph{position:sticky;top:0;z-index:3}}
 #promo .ph{background:var(--navy);color:#fff;padding:14px 18px;border-radius:14px 14px 0 0;display:flex;align-items:center;gap:10px}#promo .ph b{flex:1;font-size:16px}
-#promo .pb{padding:14px 18px}#promo textarea{width:100%;min-height:210px;line-height:1.6;font-size:14px}
+#promo .pb{padding:14px 18px}@media(max-width:760px){#promo .box:not(.bd-box) .pb{padding-bottom:72px}}#promo textarea{width:100%;min-height:210px;line-height:1.6;font-size:14px}
 #promo .pt{display:flex;gap:6px;margin-bottom:8px}#promo .pt button{flex:1}#promo .pt .on{background:var(--navy);color:#fff;border-color:var(--navy)}
 #drawer .bd{overflow-x:auto}#drawer .sub table,#drawer .nt{width:100%}#drawer .sub td,#drawer .nt td{white-space:normal}
 
@@ -955,7 +955,7 @@ async function api(u, o = {}) {
   }
 }
 </script>
-<style>#tabs button[data-t=io],#tg{display:none}</style><meta name="jei-build" content="1797219387"></head><body>
+<style>#tabs button[data-t=io],#tg{display:none}</style><meta name="jei-build" content="1797219819"></head><body>
 <style>
 /* 11/27 디자인 5번(주황) — 아래는 주간모드, 야간모드는 맨 끝 theme 스크립트가 이 색들을 어둡게 바꿔 줌 */
 :root{--navy:#231916;--gold:#E4742C;--gold2:#B4541A;--acc:#B4541A;--bg:#f8f5f3;--line:#e9e0da}
