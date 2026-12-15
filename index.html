@@ -959,7 +959,7 @@ async function api(u, o = {}) {
   }
 }
 </script>
-<style>#tabs button[data-t=io],#tg{display:none}</style><meta name="jei-build" content="1797343728"></head><body>
+<style>#tabs button[data-t=io],#tg{display:none}</style><meta name="jei-build" content="1797344251"></head><body>
 <style>
 /* 11/27 디자인 5번(주황) — 아래는 주간모드, 야간모드는 맨 끝 theme 스크립트가 이 색들을 어둡게 바꿔 줌 */
 :root{--navy:#231916;--gold:#E4742C;--gold2:#B4541A;--acc:#B4541A;--bg:#f8f5f3;--line:#e9e0da}
@@ -4743,8 +4743,7 @@ function tools(){const {all=0,cats=[],n={},g={},a={},aall=0}=CATN,o=(v,t,cur)=>`
 function draw(){alloc();const n=SLOT.e_count,rows=ERR?'':F==='후보'?candRows():F==='재업로드'?reRows():queueRows();
  T.innerHTML=`<div class="aqs">${tally()}<span title="${n==null?'':E(new Date(SLOT.at).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'numeric',minute:'2-digit'}))+' '+E(SLOT.by_name||'')+' 기준'}">공동주택 전자홍보 ${n==null?'<b>미입력</b>':`남음 <b class="${n+reAdj()>=100?'aqfull':''}">${Math.max(0,100-n-reAdj())}</b><span class="mut">/100</span>`}</span><button class="b" id="aq-slot">고치기</button>${quota()}</div>
  <div class="bar chips">${['후보','작성 대기','서명 대기','등록 완료'].map(x=>`<span class="chip ${F===x?'on':''}" data-f="${x}">${LB(x)} ${x==='후보'?cands().length:Q.filter(q=>q.status===x||(x==='서명 대기'&&q.status==='입력 대기')).length}</span>`).join('')}<span class="chip ${F==='재업로드'?'on':''}" data-f="재업로드">재업로드 ${RL().filter(x=>RS(x.id).s!=='done').length}</span><span class="chip ${F==='보관'?'on':''}" data-f="보관">보관 ${QA.length}</span><span class="chip ${POPF?'on':''}" data-pf="1" title="주력매물로 체크한 광고만 보기">주력만 ${Q.filter(q=>q.pop_checked||isPop(L(q.listing_id))).length}</span><button class="b" id="aq-re">새로고침</button></div>
- ${F==='후보'?afPanel():''}
- <div class="bar" id="aq-tools">${F==='후보'||F==='재업로드'?`<input id="aq-q" placeholder="단지 동 호" value="${E(KEY)}">`:''}<span id="aq-tl">${F==='재업로드'?reTools():tools()}</span></div>
+ <div class="bar" id="aq-tools">${F==='후보'||F==='재업로드'?`<input id="aq-q" placeholder="단지 동 호" value="${E(KEY)}">`:''}<span id="aq-tl">${F==='재업로드'?reTools():tools()}</span></div>${F==='후보'?afPanel():''}
  <div id="aq-body">${ERR?`<div class="aqfull">목록을 불러오지 못했어요: ${E(ERR)}</div>`:rows}</div>
  <p class="mut" style="font-size:12.5px">네이버 칸은 같은 동·층·타입·거래로 찾은 추정이에요(네이버는 호수 비공개). 마지막 수집 자료 기준. 글자를 누르면 광고가 열려요.<br>흐름: 후보 → 올리기(특징·설명 자동 채움 + 뱅크 임시저장 요청, 빠진 항목이 있으면 못 올려요) → 서명 대기(작성 중 포함, 전자홍보는 의뢰인 본인이 마우스로 이름 쓰기) → 등록 완료. 지금 안 올릴 매물은 [대기로] 빼 두고 대기 칸에서 다시 검토해요. 의뢰받은 거래 가능한 호실만 올려 주세요.</p>`;nvFill();paintMiss();afBind()}
 const open=async()=>{draw();await load();SEL=new Set([...SEL].filter(i=>Q.some(q=>q.id===i)));draw()};
