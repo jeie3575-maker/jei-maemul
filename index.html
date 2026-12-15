@@ -85,7 +85,7 @@ html:has(#promo),html:has(#qa),html:has(#evm),html:has(#refroom),body:has(#promo
 #promo .pb{padding:14px 18px}@media(max-width:760px){#promo .box:not(.bd-box) .pb{padding-bottom:72px}}#promo textarea{width:100%;min-height:210px;line-height:1.6;font-size:14px}
 #promo .pt{display:flex;gap:6px;margin-bottom:8px}#promo .pt button{flex:1}#promo .pt .on{background:var(--navy);color:#fff;border-color:var(--navy)}
 #drawer .sub table.fx{table-layout:fixed;width:100%;min-width:0}#drawer .fx td,#drawer .fx th{white-space:normal;overflow-wrap:anywhere}#drawer .fx a,#drawer .fx .b{white-space:normal}#drawer .fx .b{padding:2px 6px}
-#drawer .rtx th:nth-child(1){width:9%}#drawer .rtx th:nth-child(2){width:5%}#drawer .rtx th:nth-child(3){width:4%}#drawer .rtx th:nth-child(4){width:6%}#drawer .rtx th:nth-child(5){width:8%}#drawer .rtx th:nth-child(6){width:6%}#drawer .rtx th:nth-child(7){width:8%}#drawer .rtx th:nth-child(8){width:11%}#drawer .rtx th:nth-child(9){width:7%}#drawer .rtx th:nth-child(10){width:7%}#drawer .rtx th:nth-child(11){width:16%}#drawer .rtx th:nth-child(12){width:13%}
+#drawer .rtx th:nth-child(1){width:9%}#drawer .rtx th:nth-child(2){width:5%}#drawer .rtx th:nth-child(3){width:4%}#drawer .rtx th:nth-child(4){width:6%}#drawer .rtx th:nth-child(5){width:8%}#drawer .rtx th:nth-child(6){width:6%}#drawer .rtx th:nth-child(7){width:8%}#drawer .rtx th:nth-child(8){width:11%}#drawer .rtx th:nth-child(9){width:7%}#drawer .rtx th:nth-child(10){width:7%}#drawer .rtx th:nth-child(11){width:16%}#drawer .rtx th:nth-child(12){width:13%}#drawer .rtb th:nth-child(11){width:29%}
 #drawer .adn th:nth-child(1){width:7%}#drawer .adn th:nth-child(2){width:12%}#drawer .adn th:nth-child(3){width:5%}#drawer .adn th:nth-child(4){width:6%}#drawer .adn th:nth-child(5){width:8%}#drawer .adn th:nth-child(6){width:7%}#drawer .adn th:nth-child(7){width:30%}#drawer .adn th:nth-child(8){width:9%}#drawer .adn th:nth-child(9){width:16%}
 #drawer .apr th:nth-child(1){width:9%}#drawer .apr th:nth-child(2){width:6%}#drawer .apr th:nth-child(3){width:9%}#drawer .apr th:nth-child(4){width:12%}#drawer .apr th:nth-child(5){width:7%}#drawer .apr th:nth-child(6){width:7%}#drawer .apr th:nth-child(7){width:7%}#drawer .apr th:nth-child(8){width:9%}#drawer .apr th:nth-child(9){width:4%}#drawer .apr th:nth-child(10){width:7%}#drawer .apr th:nth-child(11){width:23%}
 #drawer .bd{overflow-x:auto}#drawer .sub table,#drawer .nt{width:100%}#drawer .sub td,#drawer .nt td{white-space:normal}
@@ -959,7 +959,7 @@ async function api(u, o = {}) {
   }
 }
 </script>
-<style>#tabs button[data-t=io],#tg{display:none}</style><meta name="jei-build" content="1797306564"></head><body>
+<style>#tabs button[data-t=io],#tg{display:none}</style><meta name="jei-build" content="1797307214"></head><body>
 <style>
 /* 11/27 디자인 5번(주황) — 아래는 주간모드, 야간모드는 맨 끝 theme 스크립트가 이 색들을 어둡게 바꿔 줌 */
 :root{--navy:#231916;--gold:#E4742C;--gold2:#B4541A;--acc:#B4541A;--bg:#f8f5f3;--line:#e9e0da}
@@ -2675,7 +2675,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest?.('.hist-un
   ROWS=await api('/api/listings');renderList();FORM0=null;await openDrawer(id);toast('이전 값으로 되돌렸어요')}
  catch(err){alert('되돌리기 실패: '+err.message)}finally{b.disabled=false}});
 function renderSub(u){_renderSub(u);if(['상가','오피스'].includes(CUR?.category)){const d=document.createElement('div');d.id='d-stores';d.innerHTML='<p class="mut">입점 업체 불러오는 중…</p>';const sub=$('#d-sub');const h=[...sub.querySelectorAll('h3')].find(x=>x.textContent.startsWith('네이버'));sub.insertBefore(d,h||null);renderStores()}}
-function _renderSub(u){const tb=(rows,cols,hi)=>rows.length?`<table${cols===rtc?' class="fx rtx"':''}><tr>${cols.map(c=>`<th>${c}</th>`).join('')}${cols===rtc?'<th></th>':''}</tr>${rows.map(r=>`<tr${hi&&hi.has(r)?' style="background:rgba(235,97,0,.12)" title="이 호실이 포함된 가장 최근 거래"':''}>${cols.map(c=>`<td>${c==='예상호실'?candLinks(r[c]):esc(r[c])}</td>`).join('')}${cols===rtc?'<td></td>':''}</tr>`).join('')}</table>`:'<p class="mut">없음</p>';
+function _renderSub(u){const tb=(rows,cols,hi)=>rows.length?`<table${cols===rtc?' class="fx rtx rtb"':''}><tr>${cols.map(c=>`<th>${c}</th>`).join('')}</tr>${rows.map(r=>`<tr${hi&&hi.has(r)?' style="background:rgba(235,97,0,.12)" title="이 호실이 포함된 가장 최근 거래"':''}>${cols.map(c=>`<td>${c==='예상호실'?candLinks(r[c]):esc(r[c])}</td>`).join('')}</tr>`).join('')}</table>`:'<p class="mut">없음</p>';
  const rtc=['계약일','거래','층','전용㎡','보증금(만)','월세(만)','매매가(만)','계약기간','만기','신규/갱신','예상호실'];
  $('#d-sub').innerHTML=`<h3>상담일지 <span class="mut">(임대인·소유자·현임차인 · ${u.logs.length}건 · 노션 댓글 포함)</span></h3>
  <div style="display:flex;gap:6px;margin-bottom:8px"><textarea id="log-new" rows="2" style="flex:1" placeholder="상담 내용 입력 (⌘+Enter 저장)"></textarea><input id="log-author" placeholder="작성자" style="width:110px" value="${esc(localStorage.author||'')}"><button class="b p" id="log-add">추가</button></div>
