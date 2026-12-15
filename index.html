@@ -194,7 +194,7 @@ header .sp{flex:1 1 0;min-width:0}
 .tbadge[hidden]{display:none!important}#new{display:none!important}
 #qa .box,#promo .box{padding:0;border:0;margin:0;max-width:none}
 @media(max-width:760px){#drawer .sub,#drawer #d-sub{overflow-x:auto;-webkit-overflow-scrolling:touch}#drawer .sub table{width:auto;min-width:100%}#promo .box{width:calc(100vw - 24px)}#promo textarea{min-height:180px}}
-#drawer .sub td,#drawer .sub th{white-space:nowrap}#promo #pm-c,#qa .b{white-space:nowrap}
+#drawer .sub td,#drawer .sub th{white-space:nowrap}#promo #pm-c,#qa .b{white-space:nowrap}#drawer .sub table.fx{width:100%;min-width:0}#drawer .sub table.fx td,#drawer .sub table.fx th{white-space:normal;overflow-wrap:anywhere}
 @media(max-width:760px){main>section{max-width:100vw;overflow-x:auto}#t-list{overflow-x:visible}html,body{overflow-x:clip}header{position:sticky!important;top:0;z-index:8}#f-clear{display:none!important}#t-today .tc{min-width:0}#vd-t tr:not(#vd-x)>:nth-child(n+3){display:none}#vd-t{width:100%}}
 #t-today .tc .chip{display:inline-block;white-space:nowrap;line-height:1.5;margin:3px 3px 0 0}#vd-x>td{white-space:normal;cursor:default}
 #cs-detail:empty{display:none}
@@ -959,7 +959,7 @@ async function api(u, o = {}) {
   }
 }
 </script>
-<style>#tabs button[data-t=io],#tg{display:none}</style><meta name="jei-build" content="1797308160"></head><body>
+<style>#tabs button[data-t=io],#tg{display:none}</style><meta name="jei-build" content="1797320899"></head><body>
 <style>
 /* 11/27 디자인 5번(주황) — 아래는 주간모드, 야간모드는 맨 끝 theme 스크립트가 이 색들을 어둡게 바꿔 줌 */
 :root{--navy:#231916;--gold:#E4742C;--gold2:#B4541A;--acc:#B4541A;--bg:#f8f5f3;--line:#e9e0da}
