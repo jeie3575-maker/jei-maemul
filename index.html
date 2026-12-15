@@ -84,6 +84,8 @@ html:has(#promo),html:has(#qa),html:has(#evm),html:has(#refroom),body:has(#promo
 #promo .ph{background:var(--navy);color:#fff;padding:14px 18px;border-radius:14px 14px 0 0;display:flex;align-items:center;gap:10px}#promo .ph b{flex:1;font-size:16px}
 #promo .pb{padding:14px 18px}@media(max-width:760px){#promo .box:not(.bd-box) .pb{padding-bottom:72px}}#promo textarea{width:100%;min-height:210px;line-height:1.6;font-size:14px}
 #promo .pt{display:flex;gap:6px;margin-bottom:8px}#promo .pt button{flex:1}#promo .pt .on{background:var(--navy);color:#fff;border-color:var(--navy)}
+#drawer .sub table.rtt{table-layout:fixed;width:100%}#drawer .rtt td,#drawer .rtt th{white-space:normal;overflow-wrap:anywhere}#drawer .rtt a{white-space:normal}
+#drawer .rtt th:nth-child(1){width:9%}#drawer .rtt th:nth-child(2){width:5%}#drawer .rtt th:nth-child(3){width:4%}#drawer .rtt th:nth-child(4){width:6%}#drawer .rtt th:nth-child(5){width:8%}#drawer .rtt th:nth-child(6){width:6%}#drawer .rtt th:nth-child(7){width:8%}#drawer .rtt th:nth-child(8){width:11%}#drawer .rtt th:nth-child(9){width:7%}#drawer .rtt th:nth-child(10){width:7%}#drawer .rtt th:nth-child(11){width:16%}#drawer .rtt th:nth-child(12){width:13%}
 #drawer .bd{overflow-x:auto}#drawer .sub table,#drawer .nt{width:100%}#drawer .sub td,#drawer .nt td{white-space:normal}
 
 
@@ -955,7 +957,7 @@ async function api(u, o = {}) {
   }
 }
 </script>
-<style>#tabs button[data-t=io],#tg{display:none}</style><meta name="jei-build" content="1797305092"></head><body>
+<style>#tabs button[data-t=io],#tg{display:none}</style><meta name="jei-build" content="1797305153"></head><body>
 <style>
 /* 11/27 디자인 5번(주황) — 아래는 주간모드, 야간모드는 맨 끝 theme 스크립트가 이 색들을 어둡게 바꿔 줌 */
 :root{--navy:#231916;--gold:#E4742C;--gold2:#B4541A;--acc:#B4541A;--bg:#f8f5f3;--line:#e9e0da}
@@ -2671,8 +2673,8 @@ document.addEventListener('click',async e=>{const b=e.target.closest?.('.hist-un
   ROWS=await api('/api/listings');renderList();FORM0=null;await openDrawer(id);toast('이전 값으로 되돌렸어요')}
  catch(err){alert('되돌리기 실패: '+err.message)}finally{b.disabled=false}});
 function renderSub(u){_renderSub(u);if(['상가','오피스'].includes(CUR?.category)){const d=document.createElement('div');d.id='d-stores';d.innerHTML='<p class="mut">입점 업체 불러오는 중…</p>';const sub=$('#d-sub');const h=[...sub.querySelectorAll('h3')].find(x=>x.textContent.startsWith('네이버'));sub.insertBefore(d,h||null);renderStores()}}
-function _renderSub(u){const tb=(rows,cols,hi)=>rows.length?`<table><tr>${cols.map(c=>`<th>${c}</th>`).join('')}</tr>${rows.map(r=>`<tr${hi&&hi.has(r)?' style="background:rgba(235,97,0,.12)" title="이 호실이 포함된 가장 최근 거래"':''}>${cols.map(c=>`<td>${c==='예상호실'?candLinks(r[c]):esc(r[c])}</td>`).join('')}</tr>`).join('')}</table>`:'<p class="mut">없음</p>';
- const rtc=['계약일','거래','층','전용㎡','보증금(만)','월세(만)','매매가(만)','계약기간','만기','신규/갱신','예상호실','후보수'];
+function _renderSub(u){const tb=(rows,cols,hi)=>rows.length?`<table${cols===rtc?' class="rtt"':''}><tr>${cols.map(c=>`<th>${c}</th>`).join('')}${cols===rtc?'<th></th>':''}</tr>${rows.map(r=>`<tr${hi&&hi.has(r)?' style="background:rgba(235,97,0,.12)" title="이 호실이 포함된 가장 최근 거래"':''}>${cols.map(c=>`<td>${c==='예상호실'?candLinks(r[c]):esc(r[c])}</td>`).join('')}${cols===rtc?'<td></td>':''}</tr>`).join('')}</table>`:'<p class="mut">없음</p>';
+ const rtc=['계약일','거래','층','전용㎡','보증금(만)','월세(만)','매매가(만)','계약기간','만기','신규/갱신','예상호실'];
  $('#d-sub').innerHTML=`<h3>상담일지 <span class="mut">(임대인·소유자·현임차인 · ${u.logs.length}건 · 노션 댓글 포함)</span></h3>
  <div style="display:flex;gap:6px;margin-bottom:8px"><textarea id="log-new" rows="2" style="flex:1" placeholder="상담 내용 입력 (⌘+Enter 저장)"></textarea><input id="log-author" placeholder="작성자" style="width:110px" value="${esc(localStorage.author||'')}"><button class="b p" id="log-add">추가</button></div>
  ${u.logs.map(l=>`<div style="border-left:3px solid ${l.source==='notion'?'#c9d1e0':'var(--acc)'};padding:4px 10px;margin:6px 0;white-space:pre-wrap"><div class="mut" style="font-size:12px" data-logtext="${esc(l.text)}">${esc(l.at)} · ${esc(l.author||'')} ${l.source==='notion'?'· 노션 ':''}· <a href="#" data-edit="${l.id}">수정</a> · <a href="#" data-del="${l.id}">삭제</a></div>${esc(l.text)}</div>`).join('')}
@@ -2795,7 +2797,7 @@ new MutationObserver(()=>{if(!$('#drawer').classList.contains('on'))closeSide()}
 let RTA=null,RTAK='';let RTAIDX=null;const candS=s=>String(s||'').split(', ').map(c=>c.replace(/^(\S+?)동\s*/,'$1-').replace(/호$/,'')).join(', ');
 function otRtHtml(rows){const r=ROWS.find(x=>x.id===CUR.id)||CUR;window.__UEX=rows;const xs=rows.filter(y=>rtShow(y,r));if(!xs.length)return '<p class="mut">없음</p>';
  const cols=['계약일','거래','층','전용㎡','보증금(만)','월세(만)','매매가(만)','계약기간','만기','신규/갱신','예상호실'];
- return `<table><tr>${cols.map(c=>`<th>${c}</th>`).join('')}<th>이 호실?</th></tr>${xs.map(y=>`<tr>${cols.map(c=>`<td>${c==='예상호실'?candLinks(y[c]):esc(y[c])}</td>`).join('')}<td style="white-space:nowrap">${pinCell(y)}</td></tr>`).join('')}</table>`}
+ return `<table class="rtt"><tr>${cols.map(c=>`<th>${c}</th>`).join('')}<th>이 호실?</th></tr>${xs.map(y=>`<tr>${cols.map(c=>`<td>${c==='예상호실'?candLinks(y[c]):esc(y[c])}</td>`).join('')}<td>${pinCell(y)}</td></tr>`).join('')}</table>`}
 function aptRtHtml(){if(!RTA){api('/api/rt_apt').then(d=>{RTA=d;RTAIDX=null;if(CUR&&CUR.category==='아파트')api('/api/unit?id='+CUR.id).then(renderSub)}).catch(()=>{});return '<h3>임대차·매매 신고</h3><p class="mut">불러오는 중…</p>'}
  const r=ROWS.find(x=>x.id===CUR.id)||CUR;const xs=aptRtAll(r);const amt=y=>y['거래']==='매매'?'매 '+won(y['매매가(만)']):y['거래']==='전세'?'전 '+won(y['보증금(만)']):'월 '+won(y['보증금(만)'])+' / '+(y['월세(만)']||0);
  const prev=y=>y['신규/갱신']==='갱신'&&y['종전보증금(만)']!==''&&y['종전보증금(만)']!=null?won(y['종전보증금(만)'])+(y['종전월세(만)']?' / '+y['종전월세(만)']:''):'';
