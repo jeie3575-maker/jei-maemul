@@ -959,7 +959,7 @@ async function api(u, o = {}) {
   }
 }
 </script>
-<style>#tabs button[data-t=io],#tg{display:none}</style><meta name="jei-build" content="1797325567"></head><body>
+<style>#tabs button[data-t=io],#tg{display:none}</style><meta name="jei-build" content="1797326683"></head><body>
 <style>
 /* 11/27 디자인 5번(주황) — 아래는 주간모드, 야간모드는 맨 끝 theme 스크립트가 이 색들을 어둡게 바꿔 줌 */
 :root{--navy:#231916;--gold:#E4742C;--gold2:#B4541A;--acc:#B4541A;--bg:#f8f5f3;--line:#e9e0da}
@@ -3503,7 +3503,7 @@ const t=setInterval(()=>{if(typeof META!=='undefined'&&META&&typeof ROWS!=='unde
  // 날짜: 20261130 · 261130 · 11/30 처럼 적어도 인식
  const dtParse=v=>{v=String(v||'').trim();let m=v.match(/^(\d{4}|\d{2})[-./ ]?(\d\d)[-./ ]?(\d\d)$/)||v.match(/^(\d{4}|\d{2})[-./ ]\s*(\d{1,2})[-./ ]\s*(\d{1,2})\.?$/),y,mo,d;if(m){y=+m[1];if(y<100)y+=2000;mo=+m[2];d=+m[3]}else{m=v.match(/^(\d\d)(\d\d)$/)||v.match(/^(\d{1,2})[-./](\d{1,2})$/);if(!m)return'';y=new Date().getFullYear();mo=+m[1];d=+m[2]}const x=new Date(y,mo-1,d);return y>=2000&&y<2100&&x.getMonth()===mo-1&&x.getDate()===d?YMD(x):''};
  const tkDay=ti=>{const m=ti.match(/(^|\s)(20\d\d([-./]?)(0[1-9]|1[0-2])\3(0[1-9]|[12]\d|3[01]))(?=\s|$)/),due=m?dtParse(m[2]):'';if(!due)return{ti,due:''};const t2=ti.replace(m[0],' ').replace(/\s{2,}/g,' ').trim();return{ti:t2||ti,due}};
- const dtF=(id,v)=>`<span class="dtf"><input type="text" id="${id}-t" inputmode="numeric" autocomplete="off" placeholder="20261130" value="${v||''}"><span class="dtc" title="달력에서 고르기">📅${dtBox('id="${id}"',v||'','','')}</span></span>`;
+ const dtF=(id,v)=>`<span class="dtf"><input type="text" id="${id}-t" inputmode="numeric" autocomplete="off" placeholder="20261130" value="${v||''}"><span class="dtc" title="달력에서 고르기">📅<input type="date" id="${id}" value="${v||''}" tabindex="-1"></span></span>`;
  const dtWire=el=>{const q=i=>el.querySelector('#'+i);el.addEventListener('input',e=>{const i=e.target.id;if(i==='tk-due-t'||i==='q-td-t')q(i.slice(0,-2)).value=dtParse(e.target.value);else if(i==='tk-due'||i==='q-td')q(i+'-t').value=e.target.value});el.addEventListener('change',e=>{const i=e.target.id;if(i==='tk-due-t'||i==='q-td-t'){const v=dtParse(e.target.value);if(v)e.target.value=v}else if(i==='tk-due'||i==='q-td')q(i+'-t').value=e.target.value});el.addEventListener('click',e=>{if(e.target.type==='date'&&e.target.closest('.dtc')){try{e.target.showPicker()}catch(_){}}})};
  const dtBad=(el,id)=>{const t=el.querySelector('#'+id+'-t');if(!t||!t.value.trim()||dtParse(t.value))return false;alert('기한 날짜를 확인해 주세요 (예: 20261130)');t.focus();return true};
  const tkTime=t=>{const m=String(t&&t.note||'').match(/^\[시각 (\d\d:\d\d)\]\n?/);return m?m[1]:''};
