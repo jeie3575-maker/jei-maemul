@@ -959,7 +959,7 @@ async function api(u, o = {}) {
   }
 }
 </script>
-<style>#tabs button[data-t=io],#tg{display:none}</style><meta name="jei-build" content="1797329123"></head><body>
+<style>#tabs button[data-t=io],#tg{display:none}</style><meta name="jei-build" content="1797337791"></head><body>
 <style>
 /* 11/27 디자인 5번(주황) — 아래는 주간모드, 야간모드는 맨 끝 theme 스크립트가 이 색들을 어둡게 바꿔 줌 */
 :root{--navy:#231916;--gold:#E4742C;--gold2:#B4541A;--acc:#B4541A;--bg:#f8f5f3;--line:#e9e0da}
@@ -4447,7 +4447,21 @@ const openIds=()=>new Set(Q.filter(q=>q.status!=='등록 완료'&&!isTa(q)).map(
 const cday=r=>{const m=String(r.title||'').match(/^\s*(\d\d)(\d\d)/);if(!m)return 0;const t=new Date(),md=+(m[1]+m[2]),now=(t.getMonth()+1)*100+t.getDate();return (t.getFullYear()-(md>now?1:0))*10000+md};
 const isE=r=>auto(r)==='전자홍보'?1:0;
 // 후보 = 가능 + 금액·호수 있음 + 아직 안 올린 매물
-function cands(){const o=openIds(),w=KEY.trim().toLowerCase().split(/\s+/).filter(Boolean);
+// 12/15 후보 필터(매물장 필터처럼): 단지·거래·타입·동·층·평형
+const AFL={danji:new Set(),kind:new Set(),typ:new Set(),dong:new Set(),fl1:'',fl2:'',py1:'',py2:''};let AFO=false;
+const afN=()=>['danji','kind','typ','dong'].reduce((n,k)=>n+AFL[k].size,0)+(AFL.fl1!==''||AFL.fl2!==''?1:0)+(AFL.py1!==''||AFL.py2!==''?1:0);
+function afPass(r){const A=AFL;if(A.danji.size&&!A.danji.has(r.danji||''))return false;if(A.kind.size&&!kinds(r.deal).some(k=>A.kind.has(k)))return false;if(A.typ.size&&!A.typ.has(String(r.typ||'').trim()||'(없음)'))return false;if(A.dong.size&&!A.dong.has(nDongLbl(r)))return false;
+ const fl=flOf(r);if((A.fl1!==''||A.fl2!=='')&&(fl==null||(A.fl1!==''&&fl<+A.fl1)||(A.fl2!==''&&fl>+A.fl2)))return false;
+ const py=r.pyeong==null||r.pyeong===''?null:+r.pyeong;if((A.py1!==''||A.py2!=='')&&(py==null||(A.py1!==''&&py<+A.py1)||(A.py2!==''&&py>+A.py2)))return false;return true}
+function cands(){return cands0().filter(afPass)}
+function afPanel(){const base=cands0(),inD=AFL.danji.size?base.filter(r=>AFL.danji.has(r.danji||'')):base,cnt=(L,f)=>{const m={};L.forEach(r=>{[].concat(f(r)).forEach(k=>{if(k)m[k]=(m[k]||0)+1})});return m};
+ const dj=cnt(base,r=>r.danji||''),kd=cnt(inD,r=>kinds(r.deal)),ty=cnt(inD,r=>String(r.typ||'').trim()||'(없음)'),dg=cnt(inD,nDongLbl);
+ const chips=(k,m,ord)=>(ord||Object.keys(m).sort((a,b)=>m[b]-m[a])).filter(v=>m[v]||AFL[k].has(v)).map(v=>`<span class="chip ${AFL[k].has(v)?'on':''}" data-af="${k}" data-v="${E(v)}">${E(v)} ${m[v]||0}</span>`).join('');
+ const tags=[...['danji','kind','typ','dong'].flatMap(k=>[...AFL[k]].map(v=>[k,v,(k==='dong'?v:v)])),...(AFL.fl1!==''||AFL.fl2!==''?[['fl','','층 '+AFL.fl1+'~'+AFL.fl2]]:[]),...(AFL.py1!==''||AFL.py2!==''?[['py','','평형 '+AFL.py1+'~'+AFL.py2]]:[])].map(([k,v,t])=>`<span class="chip on" data-afx="${k}" data-v="${E(v)}">${E(t)} ✕</span>`).join('');
+ const box=AFO?`<div class="afbox"><div class="afr"><span class="mut">단지</span>${chips('danji',dj)}</div><div class="afr"><span class="mut">거래</span>${chips('kind',kd,['매매','전세','월세'])}</div><div class="afr"><span class="mut">타입</span>${chips('typ',ty)}</div><div class="afr"><span class="mut">동</span>${chips('dong',dg)}</div>
+ <div class="afr"><span class="mut">층</span><input class="afi" data-afr="fl1" inputmode="numeric" placeholder="부터" value="${E(AFL.fl1)}">~<input class="afi" data-afr="fl2" inputmode="numeric" placeholder="까지" value="${E(AFL.fl2)}"><span class="mut" style="margin-left:14px">평형</span><input class="afi" data-afr="py1" inputmode="decimal" placeholder="부터" value="${E(AFL.py1)}">~<input class="afi" data-afr="py2" inputmode="decimal" placeholder="까지" value="${E(AFL.py2)}"></div></div>`:'';
+ return `<div class="bar chips" id="aq-af"><span class="chip ${AFO||afN()?'on':''}" id="aq-aft">필터 ${AFO?'▴':'▾'}${afN()?' '+afN():''}</span>${tags}${afN()?'<span class="chip" id="aq-afc">초기화</span>':''}</div>${box}`}
+function cands0(){const o=openIds(),w=KEY.trim().toLowerCase().split(/\s+/).filter(Boolean);
  return ROWS.filter(r=>r.category!=='휴지통'&&r.ho&&isAvail(r.title)&&price(r)&&!o.has(r.id)&&!String(r.ad||'').split(',').some(x=>x.trim()==='대기')&&(BANK||(!/뱅크/.test(r.ad||'')&&!String((r.extra||{})['광고번호']||'').trim()))).filter(r=>{if(!w.length)return true;const h=[r.danji,r.dong,r.ho,r.typ].join(' ').toLowerCase();return w.every(x=>h.includes(x))}).sort((x,y)=>isE(y)-isE(x)||cday(y)-cday(x))}
 const marks=c=>c.stop.map(x=>`<em class="st">${E(x)}</em>`).join('')+c.warn.map(x=>`<em class="wn">${E(x)}</em>`).join('')+(c.stop.length+c.warn.length?'':'<em class="ok">통과</em>');
 // 11/30 촘촘한 표 + 줄마다 네이버 대조 (backend.js adqMatch)
@@ -4719,7 +4733,7 @@ function tools(){const {all=0,cats=[],n={},g={},a={},aall=0}=CATN,o=(v,t,cur)=>`
 function draw(){alloc();const n=SLOT.e_count,rows=ERR?'':F==='후보'?candRows():F==='재업로드'?reRows():queueRows();
  T.innerHTML=`<div class="aqs">${tally()}<span title="${n==null?'':E(new Date(SLOT.at).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'numeric',minute:'2-digit'}))+' '+E(SLOT.by_name||'')+' 기준'}">공동주택 전자홍보 ${n==null?'<b>미입력</b>':`남음 <b class="${n+reAdj()>=100?'aqfull':''}">${Math.max(0,100-n-reAdj())}</b><span class="mut">/100</span>`}</span><button class="b" id="aq-slot">고치기</button>${quota()}</div>
  <div class="bar chips">${['후보','작성 대기','서명 대기','등록 완료'].map(x=>`<span class="chip ${F===x?'on':''}" data-f="${x}">${LB(x)} ${x==='후보'?cands().length:Q.filter(q=>q.status===x||(x==='서명 대기'&&q.status==='입력 대기')).length}</span>`).join('')}<span class="chip ${F==='재업로드'?'on':''}" data-f="재업로드">재업로드 ${RL().filter(x=>RS(x.id).s!=='done').length}</span><span class="chip ${F==='보관'?'on':''}" data-f="보관">보관 ${QA.length}</span><span class="chip ${POPF?'on':''}" data-pf="1" title="주력매물로 체크한 광고만 보기">주력만 ${Q.filter(q=>q.pop_checked||isPop(L(q.listing_id))).length}</span><button class="b" id="aq-re">새로고침</button></div>
- <div class="bar" id="aq-tools">${F==='후보'||F==='재업로드'?`<input id="aq-q" placeholder="단지 동 호" value="${E(KEY)}">`:''}<span id="aq-tl">${F==='재업로드'?reTools():tools()}</span></div>
+ <div class="bar" id="aq-tools">${F==='후보'||F==='재업로드'?`<input id="aq-q" placeholder="단지 동 호" value="${E(KEY)}">`:''}<span id="aq-tl">${F==='재업로드'?reTools():tools()}</span></div>${F==='후보'?afPanel():''}
  <div id="aq-body">${ERR?`<div class="aqfull">목록을 불러오지 못했어요: ${E(ERR)}</div>`:rows}</div>
  <p class="mut" style="font-size:12.5px">네이버 칸은 같은 동·층·타입·거래로 찾은 추정이에요(네이버는 호수 비공개). 마지막 수집 자료 기준. 글자를 누르면 광고가 열려요.<br>흐름: 후보 → 올리기(특징·설명 자동 채움 + 뱅크 임시저장 요청, 빠진 항목이 있으면 못 올려요) → 서명 대기(작성 중 포함, 전자홍보는 의뢰인 본인이 마우스로 이름 쓰기) → 등록 완료. 지금 안 올릴 매물은 [대기로] 빼 두고 대기 칸에서 다시 검토해요. 의뢰받은 거래 가능한 호실만 올려 주세요.</p>`;nvFill();paintMiss()}
 const open=async()=>{draw();await load();SEL=new Set([...SEL].filter(i=>Q.some(q=>q.id===i)));draw()};
@@ -4780,6 +4794,13 @@ async function release(ids){if(!ids.length)return toastS('먼저 매물을 선�
  SEL.clear();toastS(n+'건을 다시 올렸어요'+(skip?' · '+skip+'건은 올릴 수 없어 남겼어요':'')+(err?' · 실패: '+err:''));await open()}
 const body=()=>{alloc();T.querySelector('#aq-body').innerHTML=F==='후보'?candRows():F==='재업로드'?reRows():queueRows();const t=T.querySelector('#aq-tl');if(t)t.innerHTML=F==='재업로드'?reTools():tools();nvFill();paintMiss()};
 if(typeof renderList==='function'){const base=renderList;renderList=function(){const v=base.apply(this,arguments);if(!T.hidden&&!T.contains(document.activeElement?.closest?.('input,textarea,select')||null)){NV.clear();body()}return v}}
+T.addEventListener('click',e=>{const c=e.target.closest('[data-af],[data-afx],#aq-aft,#aq-afc');if(!c||!T.contains(c))return;
+ if(c.id==='aq-aft'){AFO=!AFO;draw();return}
+ if(c.id==='aq-afc'){['danji','kind','typ','dong'].forEach(k=>AFL[k].clear());AFL.fl1=AFL.fl2=AFL.py1=AFL.py2='';PG=1;SEL.clear();draw();return}
+ if(c.dataset.af){const S=AFL[c.dataset.af],v=c.dataset.v;S.has(v)?S.delete(v):S.add(v);if(c.dataset.af==='danji'){AFL.typ.clear();AFL.dong.clear()}}
+ else{const k=c.dataset.afx;if(AFL[k]instanceof Set)AFL[k].delete(c.dataset.v);else if(k==='fl')AFL.fl1=AFL.fl2='';else if(k==='py')AFL.py1=AFL.py2=''}
+ PG=1;SEL.clear();draw()});
+T.addEventListener('change',e=>{const t=e.target;if(!t.dataset||!t.dataset.afr)return;const v=t.value.replace(/[^\d.]/g,'');AFL[t.dataset.afr]=v;PG=1;SEL.clear();draw()});
 T.addEventListener('input',e=>{if(e.target.id==='aq-q'){KEY=e.target.value;PG=1;SEL.clear();body()}});
 T.addEventListener('input',e=>{const t=e.target,k=t.dataset.k;if(!k)return;const q=Q.find(x=>x.id===t.closest('[data-id]')?.dataset.id);if(!q)return;const d={...txt(q)};d[k]=t.type==='checkbox'?t.checked:k==='floor_show'?(t.value===''?null:t.value==='true'):t.value;
  const un=k==='seller_nm'?'name_ok':k==='seller_tel'||k==='seller_co'?'tel_ok':'';if(un){d[un]=false;const b=t.closest('.aqed').querySelector(`[data-k="${un}"]`);if(b)b.checked=false}DR.set(q.id,d);const c=t.closest('.aqed').querySelector(`[data-c="${k}"]`);if(c)c.textContent=t.value.length+'/'+t.maxLength;if(MISS.has(q.id))paintMiss()});
@@ -4862,7 +4883,7 @@ if(DB){DB.hidden=false;DB.onclick=async()=>{if(!CUR||!CUR.id)return toastS('먼�
 #t-adq .aqre-a{display:flex;flex-wrap:wrap;gap:4px;align-items:center}#t-adq td.aqre-a{display:table-cell;white-space:nowrap}#t-adq td.aqre-a .b{margin-right:4px}#t-adq .aqre em,#t-adq .aqre-m em{font-style:normal;margin-right:4px}#t-adq a.b{display:inline-block;text-decoration:none}
 #t-adq .aqed label.aqmiss{outline:2px solid #d1242f;outline-offset:2px;background:#ffebe9;color:#a40e26;border-radius:6px}#t-adq .aqmsg{color:#a40e26;background:#ffebe9;border:1px solid #d1242f;border-radius:6px;padding:6px 10px;font-weight:700}
 #t-adq .aqbar{width:1px;align-self:stretch;background:#dfe3ea}#t-adq .aqs .b{padding:2px 8px}
-#t-adq .bar{margin-bottom:6px}#t-adq #aq-tools{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}#t-adq #aq-q{flex:1 1 140px;max-width:300px}#t-adq #aq-tl{display:contents}
+#t-adq .afbox{border:1px solid var(--line,#ddd);border-radius:8px;padding:6px 10px;margin-bottom:6px}#t-adq .afr{display:flex;flex-wrap:wrap;gap:4px 6px;align-items:center;margin:3px 0}#t-adq .afr>.mut{width:36px;flex:none}#t-adq .afi{width:64px}#t-adq .bar{margin-bottom:6px}#t-adq #aq-tools{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}#t-adq #aq-q{flex:1 1 140px;max-width:300px}#t-adq #aq-tl{display:contents}
 #t-adq .aqfull{color:#c92a2a;font-weight:700}
 #t-adq .aqw{overflow-x:auto}#t-adq .aqw table{width:100%}#t-adq .aqw th{position:static;white-space:nowrap}
 #t-adq .aqw th,#t-adq .aqw td{padding:3px 5px;white-space:normal;word-break:keep-all}
