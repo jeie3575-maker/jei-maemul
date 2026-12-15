@@ -872,6 +872,7 @@ async function api(u, o = {}) {
     case '/api/log': { const d = JSON.parse(o.body); const r = chk(await sb.from('logs').insert({listing_id: d.listing_id, text: d.text, author: d.author, source: 'app'}).select('id').single()); _cache.listings = null; return {id: r.id} }
     case '/api/log_delete': { const r = chk(await sb.from('logs').delete().eq('id', +q.id).select('id')); if (!(r || []).length) throw new Error('삭제 권한이 없어요 (대표·박윤진 실장만 삭제할 수 있어요)'); _base?.G.delete(+q.id); saveBase(); _cache.listings = null; return {ok: true} }
     case '/api/log_update': { const d = JSON.parse(o.body); chk(await sb.from('logs').update({text: d.text}).eq('id', d.id)); { const o = _base?.G.get(+d.id); if (o) { _base.G.set(+d.id, {...o, text: d.text}); saveBase() } } _cache.listings = null; return {ok: true} }
+    case '/api/blogplan': { const r = await loadRef('blogplan'); return {html: (r.rows && r.rows.html) || ''} }
     case '/api/refroom': { const r = await loadRef('refroom'); return {html: (r.rows && r.rows.html) || ''} }
     case '/api/adpending': { const r = chk(await sb.from('refdata').select('data').eq('name', 'ad_pending').maybeSingle()); return (r && r.data) || {list: []} }
     case '/api/recon': return await recon();
@@ -959,7 +960,7 @@ async function api(u, o = {}) {
   }
 }
 </script>
-<style>#tabs button[data-t=io],#tg{display:none}</style><meta name="jei-build" content="1797326683"></head><body>
+<style>#tabs button[data-t=io],#tg{display:none}</style><meta name="jei-build" content="1797327448"></head><body>
 <style>
 /* 11/27 디자인 5번(주황) — 아래는 주간모드, 야간모드는 맨 끝 theme 스크립트가 이 색들을 어둡게 바꿔 줌 */
 :root{--navy:#231916;--gold:#E4742C;--gold2:#B4541A;--acc:#B4541A;--bg:#f8f5f3;--line:#e9e0da}
@@ -1808,11 +1809,11 @@ async function smsTplOpen(theme){let cur={},DT=null;try{const r=await api('/api/
  el.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{const k=b.dataset.d;val[k]=SMS_DEF[k];paint(k)});
  el.querySelectorAll('.st-save').forEach(s=>s.onclick=async()=>{const tpl={...cur};for(const k in val){if(FK.includes(k))continue;const v=val[k].trim();if(v&&v!==SMS_DEF[k])tpl[k]=v;else delete tpl[k]}s.disabled=true;
   try{await api('/api/sms_tpl_set',{method:'POST',body:JSON.stringify({tpl})});cur=tpl;if(FK.length){let ch=0;FK.forEach(k=>{const f=DT.fee[k.slice(4)],v=val[k].trim();if(v&&v!==f.msg){f.msg=v;SMS_DEF[k]=v;ch=1}});if(ch)await api('/api/doctpl_set',{method:'POST',body:JSON.stringify({tpl:DT})})}toast('저장했어요')}catch(e){alert('저장 실패: '+e.message)}s.disabled=false})}
-async function refOpen(){document.getElementById('refroom')?.remove();const el=document.createElement('div');el.id='refroom';el.style.cssText='position:fixed;inset:0;z-index:10000;background:#fcf9f5;display:flex;flex-direction:column';
- el.innerHTML='<div style="display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:3px solid #E4742C"><b style="flex:1">📚 업무 참고자료실</b><button type="button" class="b" id="ref-x">닫기</button></div><iframe title="업무 참고자료실" sandbox="" style="flex:1;border:0;width:100%"></iframe>';
+async function refOpen(k){const BP=k==='blog',TT=BP?'📝 블로그 운영안':'📚 업무 참고자료실';document.getElementById('refroom')?.remove();const el=document.createElement('div');el.id='refroom';el.style.cssText='position:fixed;inset:0;z-index:10000;background:#fcf9f5;display:flex;flex-direction:column';
+ el.innerHTML=`<div style="display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:3px solid #E4742C"><b style="flex:1">${TT}</b><button type="button" class="b" id="ref-x">닫기</button></div><iframe title="${TT}" sandbox="" style="flex:1;border:0;width:100%"></iframe>`;
  document.body.appendChild(el);const close=()=>{el.remove();removeEventListener('keydown',key,true)},key=e=>{if(e.key==='Escape'){close();e.stopPropagation()}};addEventListener('keydown',key,true);el.querySelector('#ref-x').onclick=close;
  const f=el.querySelector('iframe'),msg=m=>f.srcdoc=`<meta charset="utf-8"><p style="font:15px sans-serif;padding:20px">${m}</p>`;msg('불러오는 중…');
- try{const r=await api('/api/refroom');if(r.error)throw new Error(r.error);if(r.html)f.srcdoc=r.html;else msg('아직 자료가 없어요.')}catch(e){msg('불러오지 못했어요. 인터넷을 확인하고 다시 열어 주세요.')}}
+ try{const r=await api(BP?'/api/blogplan':'/api/refroom');if(r.error)throw new Error(r.error);if(r.html)f.srcdoc=r.html;else msg('아직 자료가 없어요.')}catch(e){msg('불러오지 못했어요. 인터넷을 확인하고 다시 열어 주세요.')}}
 function qrOpen(){const url='https://jeie-realty.github.io';const el=simpleModal('🔳 호반제이 홈페이지 QR',`<div style="text-align:center"><div id="qr-box" style="display:inline-block;padding:12px;background:#fcf9f5;border:1px solid #c9d1de;border-radius:12px"></div><p><b>${url}</b></p><p class="mut" style="font-size:13px">명함·전단지·카톡 프로필에 넣을 수 있어요. 이미지로 저장하려면 QR을 길게 누르거나 우클릭하세요.</p></div>`);
  const draw=()=>{try{new QRCode(el.querySelector('#qr-box'),{text:url,width:220,height:220})}catch(e){el.querySelector('#qr-box').textContent='QR을 만들지 못했어요: '+e.message}};
  if(window.QRCode)draw();else{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js';s.onload=draw;s.onerror=()=>{el.querySelector('#qr-box').textContent='QR 라이브러리를 못 불러왔어요 (인터넷 확인)'};document.head.appendChild(s)}}
@@ -2100,13 +2101,13 @@ async function memOpen(){
 // ---- 11/17 상단 메뉴 묶음: 매물장 · 상담일지 · 매물관리▾ · 정보실▾ ----
 (function(){const nav=document.getElementById('tabs');if(!nav)return;
  const B=t=>nav.querySelector(`button[data-t="${t}"]`),cloud=!!window.SB_URL;
- const G=[{n:'매물관리',items:[['@box','문자함'],['@ct','계약 안내·특약'],['@vd','협력업체'],['call','전화 목록'],['recon','네이버 광고 대조'],['manki','만기 알림']]},{n:'정보실',items:[['brief','정책·뉴스'],['@ref','업무 참고자료실'],['sise','시세'],['io','백업']]},{n:'설정',items:[['@man','매물장 사용설명서'],['@rc','광고 대조 확인 설정'],['@sms','문자 문구 관리'],['@qr','홈페이지 QR'],['@home','폰 홈 화면에 추가']]}];
+ const G=[{n:'매물관리',items:[['@box','문자함'],['@ct','계약 안내·특약'],['@vd','협력업체'],['call','전화 목록'],['recon','네이버 광고 대조'],['manki','만기 알림']]},{n:'정보실',items:[['brief','정책·뉴스'],['@ref','업무 참고자료실'],['@blog','블로그 운영안'],['sise','시세'],['io','백업']]},{n:'설정',items:[['@man','매물장 사용설명서'],['@rc','광고 대조 확인 설정'],['@sms','문자 문구 관리'],['@qr','홈페이지 QR'],['@home','폰 홈 화면에 추가']]}];
  const HID=[['@dir','라인별 방향표']];// 숨긴 메뉴: 실장(내 컴퓨터·내 계정)에게만 설정에 보임
  const grp=new Set();G.forEach(g=>g.items.forEach(([t])=>{if(!t.startsWith('@')){grp.add(t);const b=B(t);if(b)b.dataset.g='1'}}));
  [B('list'),B('cs'),B('adq'),B('fee'),B('cal')].forEach(b=>b&&nav.appendChild(b));
  {const st=document.createElement('style');st.textContent='#dir-open{display:none!important}.tmenu .thid button{display:block;width:100%}';document.head.appendChild(st)}
  let menu=null;const closeMenu=()=>{menu&&menu.remove();menu=null};
- const go=t=>{closeMenu();if(t==='@man')return manualOpen();if(t==='@ref')return refOpen();if(t==='@rc')return rcSettings();if(t==='@qr')return qrOpen();if(t==='@sms')return smsTplOpen();if(t==='@pl')return phoneLookupOpen();if(t==='@vd')return vendorOpen();if(t==='@bd')return boardOpen();if(t==='@ct')return contractOpen('');if(t==='@box')return smsBoxOpen();if(t==='@mem')return memOpen();if(t==='@home')return homeGuide();if(t==='@dir'){B('list').click();setTimeout(()=>{const P=document.getElementById('dirpanel');if(P&&P.hidden)document.getElementById('dir-open').click()},30);return}B(t)?.click()};
+ const go=t=>{closeMenu();if(t==='@man')return manualOpen();if(t==='@ref')return refOpen();if(t==='@blog')return refOpen('blog');if(t==='@rc')return rcSettings();if(t==='@qr')return qrOpen();if(t==='@sms')return smsTplOpen();if(t==='@pl')return phoneLookupOpen();if(t==='@vd')return vendorOpen();if(t==='@bd')return boardOpen();if(t==='@ct')return contractOpen('');if(t==='@box')return smsBoxOpen();if(t==='@mem')return memOpen();if(t==='@home')return homeGuide();if(t==='@dir'){B('list').click();setTimeout(()=>{const P=document.getElementById('dirpanel');if(P&&P.hidden)document.getElementById('dir-open').click()},30);return}B(t)?.click()};
  const mk=g=>{const w=document.createElement('span');w.className='tgrp';const b=document.createElement('button');b.type='button';b.dataset.grp=g.n;b.innerHTML=`${g.n} ▾<span class="tbadge" hidden></span>`;w.appendChild(b);nav.appendChild(w);
   b.onclick=e=>{e.stopPropagation();if(menu&&menu.dataset.g===g.n){closeMenu();return}closeMenu();const cur=nav.querySelector('button[data-t].on')?.dataset.t;
    menu=document.createElement('div');menu.className='tmenu';menu.dataset.g=g.n;
