@@ -959,7 +959,7 @@ async function api(u, o = {}) {
   }
 }
 </script>
-<style>#tabs button[data-t=io],#tg{display:none}</style><meta name="jei-build" content="1797404906"></head><body>
+<style>#tabs button[data-t=io],#tg{display:none}</style><meta name="jei-build" content="1797427052"></head><body>
 <style>
 /* 11/27 디자인 5번(주황) — 아래는 주간모드, 야간모드는 맨 끝 theme 스크립트가 이 색들을 어둡게 바꿔 줌 */
 :root{--navy:#231916;--gold:#E4742C;--gold2:#B4541A;--acc:#B4541A;--bg:#f8f5f3;--line:#e9e0da}
@@ -1023,7 +1023,7 @@ main input:not([type=checkbox]):not([type=radio]),main select,main textarea{max-
   <style>#f-more-pop:not([hidden]){display:flex}#f-more-pop[hidden]{display:none}</style><span id="f-skel-wrap"><label title="임대인·연락처·상담 등 내용이 하나도 없는 호실 목록(건축물대장·네이버로 채운 호실)은 숨겨요. 검색하면 같이 나와요"><input type="checkbox" id="f-skel" checked> 빈 호실 숨기기 <span id="skel-n" class="mut"></span></label></span>
   <span id="f-more-wrap" style="position:relative;display:inline-block"><button class="b" type="button" id="f-more">더보기 ▾<b id="more-n"></b></button><div id="f-more-pop" hidden style="position:absolute;z-index:30;top:100%;left:0;margin-top:4px;background:var(--panel,#fcf9f5);border:1px solid var(--line,#ccc);border-radius:8px;padding:8px 12px;min-width:230px;box-shadow:0 4px 14px rgba(0,0,0,.25);flex-direction:column;gap:6px">
    <label><input type="checkbox" id="f-active"> 진행 중인 매물만</label>
-   <label title="우리 부동산에서 계약한 호실만 (진행 중 조건은 무시)"><input type="checkbox" id="f-our"> 우리 계약만</label>
+   <label title="우리 부동산에서 계약한 호실만 (진행 중 조건은 무시)"><input type="checkbox" id="f-our"> 우리계약만 보기</label>
    <label title="임대인 번호가 메모의 번호와 달라 확인이 필요한 호실만"><input type="checkbox" id="f-tel"> 번호 확인 필요</label>
    <label><input type="checkbox" id="f-ad"> 광고(네이버·뱅크) 표시된 것만</label>
    <button class="b" id="f-stale" title="가능으로 되어 있지만 확인한 지 14일 넘은 매물 (오래된 순)">⏰ 재확인 필요 <b id="stale-n"></b></button>
@@ -3316,7 +3316,7 @@ function opts(k){const rows=ROWS.filter(r=>(CAT==='전체'||(r.category||'오피
  const nat=['dong','ho'].includes(k);return Object.keys(c).sort((a,b)=>nat?String(a).localeCompare(String(b),'ko',{numeric:true}):(a==='(미입력)'?1:b==='(미입력)'?-1:c[b]-c[a])).map(v=>[v,c[v]])}
 const isOn=id=>{const e=G(id);return !!e&&(e.type==='checkbox'?e.checked:e.classList.contains('on'))};
 function hideOld(){['f-avail','f-use','f-adt','f-danji'].forEach(id=>{const e=G(id);if(!e)return;e.style.setProperty('display','none','important');const p=e.previousElementSibling;if(p&&p.tagName==='SPAN'&&p.classList.contains('mut'))p.style.setProperty('display','none','important')});
- Q.forEach(([id])=>{const e=G(id);if(!e)return;(e.type==='checkbox'?e.closest('label'):e).style.setProperty('display','none','important')})}
+ Q.forEach(([id])=>{const e=G(id);if(!e||id==='f-our')return;(e.type==='checkbox'?e.closest('label'):e).style.setProperty('display','none','important')})}
 function resetAll(){NF={dong:'',ho:'',typ:'',room:'',status:'',ad:'',py1:'',py2:'',pk:NF.pk||'sale',pr1:'',pr2:'',cat:CAT}}
 const els={};
 function mk(k){const w=D.createElement('span');w.className='nc';w.dataset.k=k;
