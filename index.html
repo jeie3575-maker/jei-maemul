@@ -959,7 +959,7 @@ async function api(u, o = {}) {
   }
 }
 </script>
-<style>#tabs button[data-t=io],#tg{display:none}</style><meta name="jei-build" content="1797427052"></head><body>
+<style>#tabs button[data-t=io],#tg{display:none}</style><meta name="jei-build" content="1797428039"></head><body>
 <style>
 /* 11/27 디자인 5번(주황) — 아래는 주간모드, 야간모드는 맨 끝 theme 스크립트가 이 색들을 어둡게 바꿔 줌 */
 :root{--navy:#231916;--gold:#E4742C;--gold2:#B4541A;--acc:#B4541A;--bg:#f8f5f3;--line:#e9e0da}
@@ -1144,7 +1144,7 @@ const EXCOL={'전자상가':['지분/평단가'],'주택·빌딩·토지':['연�
 const ROOMS=['단층','복층','원룸','1.5룸','분리형','방1거실1','투룸','쓰리룸 이상'];const roomCat=c=>['오피스텔','주택·빌딩·토지'].includes(c);
 const ROOMRE={'단층':/단층/,'복층':/복층/,'원룸':/원룸|(^|[^\d.])1룸/,'1.5룸':/1\.5룸/,'분리형':/분리형/,'방1거실1':/방1거실1/,'투룸':/투룸|(^|[^\d.])2룸/,'쓰리룸 이상':/쓰리룸|(^|[^\d.])[3-9]룸/};
 const roomHas=(r,o)=>ROOMRE[o].test(String((r.extra||{})['구조']||''));
-const EX_HIDE=[...new Set([...Object.values(EXCOL).flat(),'중도퇴실','퇴실일','퇴실협의','임대인메모','전속','전속만료','우리계약','소유자(대장)','소유변동일','소유확인일','챙김확인','광고확인','전화제외','광고내려감','광고근거','광고거절','광고번호','광고가','대장평','면적메모','네이버면적','광고확정','광고제외','광고부재','주소','구조'])];const EARLY=['만기 퇴실','중도퇴실 예정','중도퇴실 완료','계약 연장'];// 분류 전용 칸(EXCOL)은 그 분류에서만 숨기고, 다른 분류에서는 추가정보에 보이게
+const EX_HIDE=[...new Set([...Object.values(EXCOL).flat(),'중도퇴실','퇴실일','퇴실협의','임대인메모','전속','전속만료','우리계약','우리관리','소유자(대장)','소유변동일','소유확인일','챙김확인','광고확인','전화제외','광고내려감','광고근거','광고거절','광고번호','광고가','대장평','면적메모','네이버면적','광고확정','광고제외','광고부재','주소','구조'])];const EARLY=['만기 퇴실','중도퇴실 예정','중도퇴실 완료','계약 연장'];// 분류 전용 칸(EXCOL)은 그 분류에서만 숨기고, 다른 분류에서는 추가정보에 보이게
 const exHid=(k,c)=>EX_HIDE.includes(k)&&((EXCOL[c]||[]).includes(k)||!Object.values(EXCOL).flat().includes(k));const exShown=(e,c)=>Object.entries(e||{}).filter(([a])=>!exHid(a,c));
 const AVAIL=['가능','공동','공동가능','연락안됨','보류','급매','전속','계약완료','급매가능','공실','퇴거예정','가능?','가계약','홀딩','모집보류','계약','표시없음'];const AVW=['가능','가능?','공동','연락안됨','보류','확인중'];
 // 가능 판정 한 곳: '가능'(단 '가능?' 제외) 또는 '공동' 포함. '공동가능'·'급매가능'도 가능. 연락안됨·보류·가능?는 가능 아님
@@ -1162,12 +1162,12 @@ function derive(r){if(r._d)return r;const t=(r.title||'').trim();const m=/^(\d{2
 const avHtml=a=>a&&a!=='표시없음'?String(a).split('·').map(x=>`<span class="av av-${esc(x)}">${esc(x)}</span>`).join(' '):'';
 const active=r=>/가능/.test(r.title||'')&&!/불가/.test(r.title||'');
 const ourC=r=>{const a=(r.extra||{})['우리계약'];return Array.isArray(a)&&a.length?a:null};const ourLine=c=>`${String(c.cd).slice(2).replace(/-/g,'.')} 계약 · ${c.tp||''} ${c.amt||''}${c.mk?' · 만기 '+String(c.mk).slice(2).replace(/-/g,'.'):''}`;
-const ourHtml=r=>{const a=ourC(r);if(!a)return '';const c=a[0],t=new Date(),td=t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0'),old=c.mk&&c.mk<td;return `<span class="our${old?' old':''}" title="${esc(a.map(ourLine).join('\n'))}">우리계약 ${esc(String(c.cd).slice(2).replace(/-/g,'.'))}${old?' (만기지남)':''}</span>`};
+const ourHtml=r=>{if(window.jeiOur)return jeiOur.badge(r);const a=ourC(r);if(!a)return '';const c=a[0],t=new Date(),td=t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0'),old=c.mk&&c.mk<td;return `<span class="our${old?' old':''}" title="${esc(a.map(ourLine).join('\n'))}">우리계약 ${esc(String(c.cd).slice(2).replace(/-/g,'.'))}${old?' (만기지남)':''}</span>`};
 
 let OUR_EDIT=null,OUR_ID=null;
 function ourBox(r,ed){if(ed===undefined&&OUR_ID!==r.id){OUR_ID=r.id;OUR_EDIT=null}ed=ed===undefined?OUR_EDIT:ed;const a=ourC(r)||[];const form=(c,i)=>`<div style="margin:6px 0;padding:8px;border:1px solid #9db8f5;border-radius:8px;background:#f5f9ff"><label>계약일 ${dtBox('id="our-cd"',c.cd||'','','width:150px')}</label> <label>거래 <select id="our-tp">${['월세','전세','매매'].map(t=>`<option ${t===(c.tp||'월세')?'selected':''}>${t}</option>`).join('')}</select></label> <label>금액(만원) <input id="our-amt" value="${esc(c.amt||'')}" placeholder="예: 2000/226 또는 40000" style="width:130px"></label> <label>만기일 ${dtBox('id="our-mk"',c.mk||'','','width:150px')}</label> <button class="b" type="button" data-our="save" data-i="${i}">저장</button> <button class="b" type="button" data-our="cancel">취소</button></div>`;
- return `<div class="dsec nohide" id="our-box"><h4>🏠 우리 계약 <span class="mut" style="font-weight:400;font-size:12px">용산호반제이</span> <button class="b" type="button" data-our="add" style="font-size:12px;padding:2px 8px">＋ 우리 계약 추가</button></h4>${a.map((c,i)=>ed===i?form(c,i):`<div style="font-size:13px;line-height:1.9">${esc(ourLine(c))} <button class="b" type="button" data-our="edit" data-i="${i}" style="font-size:11px;padding:1px 6px">수정</button> <button class="b" type="button" data-our="del" data-i="${i}" style="font-size:11px;padding:1px 6px">삭제</button></div>`).join('')}${ed==='new'?form({},-1):''}${!a.length&&ed!=='new'?'<div class="mut" style="font-size:12px">우리가 계약한 기록이 없습니다.</div>':''}</div>`}
-async function ourSave(list){const ex={...(CUR.extra||{})};if(list.length)ex['우리계약']=list;else delete ex['우리계약'];const ext=Object.keys(ex).length?ex:null;
+ return `<div class="dsec nohide" id="our-box"><h4>🏠 우리 계약 <span class="mut" style="font-weight:400;font-size:12px">용산호반제이</span> <button class="b" type="button" data-our="add" style="font-size:12px;padding:2px 8px">＋ 우리 계약 추가</button></h4>${a.map((c,i)=>ed===i?form(c,i):`<div style="font-size:13px;line-height:1.9">${esc(ourLine(c))} <button class="b" type="button" data-our="edit" data-i="${i}" style="font-size:11px;padding:1px 6px">수정</button> <button class="b" type="button" data-our="del" data-i="${i}" style="font-size:11px;padding:1px 6px">삭제</button></div>`).join('')}${ed==='new'?form({},-1):''}${!a.length&&ed!=='new'?'<div class="mut" style="font-size:12px">우리가 계약한 기록이 없습니다.</div>':''}${window.jeiOur?jeiOur.box(r):''}</div>`}
+async function ourSave(list){const ex={...(CUR.extra||{})};if(!list.length||list.length>(ourC(CUR)||[]).length)delete ex['우리관리'];if(list.length)ex['우리계약']=list;else delete ex['우리계약'];const ext=Object.keys(ex).length?ex:null;
  await api('/api/listings',{method:'POST',body:JSON.stringify({id:CUR.id,category:CUR.category,extra:ext})});CUR.extra=ext;const r=ROWS.find(x=>x.id===CUR.id);if(r)r.extra=ext;OUR_EDIT=null;const b=$('#our-box');if(b)b.outerHTML=ourBox(CUR);renderList();toast('저장했습니다')}
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-our]');if(!b||!CUR)return;e.preventDefault();const act=b.dataset.our,i=+b.dataset.i,cur=[...(ourC(CUR)||[])];
  const redraw=()=>{const x=$('#our-box');if(x)x.outerHTML=ourBox(CUR)};
@@ -1241,7 +1241,7 @@ function renderFx(base){const inD=base.filter(r=>!F.danji.size||F.danji.has(r.da
  $('#f-on').querySelectorAll('.chip').forEach(c=>c.onclick=()=>{const k=c.dataset.k,v=c.dataset.v;if(k==='fl'){FX.fl1=FX.fl2='';$('#fl1').value=$('#fl2').value=''}else if(k==='py'){FX.py1=FX.py2='';$('#py1').value=$('#py2').value=''}else if(k==='q'){$('#q').value=''}else F[k].delete(v);renderList()});
  const rb=$('#f-reset');if(rb)rb.onclick=()=>clearFilters();return tm}
 function filtered(){const q=$('#q').value.trim().toLowerCase();const tm=typeMap(ROWS.filter(r=>(CAT==='전체'||(r.category||'오피스텔')===CAT)&&(!F.danji.size||F.danji.has(r.danji))));return ROWS.filter(r=>{if(CAT!=='전체'&&(r.category||'오피스텔')!==CAT)return false;if(!fxPass(r,tm))return false;
- if(NEW30){r._reg=myEdDate(r,$('#nw1').value,$('#nw2').value);if(!r._reg)return false}if(GONE&&!(r.extra||{})['광고내려감'])return false;if(STALE&&!(isAvail(r.title)&&(r._age==null||r._age>=14)))return false;if(r._skel&&!q&&$('#f-skel')&&$('#f-skel').checked)return false;if($('#f-tel')&&$('#f-tel').checked&&!(r.extra||{})['번호확인'])return false;const our=$('#f-our')&&$('#f-our').checked;if(our&&!ourC(r))return false;if(!our&&$('#f-active').checked&&!active(r))return false;if($('#f-ad').checked&&!/네이버|뱅크/.test(r.ad||''))return false;
+ if(NEW30){r._reg=myEdDate(r,$('#nw1').value,$('#nw2').value);if(!r._reg)return false}if(GONE&&!(r.extra||{})['광고내려감'])return false;if(STALE&&!(isAvail(r.title)&&(r._age==null||r._age>=14)))return false;if(r._skel&&!q&&$('#f-skel')&&$('#f-skel').checked)return false;if($('#f-tel')&&$('#f-tel').checked&&!(r.extra||{})['번호확인'])return false;const our=$('#f-our')&&$('#f-our').checked;if(our&&(!ourC(r)||(window.jeiOur&&jeiOur.lost(r))))return false;if(!our&&$('#f-active').checked&&!active(r))return false;if($('#f-ad').checked&&!/네이버|뱅크/.test(r.ad||''))return false;
  if(F.danji.size&&!F.danji.has(r.danji))return false;if(F.avail.size&&!(r._avs||[r._avail]).some(a=>F.avail.has(a)))return false;if(F.adt.size&&!String(r.ad_type||'').split(', ').some(x=>F.adt.has(x)))return false;if(CAT==='오피스텔'&&F.use.size&&!String(r.usage||'(미입력)').split(', ').some(x=>F.use.has(x)))return false;if(F.kind.size&&!kinds(r.deal).some(k=>F.kind.has(k)))return false;
  if(!qPass(r,q))return false;if(window.nfPass&&!window.nfPass(r,tm))return false;return true})}
 
@@ -2479,7 +2479,7 @@ async function csOurSync(phone,stage,lid){if(!lid||!['계약진행','계약완�
   const r=ROWS.find(x=>x.id===lid);if(!r)return;const ex={...(r.extra||{})},a=Array.isArray(ex['우리계약'])?[...ex['우리계약']]:[];
   const i=a.findIndex(c=>c.cs===phone),old=i>=0?a[i]:{};
   const nw={...old,cd:g('cs-d-cd')||old.cd||td,tp:g('cs-d-tp')||old.tp||'',amt:g('cs-d-amt')||old.amt||'',mk:old.mk||'',cs:phone};
-  if(!(i>=0&&JSON.stringify(old)===JSON.stringify(nw))){if(i>=0)a[i]=nw;else a.unshift(nw);ex['우리계약']=a;
+  if(!(i>=0&&JSON.stringify(old)===JSON.stringify(nw))){if(i>=0)a[i]=nw;else{a.unshift(nw);delete ex['우리관리']}ex['우리계약']=a;
   await api('/api/listings',{method:'POST',body:JSON.stringify({id:lid,category:r.category,extra:ex})});r.extra=ex;renderList();toast('매물장에도 우리 계약으로 넣었어요: '+cpUnit(r))}
   // 임차인·현 보증/차임·만기 (매매 계약은 제외)
   const tp=g('cs-d-tp')||nw.tp;if(tp&&tp!=='매매'){const nm=(g('cs-name')||((csGroups().find(o=>o.phone===phone)||{}).name)||'').trim(),amt=g('cs-d-amt')||nw.amt||'',bal=String(g('cs-d-bal')||'').trim(),up={};
@@ -4090,6 +4090,7 @@ window.renderToday=async function(){const T=document.getElementById('t-today');i
   <h3>📝 오늘까지 할 일</h3><div class="tl" id="td-tk"><span class="mut">불러오는 중…</span></div></div>
   <div id="td-call-sec" style="scroll-margin-top:110px">${sec('📞 연락','손님 · 임대인·임차인 전화와 문자')}
   <div id="td-ans" style="margin:10px 0"></div>
+  <div id="td-our" style="margin:10px 0"></div>
   <div id="td-next" style="margin:10px 0"></div>
   <div id="td-call-host" style="margin:10px 0"><span class="mut">📞 오늘 전화·문자 불러오는 중…</span></div>
   ${(!window.SB_URL||window.__boss)&&window.smsBoxOpen?'<div style="margin:10px 0"><button type="button" class="b p" data-smsbox="1">📨 문자함 열기 (작성일·잔금·만기 문자)</button></div>':''}</div>
@@ -4101,6 +4102,7 @@ window.renderToday=async function(){const T=document.getElementById('t-today');i
   <div class="tg">${card(mk.p?'warn':'','⏰ 만기 지남 (미처리)',mk.p,'재계약/퇴실 처리가 안 된 것','mk:만기지남')}${card('','📅 연락할 만기',mk.m1,'아파트 4개월 · 오피스텔 2개월 전부터','mk:연락할 때')}${card('','📅 3개월 내 만기',mk.m3,'미리 확인','mk:3개월내')}
  <div class="tc ${stn?'warn':''}" style="cursor:default"><span class="mut">🔎 재확인 필요한 '가능' 매물</span><b class="n">${stn}</b><small>확인한 지 14일 넘음</small><div>${Object.entries(st).sort((a,b)=>b[1]-a[1]).map(([c,n])=>`<span class="chip" data-go="st:${esc(c)}">${esc(c)} ${n}</span>`).join('')}</div></div></div></div>
   <h3>ℹ️ 데이터 상태</h3><div class="tl"><div>매물 ${ROWS.length.toLocaleString()}건 · 빈 호실 목록 ${skel.toLocaleString()}건은 매물장에서 기본으로 숨겨요(내용을 적으면 자동으로 보여요)</div><div id="td-fr" class="mut">네이버 수집 상태 확인 중…</div></div>`;
+ window.jeiOur&&jeiOur.paint();
  {const d=document.getElementById('td-ad-sec');d.ontoggle=()=>{window.__adSec=d.open}}
   T.onclick=e=>{const j=e.target.closest('[data-jump]');if(j){{const x=document.getElementById(j.dataset.jump);if(x&&x.tagName==='DETAILS')x.open=true}document.getElementById(j.dataset.jump)?.scrollIntoView({behavior:'smooth'});return}if(e.target.closest('[data-smsbox]'))return smsBoxOpen();const g=e.target.closest('[data-go]');if(!g)return;const [k,v]=g.dataset.go.split(':');if(k==='mk'){MB=v;document.querySelector('#tabs button[data-t="manki"]').click()}else if(k==='st'){CAT=localStorage.cat=v;try{fltLoad()}catch(x){}STALE=true;document.querySelector('#tabs button[data-t="list"]').click()}else if(k==='rc'){RCATG=localStorage.rcatg=v||RCATG;document.querySelector('#tabs button[data-t="recon"]').click()}};
  (async()=>{try{CALLST='todo';await renderCall()}catch(e){const h=document.getElementById('td-call-host');if(h)h.textContent='전화 목록을 못 불러왔어요: '+(e&&e.message||e)}})();
@@ -4946,7 +4948,7 @@ details{border:1px solid var(--line);border-radius:10px;margin:14px 0;padding:0 
 <p><b>제목은 지역·단지 이름 + 주제 + 질문이나 숫자.</b> 시리즈 호수는 제목에 넣지 않습니다.</p>
 <p><b>감수할 점:</b> 검색에 걸린 중개업소 글은 매물 글이 많았습니다. 문의가 바로 늘지 않을 수 있습니다.</p>
 </div>
-<h2 style="margin-top:28px">8주 일정 (12/17~2/13)</h2><div class="tw"><table><thead><tr><th>날짜</th><th>네이버 안내 글 (수 10시)</th><th>네이버 짧은 글 (금 10시)</th><th>티스토리 (목 20시)</th></tr></thead><tbody><tr><td data-l="날짜">12/17 (목)</td><td data-l="네이버 안내 글 (수 10시)">용산 오피스텔 월세 만기 3개월 전, 세입자가 먼저 할 일 (초안 있음, 휴무로 하루 미룸)</td><td data-l="네이버 짧은 글 (금 10시)">12/19 래미안용산더센트럴 월세 실거래 한 장</td><td data-l="티스토리 (목 20시)">12/17 래미안용산더센트럴 오피스텔 월세 1년 실거래 (2026년 12월 기준) (초안 있음)</td></tr><tr><td data-l="날짜">12/23</td><td data-l="네이버 안내 글 (수 10시)">용산 오피스텔 월세 계약 전, 등기부·확정일자는 어디까지 볼까</td><td data-l="네이버 짧은 글 (금 10시)">12/26 동네 이야기 (실장님 사진)</td><td data-l="티스토리 (목 20시)">—</td></tr><tr><td data-l="날짜">12/30</td><td data-l="네이버 안내 글 (수 10시)">용산 오피스텔 관리비, 월세 말고 매달 얼마가 더 나갈까</td><td data-l="네이버 짧은 글 (금 10시)">1/2 용산푸르지오써밋 실거래 한 장</td><td data-l="티스토리 (목 20시)">—</td></tr><tr><td data-l="날짜">1/6</td><td data-l="네이버 안내 글 (수 10시)">신용산역 오피스텔 월세 3곳 비교: 래미안·푸르지오써밋·아스테리움 (거래 건수 먼저 확인)</td><td data-l="네이버 짧은 글 (금 10시)">1/9 아스테리움 실거래 한 장</td><td data-l="티스토리 (목 20시)">1/7 용산푸르지오써밋 vs 래미안 월세 실거래 비교</td></tr><tr><td data-l="날짜">1/13</td><td data-l="네이버 안내 글 (수 10시)">용산 오피스텔 월세, 세액공제 받을 수 있나 (주거용·업무용 차이)</td><td data-l="네이버 짧은 글 (금 10시)">1/16 동네 이야기</td><td data-l="티스토리 (목 20시)">1/21 1월 용산 부동산 뉴스·일정 정리</td></tr><tr><td data-l="날짜">1/20</td><td data-l="네이버 안내 글 (수 10시)">(1월호 2주)</td><td data-l="네이버 짧은 글 (금 10시)">1/23 호반써밋에이디션 실거래 한 장</td><td data-l="티스토리 (목 20시)">—</td></tr><tr><td data-l="날짜">1/27</td><td data-l="네이버 안내 글 (수 10시)">이달의 용산 오피스텔 월세 실거래</td><td data-l="네이버 짧은 글 (금 10시)">1/30 동네 이야기</td><td data-l="티스토리 (목 20시)">—</td></tr><tr><td data-l="날짜">2/3 · 2/10</td><td data-l="네이버 안내 글 (수 10시)">2월호 1·2주</td><td data-l="네이버 짧은 글 (금 10시)">2/6 용산센트럴파크 실거래 한 장</td><td data-l="티스토리 (목 20시)">2/5 아스테리움 1년 실거래</td></tr></tbody></table></div><p class="note">2/13에 주 2편을 계속할지 정합니다. 비교와 흐름 글은 실거래 자료로 씁니다. 건물별 거래 건수가 충분한지는 아직 확인하지 않았고, 적으면 건수를 밝히거나 주제를 바꿉니다.</p>
+<h2 style="margin-top:28px">8주 일정 (12/17~2/13)</h2><div class="tw"><table><thead><tr><th>날짜</th><th>네이버 안내 글 (수 10시)</th><th>네이버 짧은 글 (금 10시)</th><th>티스토리 (목 20시)</th></tr></thead><tbody><tr><td data-l="날짜">12/17 (목)</td><td data-l="네이버 안내 글 (수 10시)">용산 오피스텔 월세 만기 3개월 전, 세입자가 먼저 할 일 (초안 있음, 휴무로 하루 미룸)</td><td data-l="네이버 짧은 글 (금 10시)">12/18 래미안용산더센트럴 월세 실거래 한 장</td><td data-l="티스토리 (목 20시)">12/17 래미안용산더센트럴 오피스텔 월세 1년 실거래 (2026년 12월 기준) (초안 있음)</td></tr><tr><td data-l="날짜">12/23</td><td data-l="네이버 안내 글 (수 10시)">용산 오피스텔 월세 계약 전, 등기부·확정일자는 어디까지 볼까</td><td data-l="네이버 짧은 글 (금 10시)">12/24(목) 동네 이야기 (실장님 사진)</td><td data-l="티스토리 (목 20시)">—</td></tr><tr><td data-l="날짜">12/30</td><td data-l="네이버 안내 글 (수 10시)">용산 오피스텔 관리비, 월세 말고 매달 얼마가 더 나갈까</td><td data-l="네이버 짧은 글 (금 10시)">12/31(목) 용산푸르지오써밋 실거래 한 장</td><td data-l="티스토리 (목 20시)">—</td></tr><tr><td data-l="날짜">1/6</td><td data-l="네이버 안내 글 (수 10시)">신용산역 오피스텔 월세 3곳 비교: 래미안·푸르지오써밋·아스테리움 (거래 건수 먼저 확인)</td><td data-l="네이버 짧은 글 (금 10시)">1/8 아스테리움 실거래 한 장</td><td data-l="티스토리 (목 20시)">1/7 용산푸르지오써밋 vs 래미안 월세 실거래 비교</td></tr><tr><td data-l="날짜">1/13</td><td data-l="네이버 안내 글 (수 10시)">용산 오피스텔 월세, 세액공제 받을 수 있나 (주거용·업무용 차이)</td><td data-l="네이버 짧은 글 (금 10시)">1/15 동네 이야기</td><td data-l="티스토리 (목 20시)">1/21 1월 용산 부동산 뉴스·일정 정리</td></tr><tr><td data-l="날짜">1/20</td><td data-l="네이버 안내 글 (수 10시)">(1월호 2주)</td><td data-l="네이버 짧은 글 (금 10시)">1/22 호반써밋에이디션 실거래 한 장</td><td data-l="티스토리 (목 20시)">—</td></tr><tr><td data-l="날짜">1/27</td><td data-l="네이버 안내 글 (수 10시)">이달의 용산 오피스텔 월세 실거래</td><td data-l="네이버 짧은 글 (금 10시)">1/29 동네 이야기</td><td data-l="티스토리 (목 20시)">—</td></tr><tr><td data-l="날짜">2/3 · 2/10</td><td data-l="네이버 안내 글 (수 10시)">2월호 1·2주</td><td data-l="네이버 짧은 글 (금 10시)">2/5 용산센트럴파크 실거래 한 장</td><td data-l="티스토리 (목 20시)">2/4 아스테리움 1년 실거래</td></tr></tbody></table></div><p class="note">2/13에 주 2편을 계속할지 정합니다. 비교와 흐름 글은 실거래 자료로 씁니다. 건물별 거래 건수가 충분한지는 아직 확인하지 않았고, 적으면 건수를 밝히거나 주제를 바꿉니다.</p>
 <details><summary>2027 연간: 이렇게 돌아갑니다 (잡지 틀)</summary>
 <div class="key"><p><b>한 달이 한 호입니다.</b> 네이버 3편이 한 주제를 돌고 4주 차는 "이달의 용산 오피스텔 월세 실거래"로 고정합니다. 티스토리는 단지 실거래 보고서와 뉴스 정리입니다. 두 곳의 글은 서로 다른 글입니다.</p>
 <p><b>골격만 정합니다.</b> 글 제목과 내용은 한 달 전에 확정하고, 1/8 점검 결과에 따라 아래 표를 고칩니다.</p></div>
@@ -4969,7 +4971,7 @@ details{border:1px solid var(--line);border-radius:10px;margin:14px 0;padding:0 
 <h3>대표님과 함께 쓰는 네이버블로그</h3><ul>
 <li>대표님 글은 그대로 두고 실장 카테고리를 따로 둡니다. <b>12/16 만듦:</b> "용산 월세 노트" 아래 세입자 안내 / 집주인 안내 / 용산 단지 실거래 / 동네 이야기 (이름은 바꿀 수 있음)</li>
 <li><b>제목 규칙:</b> 지역·단지 이름 + 주제 + 질문이나 숫자. 예: "용산 오피스텔 월세 만기 3개월 전, 세입자가 먼저 할 일"</li>
-<li><b>12/17 첫 글 사진 배치:</b> ① 맨 위 표지 시안 A(집 모형+열쇠, 12/16 선택) ② 도입부 아래 래미안 거리 사진(p_intro, 백업 폴더) ③ "3." 위 기간 카드 ④ "5." 아래 5% 상한 카드 ⑤ "문자는 이렇게 보내면 된다" 아래 문자 예시 카드(r_sms) ⑥ "8." 근처 체크리스트 카드 ⑦ 사무소 정보 위 용산공원·남산 전망(p_park, 백업 폴더). 백업 사진은 위치정보를 지우고 번호판·얼굴이 보이면 잘라서 씀. 시안: ~/officetel/out/blog_img/r_*.png</li>
+<li><b>12/17 첫 글 사진 배치:</b> ① 맨 위 표지 시안 A(집 모형+열쇠, 12/16 선택) ② 도입부 아래 래미안 거리 사진(p_intro, 백업 폴더) ③ "3." 위 기간 카드 ④ "5." 아래 5% 상한 카드 ⑤ "문자는 이렇게 보내면 된다" 아래 문자 예시 카드(r_sms) ⑥ "8." 근처 체크리스트 카드 ⑦ 사무소 정보 위 용산공원·남산 전망(p_park, 백업 폴더). 백업 사진은 위치정보를 지우고 번호판·얼굴이 보이면 잘라서 씀. ⑧ 맨 끝 사무소 정보 카드(r_office)와 네이버 지도. 시안: ~/officetel/out/blog_img/r_*.png</li>
 <li>제목 형식, 글씨체, 첫머리, 마무리를 하나로 정해 씁니다.</li>
 <li>블로그 방향에 관한 일이라 시작 전에 대표님께 말씀드립니다.</li></ul><div class="tw"><table><thead><tr><th>담당</th><th>할 일</th></tr></thead><tbody><tr><td data-l="담당">실장님</td><td data-l="할 일">주제 확인, "현장에서 본 이유" 적기, 확인 후 발행</td></tr><tr><td data-l="담당">Claude</td><td data-l="할 일">실거래 확인과 표·그래프, 초안, 호수·개인정보 걸러내기, 요청 시 순위 확인</td></tr></tbody></table></div></details><details><summary>글 틀</summary>
 <div class="tmpl"><h3>티스토리: 단지 실거래 보고서</h3><div class="title">래미안용산더센트럴 오피스텔 월세 1년 실거래 (2026년 12월 기준)</div>
@@ -4991,7 +4993,7 @@ details{border:1px solid var(--line);border-radius:10px;margin:14px 0;padding:0 
 <li>시세 글에는 기준일을 적음</li>
 <li>거래가 적으면 올랐다·내렸다고 단정하지 않고, 가격 전망은 쓰지 않음</li>
 <li>해제된 거래는 빼고, 최근 달은 신고가 더 들어올 수 있다고 적음</li></ul>
-<h3>점검</h3><div class="tw"><table><thead><tr><th>언제</th><th>무엇을</th><th>판단</th></tr></thead><tbody><tr><td data-l="언제">매주 금</td><td data-l="무엇을">두 블로그 모두: 발행 편수, 방문자, 유입 검색어, 이웃(구독자) 수, 공감</td><td data-l="판단">밀리면 편수를 늘리지 말고 날짜를 조정</td></tr><tr><td data-l="언제">1/8</td><td data-l="무엇을">네이버·다음·구글에서 "용산 오피스텔 월세 만기", "용산 오피스텔 월세 계약", "용산 오피스텔 관리비", "신용산역 오피스텔 월세" 순위와 문의 수</td><td data-l="판단">걸린 글 형식을 늘리고 안 걸린 형식은 줄임</td></tr><tr><td data-l="언제">2/13</td><td data-l="무엇을">주 2편 8주 결과</td><td data-l="판단">주 2편 유지 또는 주 1편 + 월 1편 동네 글로 돌아감</td></tr><tr><td data-l="언제">2/5</td><td data-l="무엇을">티스토리 검색 유입 (구글·다음)</td><td data-l="판단">유입 없으면 제목 형식 조정</td></tr><tr><td data-l="언제">분기마다</td><td data-l="무엇을">비교 블로그 변화 (금손, 강팰, 용산센트럴, 부땅토, 데이터스파크)</td><td data-l="판단">따라 할 것과 뺄 것 정리</td></tr></tbody></table></div><p>문의 전화에는 어디서 봤는지 묻고 상담일지에 "블로그"라고 남깁니다.</p>
+<h3>점검</h3><div class="tw"><table><thead><tr><th>언제</th><th>무엇을</th><th>판단</th></tr></thead><tbody><tr><td data-l="언제">매주 금</td><td data-l="무엇을">두 블로그 모두: 발행 편수, 방문자, 유입 검색어, 이웃(구독자) 수, 공감</td><td data-l="판단">밀리면 편수를 늘리지 말고 날짜를 조정</td></tr><tr><td data-l="언제">1/8</td><td data-l="무엇을">네이버·다음·구글에서 "용산 오피스텔 월세 만기", "용산 오피스텔 월세 계약", "용산 오피스텔 관리비", "신용산역 오피스텔 월세" 순위와 문의 수</td><td data-l="판단">걸린 글 형식을 늘리고 안 걸린 형식은 줄임</td></tr><tr><td data-l="언제">2/13</td><td data-l="무엇을">주 2편 8주 결과</td><td data-l="판단">주 2편 유지 또는 주 1편 + 월 1편 동네 글로 돌아감</td></tr><tr><td data-l="언제">2/4</td><td data-l="무엇을">티스토리 검색 유입 (구글·다음)</td><td data-l="판단">유입 없으면 제목 형식 조정</td></tr><tr><td data-l="언제">분기마다</td><td data-l="무엇을">비교 블로그 변화 (금손, 강팰, 용산센트럴, 부땅토, 데이터스파크)</td><td data-l="판단">따라 할 것과 뺄 것 정리</td></tr></tbody></table></div><p>문의 전화에는 어디서 봤는지 묻고 상담일지에 "블로그"라고 남깁니다.</p>
 <h3>이 분석의 한계</h3><p class="note">하루치 로그아웃 검색 결과라 순위는 달라질 수 있습니다. 순위가 오른 원인은 확인할 수 없고, "건물 이름 반복"은 관찰에서 나온 추정입니다. 중개업소 주제 분류는 제목을 보고 했습니다. 유명·참고 블로그는 블로그마다 2~3편만 읽었고, 긴 글은 앞·중간·끝 일부를 봤습니다.</p>
 </details><details><summary>조사 자료 (검색에 걸린 글, 블로그별 주제)</summary>
 <div class="key"><p><b>12/15 추가 조사 (네이버 519곳, 방문자 많은 40곳 + 용산 중개사 6곳의 최근 글 30편씩)</b></p>
@@ -5070,6 +5072,89 @@ function draw(){
  T.querySelectorAll('[data-del]').forEach(b=>b.onclick=async()=>{const tr=b.closest('tr');if(!confirm('이 글 기록을 지울까요?'))return;const r=await sb.from('blog_posts').delete().eq('id',+tr.dataset.id);if(r.error)return toastS('지우지 못했어요: '+r.error.message);await load();draw()});
 }
 NAV.addEventListener('click',async()=>{if(!LOADED){T.innerHTML='<div class="mut" style="padding:12px">불러오는 중…</div>';await load()}draw()});
+})();
+</script>
+<script>/*JEI_OURCARE 12/16 우리 고객 관리: 만기 결과 5버튼 · 3개월/2개월 전 확인 · 오늘 탭 */
+(function(){
+const ISO=/^\d{4}-\d\d-\d\d$/,td=()=>new Date().toLocaleDateString('sv-SE');
+const addM=(s,m)=>{const [y,mo,d]=s.split('-').map(Number),t=new Date(y,mo-1+m,1),last=new Date(t.getFullYear(),t.getMonth()+1,0).getDate();return new Date(t.getFullYear(),t.getMonth(),Math.min(d,last)).toLocaleDateString('sv-SE')};
+const addD=(s,n)=>{const [y,mo,d]=s.split('-').map(Number);return new Date(y,mo-1,d+n).toLocaleDateString('sv-SE')};
+const sh=s=>ISO.test(s||'')?s.slice(2).replace(/-/g,'.'):(s||'');
+const care=r=>(r.extra||{})['우리관리']||{};
+const lost=r=>['퇴실','타세입자'].includes(care(r).st);
+const mk=r=>{const a=ourC(r),c=a&&a[0];return ISO.test(r.manki||'')?r.manki:(care(r).st?'':(c&&ISO.test(c.mk||'')?c.mk:''))};
+const ST={'1년':'1년 연장','단기':'단기 연장','묵시':'묵시적 연장','퇴실':'퇴실·공실','타세입자':'다른 세입자'};
+function due(r,ahead){const a=ourC(r);if(!a||a[0].tp==='매매'||r.category==='휴지통')return null;
+ const k=care(r),ck=k.chk||{},t=td(),h=addD(t,ahead||0),m=mk(r);
+ if(k.st==='퇴실')return ck['퇴실']?null:{key:'퇴실',label:'퇴실 — 임대인에게 전화 (다시 내놓으실지)',on:k.at};
+ if(!m)return null;
+ if(k.st==='타세입자'){const s=addM(m,-3);return !ck[m+'|3']&&s<=h?{key:m+'|3',label:'타사 세입자 만기 3개월 전 — 임대인에게 먼저 전화',on:s}:null}
+ if(m<t)return {key:'past',label:'만기 지남 — 어떻게 됐는지 찍어 주세요',on:m,past:1};
+ const s2=addM(m,-2),s3=addM(m,-3);
+ if(s2<=t)return ck[m+'|2']?an():{key:m+'|2',label:'2개월 전 확인',on:s2};
+ if(s3<=t&&!ck[m+'|3'])return {key:m+'|3',label:'3개월 전 확인',on:s3};
+ const n=!ck[m+'|3']&&s3>t?{key:m+'|3',label:'3개월 전 확인',on:s3}:(!ck[m+'|2']?{key:m+'|2',label:'2개월 전 확인',on:s2}:null);
+ return n&&n.on<=h?n:an();
+ function an(){return k.st==='묵시'&&ISO.test(k.an||'')&&k.an<=h?{key:'안부',label:'묵시적 연장 — 6개월 안부',on:k.an}:null}}
+async function post(r,up,msg){await api('/api/listings',{method:'POST',body:JSON.stringify({id:r.id,category:r.category,...up})});Object.assign(r,up);
+ const open=typeof CUR!=='undefined'&&CUR&&CUR.id===r.id&&document.querySelector('#drawer').classList.contains('on');
+ if(open){FORM0=null;await openDrawer(r.id)}
+ renderList();paint();toast(msg)}
+const fresh_=async id=>{if(typeof CUR!=='undefined'&&CUR&&CUR.id===id&&document.querySelector('#drawer').classList.contains('on')&&typeof FORM0!=='undefined'&&FORM0!==null&&JSON.stringify(collectForm())!==FORM0)await saveForm(false);return ROWS.find(x=>x.id===id)};
+function ask(r,st){const m=mk(r),t=td(),base=m||t,home=!/상가|오피스$|전자상가/.test(r.category||'');
+ const def={'1년':addM(base,12),'단기':addM(base,3),'묵시':addM(base,home?24:12),'퇴실':m&&m<t?m:t,'타세입자':''}[st];
+ const lab=st==='퇴실'?'퇴실일':st==='타세입자'?'새 세입자 만기 (모르면 비워 두세요)':'새 만기일';
+ const note={'1년':'','단기':'','묵시':'만기를 바꾸고 6개월마다 안부 연락이 떠요.','퇴실':'배지가 [이전 우리계약]으로 바뀌어요. 다시 내놓으시면 상세에서 가능을 켜 주세요.','타세입자':'배지가 [이전 우리계약]으로 바뀌고, 지금 세입자 이름·번호는 이력으로 내려가요.'}[st];
+ const el=document.createElement('div');el.style.cssText='position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center';
+ el.innerHTML=`<div style="background:#fff;color:#222;border-radius:12px;padding:16px;width:min(360px,92vw);font-size:14px"><b>${esc(cpUnit(r)||r.ho||'')} · ${ST[st]}</b>${m?`<div class="mut" style="margin-top:4px">지금 만기 ${sh(m)}</div>`:''}
+ ${st==='단기'?`<div style="display:flex;gap:6px;margin-top:10px">${[3,4,6].map(n=>`<button type="button" class="b" data-ocn="${n}">${n}개월</button>`).join('')}</div>`:''}
+ <label style="display:block;margin-top:10px">${lab}<input type="date" value="${def}" style="display:block;width:100%;box-sizing:border-box;margin-top:4px;padding:8px"></label>
+ ${note?`<div class="mut" style="font-size:12px;margin-top:8px">${note}</div>`:''}
+ <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px"><button type="button" class="b" data-ocx>취소</button><button type="button" class="b p" data-ocok>저장</button></div></div>`;
+ document.body.appendChild(el);const inp=el.querySelector('input');
+ el.addEventListener('click',async e=>{e.stopPropagation();if(e.target===el||e.target.closest('[data-ocx]'))return el.remove();
+  const n=e.target.closest('[data-ocn]');if(n){inp.value=addM(base,+n.dataset.ocn);return}
+  const ok=e.target.closest('[data-ocok]');if(!ok)return;const v=inp.value;
+  if(st!=='타세입자'&&!ISO.test(v))return alert('날짜를 골라 주세요');
+  ok.disabled=true;try{const row=await fresh_(r.id),ex={...(row.extra||{})},o=care(row);
+   const k={st,at:t,chk:o.chk||{},prev:{manki:row.manki||null,tenant:row.tenant||null,tenant_tel:row.tenant_tel||null,care:ex['우리관리']?{...o,prev:undefined}:null,out:ex['중도퇴실']||null,outd:ex['퇴실일']||null}},up={};
+   delete k.chk['퇴실'];
+   if(st==='묵시')k.an=addM(t,6);
+   if(st==='퇴실'){ex['중도퇴실']='만기 퇴실';ex['퇴실일']=v}
+   else if(st==='타세입자'){up.manki=v||null;up.tenant=null;up.tenant_tel=null}
+   else{up.manki=v;ex['중도퇴실']='계약 연장';delete ex['퇴실일']}
+   ex['우리관리']=k;up.extra=ex;await post(row,up,ST[st]+'(으)로 저장했어요');el.remove()}catch(x){alert('저장 실패: '+x.message);ok.disabled=false}})}
+async function undo(id){const r=await fresh_(id),p=care(r).prev;if(!p)return;if(!confirm('방금 찍은 ['+ST[care(r).st]+']를 되돌릴까요? 만기·세입자도 찍기 전으로 돌아가요.'))return;
+ const ex={...r.extra};if(p.care)ex['우리관리']=p.care;else delete ex['우리관리'];
+ if(p.out)ex['중도퇴실']=p.out;else delete ex['중도퇴실'];if(p.outd)ex['퇴실일']=p.outd;else delete ex['퇴실일'];
+ await post(r,{manki:p.manki,tenant:p.tenant,tenant_tel:p.tenant_tel,extra:ex},'되돌렸어요')}
+async function done(id,key){const r=await fresh_(id),ex={...r.extra},k={...care(r)},t=td();k.chk={...(k.chk||{})};
+ if(key==='안부')k.an=addM(t,6);else k.chk[key]=t;
+ ex['우리관리']=k;await post(r,{extra:ex},'확인했다고 적었어요')}
+const btns=r=>`<span style="display:inline-flex;gap:4px;flex-wrap:wrap">${Object.entries(ST).map(([s,l])=>`<button type="button" class="b" data-oc="st" data-id="${r.id}" data-st="${s}" style="font-size:12px;padding:3px 8px${care(r).st===s?';background:#EB6100;color:#fff;border-color:#EB6100':''}">${l}</button>`).join('')}</span>`;
+window.jeiOur={lost,
+ badge(r){const a=ourC(r);if(!a)return '';const c=a[0],m=mk(r),L=lost(r),old=!L&&c.tp!=='매매'&&m&&m<td();
+  return `<span class="our${L?' old':''}" title="${esc(a.map(ourLine).join('\n'))}">${L?'이전 우리계약':'우리계약'} ${esc(sh(c.cd))}${old?' (만기지남)':''}</span>`},
+ box(r){const a=ourC(r);if(!a||a[0].tp==='매매')return '';const k=care(r),d=due(r,0);
+  return `<div style="margin-top:8px;padding:8px 10px;border:1px solid #f0d6c2;border-radius:8px;background:#fffaf5"><div style="font-size:12px;margin-bottom:6px"><b>만기 결과</b> <span class="mut">${k.st?ST[k.st]+' ('+sh(k.at)+' 기록)':'아직 안 찍음'}${mk(r)?' · 만기 '+sh(mk(r)):''}</span>${k.prev?` <button type="button" class="b" data-oc="undo" data-id="${r.id}" style="font-size:11px;padding:1px 6px">되돌리기</button>`:''}</div>${btns(r)}${d&&!d.past?`<div style="margin-top:8px;font-size:13px">📞 ${esc(d.label)} <button type="button" class="b p" data-oc="done" data-id="${r.id}" data-key="${esc(d.key)}" style="font-size:12px;padding:2px 8px">확인했어요</button></div>`:''}</div>`}};
+let TAB='now';
+function paint(){const h=document.getElementById('td-our');if(!h)return;
+ const all=ROWS.filter(r=>ourC(r)&&r.category!=='휴지통'),G={now:[],past:[],prev:[]};
+ all.forEach(r=>{const d=due(r,7);if(d)(d.past?G.past:G.now).push({r,d});if(lost(r))G.prev.push({r,d:null})});
+ const by=(x,y)=>String(x.d?x.d.on:(mk(x.r)||'9')).localeCompare(String(y.d?y.d.on:(mk(y.r)||'9')));for(const k in G)G[k].sort(by);
+ const L=G[TAB],t=td(),tab=(k,l)=>`<button type="button" class="b${TAB===k?' p':''}" data-oc="tab" data-k="${k}">${l} ${G[k].length}</button>`;
+ const ph=(who,n,tel)=>(n||tel)?`<div>${who} ${esc(n||'')} ${tel?`<span class="mut">${esc(tel)}</span>`:''}</div>`:'';
+ const row=({r,d})=>`<div style="padding:9px 0;border-top:1px solid var(--line);display:grid;gap:5px"><div style="display:flex;gap:8px;align-items:baseline;flex-wrap:wrap"><a href="#" data-oc="open" data-id="${r.id}"><b>${esc(cpUnit(r)||r.ho||'')}</b></a><span class="mut">${esc(r.category||'')}${mk(r)?' · 만기 '+sh(mk(r)):''}${care(r).st?' · '+ST[care(r).st]:''}</span></div>
+  ${d&&!d.past?`<div style="font-size:13px;color:#b34a00">${esc(d.label)}${d.on>t?` <span class="mut">(${sh(d.on)}부터)</span>`:''}</div>`:''}
+  <div style="font-size:13px">${ph('임대인',r.owner,r.owner_tel)}${ph('세입자',r.tenant,r.tenant_tel)}</div>
+  <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">${d&&!d.past?`<button type="button" class="b p" data-oc="done" data-id="${r.id}" data-key="${esc(d.key)}" style="font-size:12px;padding:3px 8px">확인했어요</button>`:''}<button type="button" class="b" data-oc="sms" data-id="${r.id}" style="font-size:12px;padding:3px 8px">📨 문자</button>${TAB==='prev'?(care(r).prev?`<button type="button" class="b" data-oc="undo" data-id="${r.id}" style="font-size:12px;padding:3px 8px">되돌리기</button>`:''):btns(r)}</div></div>`;
+ h.innerHTML=`<div style="padding:10px 14px;border:1px solid var(--line);border-radius:8px;background:#fffaf5"><div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><b>🏠 우리 고객</b>${tab('now','이번 주 연락')}${tab('past','만기 지남')}${tab('prev','이전 우리계약')}</div>
+ <div class="mut" style="font-size:12px;margin:6px 0">${{now:'만기 3개월 전에 한 번, 2개월 전에 한 번. 연락했으면 [확인했어요]',past:'연장인지, 나갔는지, 다른 세입자인지 하나만 눌러 주세요',prev:'예전엔 우리 계약이었던 호실. 새 만기를 적어 두면 3개월 전에 다시 떠요'}[TAB]}</div>
+ ${L.length?L.map(row).join(''):'<div class="mut" style="padding:6px 0">없어요</div>'}</div>`}
+window.jeiOur.paint=paint;
+document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.closest('[data-oc]');if(!b)return;e.preventDefault();e.stopPropagation();
+ const a=b.dataset.oc,id=+b.dataset.id,r=ROWS.find(x=>x.id===id);
+ try{if(a==='tab'){TAB=b.dataset.k;paint()}else if(a==='open')openDrawer(id);else if(a==='sms')mankiSmsOpen(r);else if(a==='st')ask(r,b.dataset.st);else if(a==='undo')await undo(id);else if(a==='done')await done(id,b.dataset.key)}catch(x){alert('저장 실패: '+x.message)}},true);
 })();
 </script>
 </body></html>
