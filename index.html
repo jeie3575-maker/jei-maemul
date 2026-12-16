@@ -959,7 +959,7 @@ async function api(u, o = {}) {
   }
 }
 </script>
-<style>#tabs button[data-t=io],#tg{display:none}</style><meta name="jei-build" content="1797428039"></head><body>
+<style>#tabs button[data-t=io],#tg{display:none}</style><meta name="jei-build" content="1797428518"></head><body>
 <style>
 /* 11/27 디자인 5번(주황) — 아래는 주간모드, 야간모드는 맨 끝 theme 스크립트가 이 색들을 어둡게 바꿔 줌 */
 :root{--navy:#231916;--gold:#E4742C;--gold2:#B4541A;--acc:#B4541A;--bg:#f8f5f3;--line:#e9e0da}
@@ -1241,7 +1241,7 @@ function renderFx(base){const inD=base.filter(r=>!F.danji.size||F.danji.has(r.da
  $('#f-on').querySelectorAll('.chip').forEach(c=>c.onclick=()=>{const k=c.dataset.k,v=c.dataset.v;if(k==='fl'){FX.fl1=FX.fl2='';$('#fl1').value=$('#fl2').value=''}else if(k==='py'){FX.py1=FX.py2='';$('#py1').value=$('#py2').value=''}else if(k==='q'){$('#q').value=''}else F[k].delete(v);renderList()});
  const rb=$('#f-reset');if(rb)rb.onclick=()=>clearFilters();return tm}
 function filtered(){const q=$('#q').value.trim().toLowerCase();const tm=typeMap(ROWS.filter(r=>(CAT==='전체'||(r.category||'오피스텔')===CAT)&&(!F.danji.size||F.danji.has(r.danji))));return ROWS.filter(r=>{if(CAT!=='전체'&&(r.category||'오피스텔')!==CAT)return false;if(!fxPass(r,tm))return false;
- if(NEW30){r._reg=myEdDate(r,$('#nw1').value,$('#nw2').value);if(!r._reg)return false}if(GONE&&!(r.extra||{})['광고내려감'])return false;if(STALE&&!(isAvail(r.title)&&(r._age==null||r._age>=14)))return false;if(r._skel&&!q&&$('#f-skel')&&$('#f-skel').checked)return false;if($('#f-tel')&&$('#f-tel').checked&&!(r.extra||{})['번호확인'])return false;const our=$('#f-our')&&$('#f-our').checked;if(our&&(!ourC(r)||(window.jeiOur&&jeiOur.lost(r))))return false;if(!our&&$('#f-active').checked&&!active(r))return false;if($('#f-ad').checked&&!/네이버|뱅크/.test(r.ad||''))return false;
+ if(NEW30){r._reg=myEdDate(r,$('#nw1').value,$('#nw2').value);if(!r._reg)return false}if(GONE&&!(r.extra||{})['광고내려감'])return false;if(STALE&&!(isAvail(r.title)&&(r._age==null||r._age>=14)))return false;if(r._skel&&!q&&$('#f-skel')&&$('#f-skel').checked)return false;if($('#f-tel')&&$('#f-tel').checked&&!(r.extra||{})['번호확인'])return false;const our=$('#f-our')&&$('#f-our').checked;if(our&&!(window.jeiOur?jeiOur.match(r):ourC(r)))return false;if(!our&&$('#f-active').checked&&!active(r))return false;if($('#f-ad').checked&&!/네이버|뱅크/.test(r.ad||''))return false;
  if(F.danji.size&&!F.danji.has(r.danji))return false;if(F.avail.size&&!(r._avs||[r._avail]).some(a=>F.avail.has(a)))return false;if(F.adt.size&&!String(r.ad_type||'').split(', ').some(x=>F.adt.has(x)))return false;if(CAT==='오피스텔'&&F.use.size&&!String(r.usage||'(미입력)').split(', ').some(x=>F.use.has(x)))return false;if(F.kind.size&&!kinds(r.deal).some(k=>F.kind.has(k)))return false;
  if(!qPass(r,q))return false;if(window.nfPass&&!window.nfPass(r,tm))return false;return true})}
 
@@ -5152,9 +5152,19 @@ function paint(){const h=document.getElementById('td-our');if(!h)return;
  <div class="mut" style="font-size:12px;margin:6px 0">${{now:'만기 3개월 전에 한 번, 2개월 전에 한 번. 연락했으면 [확인했어요]',past:'연장인지, 나갔는지, 다른 세입자인지 하나만 눌러 주세요',prev:'예전엔 우리 계약이었던 호실. 새 만기를 적어 두면 3개월 전에 다시 떠요'}[TAB]}</div>
  ${L.length?L.map(row).join(''):'<div class="mut" style="padding:6px 0">없어요</div>'}</div>`}
 window.jeiOur.paint=paint;
+let SUB='all';
+const inSub=(r,k)=>{if(!ourC(r))return false;if(k==='all')return !lost(r);if(k==='prev')return lost(r);const d=due(r,7);return !!d&&(k==='past')===!!d.past};
+window.jeiOur.match=r=>inSub(r,SUB);
+function bar(){const c=document.getElementById('f-our');if(!c)return;let w=document.getElementById('our-sub');
+ if(!c.checked){SUB='all';if(w)w.remove();return}
+ if(!w){w=document.createElement('div');w.id='our-sub';w.className='bar';const p=document.getElementById('f-kind').closest('.bar');p.parentNode.insertBefore(w,p.nextSibling)}
+ const rs=ROWS.filter(r=>ourC(r)&&r.category!=='휴지통'&&(CAT==='전체'||(r.category||'오피스텔')===CAT));
+ w.innerHTML=[['all','전체'],['now','이번 주 연락'],['past','만기 지남'],['prev','이전 우리계약']].map(([k,l])=>`<button type="button" class="b${SUB===k?' p':''}" data-oc="sub" data-k="${k}">${l} ${rs.filter(r=>inSub(r,k)).length}</button>`).join('')}
+document.addEventListener('change',e=>{if(e.target.id==='f-our')renderList()});
+const orl=window.renderList;window.renderList=function(){try{if(!document.getElementById('f-our').checked)SUB='all'}catch(_){}const x=orl.apply(this,arguments);try{bar()}catch(e){console.error(e)}return x};
 document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.closest('[data-oc]');if(!b)return;e.preventDefault();e.stopPropagation();
  const a=b.dataset.oc,id=+b.dataset.id,r=ROWS.find(x=>x.id===id);
- try{if(a==='tab'){TAB=b.dataset.k;paint()}else if(a==='open')openDrawer(id);else if(a==='sms')mankiSmsOpen(r);else if(a==='st')ask(r,b.dataset.st);else if(a==='undo')await undo(id);else if(a==='done')await done(id,b.dataset.key)}catch(x){alert('저장 실패: '+x.message)}},true);
+ try{if(a==='sub'){SUB=b.dataset.k;renderList()}else if(a==='tab'){TAB=b.dataset.k;paint()}else if(a==='open')openDrawer(id);else if(a==='sms')mankiSmsOpen(r);else if(a==='st')ask(r,b.dataset.st);else if(a==='undo')await undo(id);else if(a==='done')await done(id,b.dataset.key)}catch(x){alert('저장 실패: '+x.message)}},true);
 })();
 </script>
 </body></html>
