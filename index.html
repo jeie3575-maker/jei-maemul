@@ -959,7 +959,7 @@ async function api(u, o = {}) {
   }
 }
 </script>
-<style>#tabs button[data-t=io],#tg{display:none}</style><meta name="jei-build" content="1797484294"></head><body>
+<style>#tabs button[data-t=io],#tg{display:none}</style><meta name="jei-build" content="1797484512"></head><body>
 <style>
 /* 11/27 디자인 5번(주황) — 아래는 주간모드, 야간모드는 맨 끝 theme 스크립트가 이 색들을 어둡게 바꿔 줌 */
 :root{--navy:#231916;--gold:#E4742C;--gold2:#B4541A;--acc:#B4541A;--bg:#f8f5f3;--line:#e9e0da}
@@ -5132,6 +5132,12 @@ function ask(r,st){const m=mk(r),t=td(),base=m||t,home=!/상가|오피스$|전�
    ex['우리관리']=k;up.extra=ex;await post(row,up,ST[st]+'(으)로 저장했어요');
    if((st==='퇴실'||st==='타세입자')&&(row.tenant||row.tenant_tel)){try{const d=new Date(),mm=String(d.getMonth()+1).padStart(2,'0')+'/'+String(d.getDate()).padStart(2,'0');await api('/api/log',{method:'POST',body:JSON.stringify({listing_id:row.id,text:`${mm} ${ST[st]} 처리 – 이전 세입자 ${[row.tenant,row.tenant_tel].filter(Boolean).join(' ')}${row.manki?` (만기 ${row.manki})`:''}${st==='퇴실'&&v?` · 퇴실일 ${v}`:''}`,author:localStorage.author||''})})}catch(_){}}
    el.remove()}catch(x){alert('저장 실패: '+x.message);ok.disabled=false}})}
+async function seek(r){const ph=String(r.tenant_tel||'').replace(/\D/g,'');if(ph.length<8)return alert('세입자 전화번호가 없어요. 매물 상세에 세입자 번호를 먼저 넣어 주세요.');
+ const nm=r.tenant||'',unit=cpUnit(r)||r.ho||'',d=new Date(),mm=String(d.getMonth()+1).padStart(2,'0')+'/'+String(d.getDate()).padStart(2,'0');
+ if(!confirm(`${nm||ph} 님을 손님 상담일지에 넣을까요?\n(${unit} 세입자 · 다른 매물 찾는 중)`))return;
+ try{if(typeof CSL==='undefined'||!CSL)CSL=await api('/api/consult_list');let p=ph;try{const m=csGroups().find(o=>(o.phone===ph)||(o.p2||[]).some(x=>x.p===ph)||String(o.phone).slice(-8)===ph.slice(-8));if(m)p=m.phone}catch(_){}
+  await api('/api/consult_add',{method:'POST',body:JSON.stringify({phone:p,name:nm,text:`${mm} ${unit} 세입자(우리 계약${r.manki?' · 만기 '+r.manki:''}) — 이전 예정, 다른 매물 찾는 중`})});
+  CSL=await api('/api/consult_list');toast('손님 상담일지에 넣었어요')}catch(x){alert('저장 실패: '+x.message)}}
 async function undo(id){const r=await fresh_(id),p=care(r).prev;if(!p)return;if(!confirm('방금 찍은 ['+ST[care(r).st]+']를 되돌릴까요? 만기·세입자도 찍기 전으로 돌아가요.'))return;
  const ex={...r.extra};if(p.care)ex['우리관리']=p.care;else delete ex['우리관리'];
  if(p.out)ex['중도퇴실']=p.out;else delete ex['중도퇴실'];if(p.outd)ex['퇴실일']=p.outd;else delete ex['퇴실일'];
@@ -5139,7 +5145,7 @@ async function undo(id){const r=await fresh_(id),p=care(r).prev;if(!p)return;if(
 async function done(id,key){const r=await fresh_(id),ex={...r.extra},k={...care(r)},t=td();k.chk={...(k.chk||{})};
  if(key==='안부')k.an=addM(t,6);else k.chk[key]=t;
  ex['우리관리']=k;await post(r,{extra:ex},'확인했다고 적었어요')}
-const btns=r=>`<span style="display:inline-flex;gap:4px;flex-wrap:wrap">${Object.entries(ST).map(([s,l])=>`<button type="button" class="b" data-oc="st" data-id="${r.id}" data-st="${s}" style="font-size:12px;padding:3px 8px${care(r).st===s?';background:#EB6100;color:#fff;border-color:#EB6100':''}">${l}</button>`).join('')}</span>`;
+const btns=r=>`<span style="display:inline-flex;gap:4px;flex-wrap:wrap">${Object.entries(ST).map(([s,l])=>`<button type="button" class="b" data-oc="st" data-id="${r.id}" data-st="${s}" style="font-size:12px;padding:3px 8px${care(r).st===s?';background:#EB6100;color:#fff;border-color:#EB6100':''}">${l}</button>`).join('')}<button type="button" class="b" data-oc="seek" data-id="${r.id}" style="font-size:12px;padding:3px 8px" title="세입자를 손님 상담일지에 넣어요">🔎 매물 찾는 중</button></span>`;
 window.jeiOur={lost,
  badge(r){const a=ourC(r);if(!a)return '';const c=a[0],m=mk(r),L=lost(r),old=!L&&c.tp!=='매매'&&m&&m<td();
   return `<span class="our${L?' old':''}" title="${esc(a.map(ourLine).join('\n'))}">${L?'이전 우리계약':'우리계약'} ${esc(sh(c.cd))}${old?' (만기지남)':''}</span>`},
@@ -5173,7 +5179,7 @@ document.addEventListener('change',e=>{if(e.target.id==='f-our')renderList()});
 const orl=window.renderList;window.renderList=function(){try{if(!document.getElementById('f-our').checked)SUB='all'}catch(_){}const x=orl.apply(this,arguments);try{bar()}catch(e){console.error(e)}return x};
 document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.closest('[data-oc]');if(!b)return;e.preventDefault();e.stopPropagation();
  const a=b.dataset.oc,id=+b.dataset.id,r=ROWS.find(x=>x.id===id);
- try{if(a==='sub'){SUB=b.dataset.k;renderList()}else if(a==='tab'){TAB=b.dataset.k;try{localStorage.ourFold='0'}catch(_){}paint()}else if(a==='fold'){try{localStorage.ourFold=localStorage.ourFold==='1'?'0':'1'}catch(_){}paint()}else if(a==='open')openDrawer(id);else if(a==='sms')mankiSmsOpen(r);else if(a==='st')ask(r,b.dataset.st);else if(a==='undo')await undo(id);else if(a==='done')await done(id,b.dataset.key)}catch(x){alert('저장 실패: '+x.message)}},true);
+ try{if(a==='sub'){SUB=b.dataset.k;renderList()}else if(a==='tab'){TAB=b.dataset.k;try{localStorage.ourFold='0'}catch(_){}paint()}else if(a==='fold'){try{localStorage.ourFold=localStorage.ourFold==='1'?'0':'1'}catch(_){}paint()}else if(a==='open')openDrawer(id);else if(a==='sms')mankiSmsOpen(r);else if(a==='st')ask(r,b.dataset.st);else if(a==='seek')await seek(r);else if(a==='undo')await undo(id);else if(a==='done')await done(id,b.dataset.key)}catch(x){alert('저장 실패: '+x.message)}},true);
 })();
 </script>
 </body></html>
