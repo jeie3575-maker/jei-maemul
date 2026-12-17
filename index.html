@@ -959,7 +959,7 @@ async function api(u, o = {}) {
   }
 }
 </script>
-<style>#tabs button[data-t=io],#tg{display:none}</style><meta name="jei-build" content="1797483096"></head><body>
+<style>#tabs button[data-t=io],#tg{display:none}</style><meta name="jei-build" content="1797483997"></head><body>
 <style>
 /* 11/27 디자인 5번(주황) — 아래는 주간모드, 야간모드는 맨 끝 theme 스크립트가 이 색들을 어둡게 바꿔 줌 */
 :root{--navy:#231916;--gold:#E4742C;--gold2:#B4541A;--acc:#B4541A;--bg:#f8f5f3;--line:#e9e0da}
@@ -5147,8 +5147,8 @@ window.jeiOur={lost,
   return `<div style="margin-top:8px;padding:8px 10px;border:1px solid #f0d6c2;border-radius:8px;background:#fffaf5"><div style="font-size:12px;margin-bottom:6px"><b>만기 결과</b> <span class="mut">${k.st?ST[k.st]+' ('+sh(k.at)+' 기록)':'아직 안 찍음'}${mk(r)?' · 만기 '+sh(mk(r)):''}</span>${k.prev?` <button type="button" class="b" data-oc="undo" data-id="${r.id}" style="font-size:11px;padding:1px 6px">되돌리기</button>`:''}</div>${btns(r)}${d&&!d.past?`<div style="margin-top:8px;font-size:13px">📞 ${esc(d.label)} <button type="button" class="b p" data-oc="done" data-id="${r.id}" data-key="${esc(d.key)}" style="font-size:12px;padding:2px 8px">확인했어요</button></div>`:''}</div>`}};
 let TAB='now';
 function paint(){const h=document.getElementById('td-our');if(!h)return;
- const all=ROWS.filter(r=>ourC(r)&&r.category!=='휴지통'),G={now:[],past:[],prev:[]};
- all.forEach(r=>{const d=due(r,7);if(d)(d.past?G.past:G.now).push({r,d});if(lost(r))G.prev.push({r,d:null})});
+ const all=ROWS.filter(r=>ourC(r)&&r.category!=='휴지통'),G={now:[],past:[],sms:[],ans:[],prev:[]};
+ all.forEach(r=>{const d=due(r,7),ss=!lost(r)&&d?smsSt(r):'';if(d)(ss?G[ss]:d.past?G.past:G.now).push({r,d});if(lost(r))G.prev.push({r,d:null})});
  const by=(x,y)=>String(x.d?x.d.on:(mk(x.r)||'9')).localeCompare(String(y.d?y.d.on:(mk(y.r)||'9')));for(const k in G)G[k].sort(by);
  const L=G[TAB],t=td(),tab=(k,l)=>`<button type="button" class="b${TAB===k?' p':''}" data-oc="tab" data-k="${k}">${l} ${G[k].length}</button>`;
  const ph=(who,n,tel)=>(n||tel)?`<div>${who} ${esc(n||'')} ${tel?`<span class="mut">${esc(tel)}</span>`:''}</div>`:'';
@@ -5156,18 +5156,19 @@ function paint(){const h=document.getElementById('td-our');if(!h)return;
   ${d&&!d.past?`<div style="font-size:13px;color:#b34a00">${esc(d.label)}${d.on>t?` <span class="mut">(${sh(d.on)}부터)</span>`:''}</div>`:''}
   <div style="font-size:13px">${ph('임대인',r.owner,r.owner_tel)}${ph('세입자',r.tenant,r.tenant_tel)}</div>
   <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">${d&&!d.past?`<button type="button" class="b p" data-oc="done" data-id="${r.id}" data-key="${esc(d.key)}" style="font-size:12px;padding:3px 8px">확인했어요</button>`:''}<button type="button" class="b" data-oc="sms" data-id="${r.id}" style="font-size:12px;padding:3px 8px">📨 문자</button>${TAB==='prev'?(care(r).prev?`<button type="button" class="b" data-oc="undo" data-id="${r.id}" style="font-size:12px;padding:3px 8px">되돌리기</button>`:''):btns(r)}</div></div>`;
- h.innerHTML=`<div style="padding:10px 14px;border:1px solid var(--line);border-radius:8px;background:#fffaf5"><div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><b>🏠 우리 고객</b>${tab('now','이번 주 연락')}${tab('past','만기 지남')}${tab('prev','이전 우리계약')}</div>
- <div class="mut" style="font-size:12px;margin:6px 0">${{now:'만기 3개월 전에 한 번, 2개월 전에 한 번. 연락했으면 [확인했어요]',past:'연장인지, 나갔는지, 다른 세입자인지 하나만 눌러 주세요',prev:'예전엔 우리 계약이었던 호실. 새 만기를 적어 두면 3개월 전에 다시 떠요'}[TAB]}</div>
+ h.innerHTML=`<div style="padding:10px 14px;border:1px solid var(--line);border-radius:8px;background:#fffaf5"><div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><b>🏠 우리 고객</b>${tab('now','이번 주 연락')}${tab('past','만기 지남')}${tab('sms','문자완료')}${tab('ans','답변완료')}${tab('prev','이전 우리계약')}</div>
+ <div class="mut" style="font-size:12px;margin:6px 0">${{now:'만기 3개월 전에 한 번, 2개월 전에 한 번. 연락했으면 [확인했어요]',past:'연장인지, 나갔는지, 다른 세입자인지 하나만 눌러 주세요',sms:'문자 보낸 지 2주 안 — 답을 기다리는 곳. 답이 오면 답변완료로 가요',ans:'답장이 온 곳(30일). 필요하면 연장·퇴실을 찍어 주세요',prev:'예전엔 우리 계약이었던 호실. 새 만기를 적어 두면 3개월 전에 다시 떠요'}[TAB]}</div>
  ${L.length?L.map(row).join(''):'<div class="mut" style="padding:6px 0">없어요</div>'}</div>`}
 window.jeiOur.paint=paint;
 let SUB='all';
-const inSub=(r,k)=>{if(!ourC(r))return false;if(k==='all')return !lost(r);if(k==='prev')return lost(r);const d=due(r,7);return !!d&&(k==='past')===!!d.past};
+const smsSt=r=>{const re=/(\d{2})\/(\d{2}) 문자 – (발송|답장)/g,now=new Date();let m,b=null;while((m=re.exec(r.log_txt||''))){let d=new Date(now.getFullYear(),+m[1]-1,+m[2]);if(d-now>7*864e5)d=new Date(now.getFullYear()-1,+m[1]-1,+m[2]);if(!b||d>=b.d)b={d,k:m[3]}}if(!b)return '';const ago=Math.round((new Date(now.toDateString())-b.d)/864e5);return b.k==='답장'?(ago<=30?'ans':''):(ago<=14?'sms':'')};
+const inSub=(r,k)=>{if(!ourC(r))return false;if(k==='sms'||k==='ans')return !lost(r)&&!!due(r,7)&&smsSt(r)===k;if(k!=='prev'&&k!=='all'&&smsSt(r))return false;if(k==='all')return !lost(r);if(k==='prev')return lost(r);const d=due(r,7);return !!d&&(k==='past')===!!d.past};
 window.jeiOur.match=r=>inSub(r,SUB);
 function bar(){const c=document.getElementById('f-our');if(!c)return;let w=document.getElementById('our-sub');
  if(!c.checked){SUB='all';if(w)w.remove();return}
  if(!w){w=document.createElement('div');w.id='our-sub';w.className='bar';const p=document.getElementById('f-kind').closest('.bar');p.parentNode.insertBefore(w,p.nextSibling)}
  const rs=ROWS.filter(r=>ourC(r)&&r.category!=='휴지통'&&(CAT==='전체'||(r.category||'오피스텔')===CAT));
- w.innerHTML=[['all','전체'],['now','이번 주 연락'],['past','만기 지남'],['prev','이전 우리계약']].map(([k,l])=>`<button type="button" class="b${SUB===k?' p':''}" data-oc="sub" data-k="${k}">${l} ${rs.filter(r=>inSub(r,k)).length}</button>`).join('')}
+ w.innerHTML=[['all','전체'],['now','이번 주 연락'],['past','만기 지남'],['sms','문자완료'],['ans','답변완료'],['prev','이전 우리계약']].map(([k,l])=>`<button type="button" class="b${SUB===k?' p':''}" data-oc="sub" data-k="${k}">${l} ${rs.filter(r=>inSub(r,k)).length}</button>`).join('')}
 document.addEventListener('change',e=>{if(e.target.id==='f-our')renderList()});
 const orl=window.renderList;window.renderList=function(){try{if(!document.getElementById('f-our').checked)SUB='all'}catch(_){}const x=orl.apply(this,arguments);try{bar()}catch(e){console.error(e)}return x};
 document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.closest('[data-oc]');if(!b)return;e.preventDefault();e.stopPropagation();
