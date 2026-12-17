@@ -959,7 +959,7 @@ async function api(u, o = {}) {
   }
 }
 </script>
-<style>#tabs button[data-t=io],#tg{display:none}</style><meta name="jei-build" content="1797494164"></head><body>
+<style>#tabs button[data-t=io],#tg{display:none}</style><meta name="jei-build" content="1797496256"></head><body>
 <style>
 /* 11/27 디자인 5번(주황) — 아래는 주간모드, 야간모드는 맨 끝 theme 스크립트가 이 색들을 어둡게 바꿔 줌 */
 :root{--navy:#231916;--gold:#E4742C;--gold2:#B4541A;--acc:#B4541A;--bg:#f8f5f3;--line:#e9e0da}
@@ -4434,6 +4434,9 @@ async function add(id,quiet,ta){const r=L(id);if(!r)return false;await load();if
  derive(r);const w=compose(r,await refsOf(id),0);
  const by=await me(),q0={listing_id:id,method:auto(r),feature:w.feature,descr:w.descr,...(epiR(r)?{seller_nm:EPI_NM,name_ok:true}:{})},mi=missing(txt(q0),q0.method).filter(x=>x!=='층 노출 선택'),d0=txt(q0),conf={};
  // 이름·번호는 있는데 확인 체크만 빠진 경우: 여기서 바로 확인받고 올림
+ if(ta&&!epiR(r)){// 12/17 타호실: 임대인 이름·번호가 비어 있으면 여기서 직접 입력(아래 확인창에서 한 번 더 확인)
+  const i1=mi.indexOf('의뢰인명');if(i1>=0){const v=prompt(nm({...r,dong:td,ho:th})+' (타호실 광고)\n실제 매물 '+nm(r)+'의 임대인 이름이 등록돼 있지 않아요.\n임대인 이름을 입력해 주세요:','');if(v===null)return false;const n1=v.trim();if(!n1){toastS('임대인 이름이 없으면 올릴 수 없어요');return false}d0.seller_nm=n1;mi.splice(i1,1)}
+  const i2=mi.indexOf('휴대폰 번호');if(i2>=0){const v=prompt('실제 매물 '+nm(r)+'의 임대인 휴대폰 번호를 입력해 주세요:','');if(v===null)return false;const n2=v.trim();if(!n2){toastS('휴대폰 번호가 없으면 올릴 수 없어요');return false}d0.seller_tel=n2;mi.splice(i2,1)}}
  const taChk=ta&&!epiR(r);if((mi.length&&mi.every(x=>x==='이름 확인 체크'||x==='번호 확인 체크'))||(taChk&&!mi.length)){const els=[];if(taChk)els.push('※ 타호실 광고: 광고에 쓰는 호실 '+(td||'')+' '+(th||'')+'호 / 실제 매물(임대인) 호실 '+nm(r)+'\n※ 아래는 실제 매물 '+nm(r)+'의 임대인이에요. 이 호실 임대인이 맞는지 꼭 다시 확인하세요');if(taChk||mi.includes('이름 확인 체크'))els.push('의뢰인(임대인) 이름: '+d0.seller_nm);if(taChk||mi.includes('번호 확인 체크'))els.push('휴대폰: '+d0.seller_tel+(d0.seller_co?' ('+d0.seller_co+')':''));
   if(!confirm(nm(ta?{...r,dong:td,ho:th}:r)+'\n\n'+els.join('\n')+'\n\n맞으면 [확인]을 눌러 주세요.'))return false;
   if(mi.includes('이름 확인 체크')){conf.seller_nm=d0.seller_nm;conf.name_ok=true}if(mi.includes('번호 확인 체크')){conf.seller_tel=d0.seller_tel;conf.seller_co=d0.seller_co||null;conf.tel_ok=true}mi.length=0}
