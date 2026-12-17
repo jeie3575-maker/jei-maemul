@@ -959,7 +959,7 @@ async function api(u, o = {}) {
   }
 }
 </script>
-<style>#tabs button[data-t=io],#tg{display:none}</style><meta name="jei-build" content="1797477877"></head><body>
+<style>#tabs button[data-t=io],#tg{display:none}</style><meta name="jei-build" content="1797478655"></head><body>
 <style>
 /* 11/27 디자인 5번(주황) — 아래는 주간모드, 야간모드는 맨 끝 theme 스크립트가 이 색들을 어둡게 바꿔 줌 */
 :root{--navy:#231916;--gold:#E4742C;--gold2:#B4541A;--acc:#B4541A;--bg:#f8f5f3;--line:#e9e0da}
@@ -5128,7 +5128,9 @@ function ask(r,st){const m=mk(r),t=td(),base=m||t,home=!/상가|오피스$|전�
    if(st==='퇴실'){ex['중도퇴실']='만기 퇴실';ex['퇴실일']=v}
    else if(st==='타세입자'){up.manki=v||null;up.tenant=null;up.tenant_tel=null}
    else{up.manki=v;ex['중도퇴실']='계약 연장';delete ex['퇴실일']}
-   ex['우리관리']=k;up.extra=ex;await post(row,up,ST[st]+'(으)로 저장했어요');el.remove()}catch(x){alert('저장 실패: '+x.message);ok.disabled=false}})}
+   ex['우리관리']=k;up.extra=ex;await post(row,up,ST[st]+'(으)로 저장했어요');
+   if((st==='퇴실'||st==='타세입자')&&(row.tenant||row.tenant_tel)){try{const d=new Date(),mm=String(d.getMonth()+1).padStart(2,'0')+'/'+String(d.getDate()).padStart(2,'0');await api('/api/log',{method:'POST',body:JSON.stringify({listing_id:row.id,text:`${mm} ${ST[st]} 처리 – 이전 세입자 ${[row.tenant,row.tenant_tel].filter(Boolean).join(' ')}${row.manki?` (만기 ${row.manki})`:''}${st==='퇴실'&&v?` · 퇴실일 ${v}`:''}`,author:localStorage.author||''})})}catch(_){}}
+   el.remove()}catch(x){alert('저장 실패: '+x.message);ok.disabled=false}})}
 async function undo(id){const r=await fresh_(id),p=care(r).prev;if(!p)return;if(!confirm('방금 찍은 ['+ST[care(r).st]+']를 되돌릴까요? 만기·세입자도 찍기 전으로 돌아가요.'))return;
  const ex={...r.extra};if(p.care)ex['우리관리']=p.care;else delete ex['우리관리'];
  if(p.out)ex['중도퇴실']=p.out;else delete ex['중도퇴실'];if(p.outd)ex['퇴실일']=p.outd;else delete ex['퇴실일'];
