@@ -959,7 +959,7 @@ async function api(u, o = {}) {
   }
 }
 </script>
-<style>#tabs button[data-t=io],#tg{display:none}</style><meta name="jei-build" content="1797474010"></head><body>
+<style>#tabs button[data-t=io],#tg{display:none}</style><meta name="jei-build" content="1797476267"></head><body>
 <style>
 /* 11/27 디자인 5번(주황) — 아래는 주간모드, 야간모드는 맨 끝 theme 스크립트가 이 색들을 어둡게 바꿔 줌 */
 :root{--navy:#231916;--gold:#E4742C;--gold2:#B4541A;--acc:#B4541A;--bg:#f8f5f3;--line:#e9e0da}
@@ -5108,13 +5108,13 @@ function ask(r,st){const m=mk(r),t=td(),base=m||t,home=!/상가|오피스$|전�
  const el=document.createElement('div');el.style.cssText='position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center';
  el.innerHTML=`<div style="background:#fff;color:#222;border-radius:12px;padding:16px;width:min(360px,92vw);font-size:14px"><b>${esc(cpUnit(r)||r.ho||'')} · ${ST[st]}</b>${m?`<div class="mut" style="margin-top:4px">지금 만기 ${sh(m)}</div>`:''}
  ${st==='단기'?`<div style="display:flex;gap:6px;margin-top:10px">${[3,4,6].map(n=>`<button type="button" class="b" data-ocn="${n}">${n}개월</button>`).join('')}</div>`:''}
- <label style="display:block;margin-top:10px">${lab}<input type="date" value="${def}" style="display:block;width:100%;box-sizing:border-box;margin-top:4px;padding:8px"></label>
+ <label style="display:block;margin-top:10px">${lab}<span style="display:block;margin-top:4px">${dtBox('',def,'','width:100%')}</span></label>
  ${note?`<div class="mut" style="font-size:12px;margin-top:8px">${note}</div>`:''}
  <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px"><button type="button" class="b" data-ocx>취소</button><button type="button" class="b p" data-ocok>저장</button></div></div>`;
- document.body.appendChild(el);const inp=el.querySelector('input');
+ document.body.appendChild(el);const inp=el.querySelector('input.dt-in');
  el.addEventListener('click',async e=>{e.stopPropagation();if(e.target===el||e.target.closest('[data-ocx]'))return el.remove();
   const n=e.target.closest('[data-ocn]');if(n){inp.value=addM(base,+n.dataset.ocn);return}
-  const ok=e.target.closest('[data-ocok]');if(!ok)return;const v=inp.value;
+  const ok=e.target.closest('[data-ocok]');if(!ok)return;const v=/^\d{6,8}$/.test(inp.value.trim())?dtNorm(inp.value):inp.value.trim();
   if(st!=='타세입자'&&!ISO.test(v))return alert('날짜를 골라 주세요');
   ok.disabled=true;try{const row=await fresh_(r.id),ex={...(row.extra||{})},o=care(row);
    const k={st,at:t,chk:o.chk||{},prev:{manki:row.manki||null,tenant:row.tenant||null,tenant_tel:row.tenant_tel||null,care:ex['우리관리']?{...o,prev:undefined}:null,out:ex['중도퇴실']||null,outd:ex['퇴실일']||null}},up={};
