@@ -959,7 +959,7 @@ async function api(u, o = {}) {
   }
 }
 </script>
-<style>#tabs button[data-t=io],#tg{display:none}</style><meta name="jei-build" content="1797484852"></head><body>
+<style>#tabs button[data-t=io],#tg{display:none}</style><meta name="jei-build" content="1797485185"></head><body>
 <style>
 /* 11/27 디자인 5번(주황) — 아래는 주간모드, 야간모드는 맨 끝 theme 스크립트가 이 색들을 어둡게 바꿔 줌 */
 :root{--navy:#231916;--gold:#E4742C;--gold2:#B4541A;--acc:#B4541A;--bg:#f8f5f3;--line:#e9e0da}
@@ -2283,12 +2283,16 @@ const _o=(k,l,n,cur)=>`<option value="${k}"${cur===k?' selected':''}>${l} ${n}</
 function csPagesHtml(P){const now=new Date();if(!P.length)return '';
  return `<div style="margin:8px 0;padding:8px 10px;border:1px solid var(--line);border-radius:6px"><b>👤 손님 페이지</b>${P.map(p=>{const ex=new Date(p.expires),st=p.locked?'🔒 잠김':ex<now?'만료':'보는 중';
   return `<div style="margin:6px 0;font-size:13px"><span>${esc(String(p.created).slice(0,10))} 만듦 · 매물 ${(p.listing_ids||[]).length}개 · ${esc(String(p.expires).slice(0,10))}까지 · <b>${st}</b> · 열람 ${p.views||0}회${p.last_view?` <span class="mut">(${esc(String(p.last_view).slice(5,16).replace('T',' '))})</span>`:''} · 🔑 비번 ${p.pw_plain?`<b style="font-size:15px;letter-spacing:2px">${esc(p.pw_plain)}</b>`:'<span class="mut">기록 없음 (예전에 만든 페이지 — [비번 새로]로 다시 정하면 보여요)</span>'}</span><br>
-  <button class="b" data-cpx="${p.token}">30일 연장</button> <button class="b" data-cppw="${p.token}" title="비밀번호를 새로 정함 (잠금도 풀림)">비번 새로</button> <button class="b" data-cpph="${p.token}">전화번호 수정</button> <button class="b" data-cpl="${p.token}">링크 복사</button> <button class="b d" data-cpd="${p.token}">삭제</button></div>`}).join('')}</div>`}
+  <button class="b" data-cpx="${p.token}">30일 연장</button> <button class="b" data-cppw="${p.token}" title="비밀번호를 새로 정함 (잠금도 풀림)">비번 새로</button> <button class="b" data-cpph="${p.token}">전화번호 수정</button> <button class="b" data-cpl="${p.token}">링크 복사</button> <button class="b" data-cpsms="${p.token}" data-pw="${esc(p.pw_plain||'')}" title="손님에게 페이지 링크·비번을 문자로 보내요">문자 보내기</button> <button class="b d" data-cpd="${p.token}">삭제</button></div>`}).join('')}</div>`}
 function csPagesBind(el,phone){const re=()=>drawCSDetail(phone);
  el.querySelectorAll('[data-cpx]').forEach(b=>b.onclick=async()=>{await api('/api/client_extend',{method:'POST',body:JSON.stringify({token:b.dataset.cpx,days:30})});toast('30일 연장했어요');re()});
  el.querySelectorAll('[data-cppw]').forEach(b=>b.onclick=async()=>{const v=prompt('새 비밀번호 4자리를 넣어 주세요.\n비우고 확인을 누르면 자동으로 만들어요. (잠금도 풀려요)','');if(v===null)return;const pw=v.trim();if(pw&&!/^\d{4}$/.test(pw))return alert('숫자 4자리로 넣어 주세요');try{const r=await api('/api/client_resetpw',{method:'POST',body:JSON.stringify({token:b.dataset.cppw,pw})});alert('새 비밀번호: '+r.pw+'\n손님에게 알려 주세요.');re()}catch(e){alert('실패: '+e.message)}});
  el.querySelectorAll('[data-cpph]').forEach(b=>b.onclick=async()=>{const ph=(prompt('손님 전화번호를 고쳐 주세요. (비밀번호는 그대로예요)')||'').replace(/\D/g,'');if(!ph)return;if(ph.length<8)return alert('전화번호를 다시 확인해 주세요');try{await api('/api/client_setphone',{method:'POST',body:JSON.stringify({token:b.dataset.cpph,phone:ph})});toast('전화번호를 고쳤어요');CSL=await api('/api/consult_list');drawCSDetail(ph)}catch(e){alert('실패: '+e.message)}});
  el.querySelectorAll('[data-cpl]').forEach(b=>b.onclick=()=>navigator.clipboard.writeText(CP_SITE+b.dataset.cpl).then(()=>toast('링크를 복사했어요 (비밀번호는 따로)')));
+ el.querySelectorAll('[data-cpsms]').forEach(b=>b.onclick=async()=>{const o=(CSL||[]).find(x=>x.phone===phone)||{},nm0=String(o.name||'').match(/[가-힣]{2,4}/),nm=nm0?nm0[0]:'',pw=b.dataset.pw,link=CP_SITE+b.dataset.cpsms;
+  const def=`${nm?nm+'님 ':''}안녕하세요, 용산 호반제이 공인중개사사무소입니다.\n골라 드린 매물을 아래 링크에 모아 두었어요.\n${link}\n${pw?'비밀번호: '+pw+'\n':''}궁금한 점은 편하게 연락 주세요.`;
+  const tx=await textDlg(`💬 손님 페이지 문자 → ${nm||phone} ${fmtPh(phone)}\n(누르면 바로 발송돼요)`,def,'📨 문자 보내기');if(tx==null)return;const t=tx.trim();if(!t)return;
+  try{let ch='';try{ch=localStorage.smch||''}catch(_){}await api('/api/sms_send',{method:'POST',body:JSON.stringify({phone,to:phone.replace(/\D/g,''),text:t,ch,lids:[],nm,wh:'손님 페이지'})});toast('문자 발송을 요청했어요')}catch(err){alert('요청 실패: '+err.message)}});
  el.querySelectorAll('[data-cpd]').forEach(b=>b.onclick=async()=>{if(!confirm('이 손님 페이지를 지울까요? 링크가 바로 닫혀요.'))return;await api('/api/client_delete?token='+encodeURIComponent(b.dataset.cpd),{method:'POST'});toast('지웠어요');re()})}
 // 저장 전에 적어 둔 칸은 화면을 다시 그리거나 다른 손님에 갔다 와도 남김 (새로고침하면 사라짐)
 const MSD={open:null,sc:0};
