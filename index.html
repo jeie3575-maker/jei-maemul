@@ -959,7 +959,7 @@ async function api(u, o = {}) {
   }
 }
 </script>
-<style>#tabs button[data-t=io],#tg{display:none}</style><meta name="jei-build" content="1797499711"></head><body>
+<style>#tabs button[data-t=io],#tg{display:none}</style><meta name="jei-build" content="1797499797"></head><body>
 <style>
 /* 11/27 디자인 5번(주황) — 아래는 주간모드, 야간모드는 맨 끝 theme 스크립트가 이 색들을 어둡게 바꿔 줌 */
 :root{--navy:#231916;--gold:#E4742C;--gold2:#B4541A;--acc:#B4541A;--bg:#f8f5f3;--line:#e9e0da}
@@ -4447,8 +4447,11 @@ async function add(id,quiet,ta){const r=L(id);if(!r)return false;await load();if
   if(!t1){const v=prompt(nm({...r,dong:td,ho:th})+' 소유자('+n1+')의 휴대폰 번호를 입력해 주세요:','');if(v===null)return false;t1=v.trim();if(!t1){toastS('휴대폰 번호가 없으면 올릴 수 없어요');return false}}
   d0.seller_nm=n1;d0.seller_tel=t1;d0.seller_co=c1||null;d0.name_ok=false;d0.tel_ok=false;mi.length=0;mi.push(...missing(d0,q0.method).filter(x=>x!=='층 노출 선택'))}
  const taChk=ta&&!epiR(r);if((mi.length&&mi.every(x=>x==='이름 확인 체크'||x==='번호 확인 체크'))||(taChk&&!mi.length&&!(d0.name_ok&&(q0.method==='전자홍보'||d0.tel_ok)))){const els=[];if(taChk)els.push('※ 타호실 광고: 광고에 쓰는 호실 '+nm({...r,dong:td,ho:th})+' / 실제 매물 호실 '+nm(r)+'\n※ 의뢰인은 광고에 쓰는 호실('+nm({...r,dong:td,ho:th})+')의 소유자예요. 실제 매물 호실 임대인이 아니에요');if(taChk||mi.includes('이름 확인 체크'))els.push('의뢰인(소유자) 이름: '+d0.seller_nm);if(taChk||mi.includes('번호 확인 체크'))els.push('휴대폰: '+d0.seller_tel+(d0.seller_co?' ('+d0.seller_co+')':''));
-  if(!confirm(nm(ta?{...r,dong:td,ho:th}:r)+'\n\n'+els.join('\n')+'\n\n맞으면 [확인]을 눌러 주세요.'))return false;
-  if(taChk||mi.includes('이름 확인 체크')){conf.seller_nm=d0.seller_nm;conf.name_ok=true}if(taChk||mi.includes('번호 확인 체크')){conf.seller_tel=d0.seller_tel;conf.seller_co=d0.seller_co||null;conf.tel_ok=true}mi.length=0}
+  // 12/17 미리 채운 값을 그 자리에서 고칠 수 있게 입력창으로 확인 (맞으면 그대로 확인, 고치면 고친 값으로 올림)
+  const hd=nm(ta?{...r,dong:td,ho:th}:r)+'\n\n'+els.filter(e=>e.startsWith('※')).join('\n')+'\n\n';
+  if(taChk||mi.includes('이름 확인 체크')){const v=prompt(hd+'임대인 이름 (맞으면 [확인], 다르면 고쳐 쓰세요):',d0.seller_nm||'');if(v===null)return false;const n1=v.trim();if(!n1){toastS('임대인 이름이 없으면 올릴 수 없어요');return false}d0.seller_nm=n1;conf.seller_nm=n1;conf.name_ok=true}
+  if((taChk||mi.includes('번호 확인 체크'))&&(q0.method!=='전자홍보'||d0.seller_tel)){const v=prompt(nm(ta?{...r,dong:td,ho:th}:r)+'\n\n임대인 휴대폰'+(d0.seller_co?' ('+d0.seller_co+')':'')+' (맞으면 [확인], 다르면 고쳐 쓰세요):',d0.seller_tel||'');if(v===null)return false;const n2=v.trim();if(!n2&&q0.method!=='전자홍보'){toastS('휴대폰 번호가 없으면 올릴 수 없어요');return false}d0.seller_tel=n2;conf.seller_tel=n2;conf.seller_co=d0.seller_co||null;conf.tel_ok=true}
+  mi.length=0}
  const go=!mi.length;if(!go){toastS('빠진 항목이 있어 올리지 못했어요 ('+mi.join(', ')+'): '+nm(ta?{...r,dong:td,ho:th}:r));return false}const res=await sb.from('ad_queue').insert({listing_id:id,method:auto(r),status:'입력 대기',...(epiR(r)?{seller_nm:EPI_NM,name_ok:true}:{}),...conf,...(ta?{ad_dong:td||null,ad_ho:th||null,ad_confirmed:true,ad_confirmed_by:by,ad_confirmed_at:new Date().toISOString()}:{}),feature:w.feature,descr:w.descr,by_name:by}).select('id');
  if(res.error){toastS('담지 못했어요: '+res.error.message);return false}
  const k=fillKinds(r),qid=res.data&&res.data[0]&&res.data[0].id;let ask=false;
