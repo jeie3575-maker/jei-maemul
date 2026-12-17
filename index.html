@@ -959,7 +959,7 @@ async function api(u, o = {}) {
   }
 }
 </script>
-<style>#tabs button[data-t=io],#tg{display:none}</style><meta name="jei-build" content="1797493701"></head><body>
+<style>#tabs button[data-t=io],#tg{display:none}</style><meta name="jei-build" content="1797494164"></head><body>
 <style>
 /* 11/27 디자인 5번(주황) — 아래는 주간모드, 야간모드는 맨 끝 theme 스크립트가 이 색들을 어둡게 바꿔 줌 */
 :root{--navy:#231916;--gold:#E4742C;--gold2:#B4541A;--acc:#B4541A;--bg:#f8f5f3;--line:#e9e0da}
@@ -1435,7 +1435,7 @@ function rtPinOpen(key,lid,x,y){const r=ROWS.find(a=>a.id===lid),e=(RT||[]).find
 document.addEventListener('click',ev=>{const t=ev.target.closest?.('[data-rtpin]');if(!t)return;ev.preventDefault();ev.stopPropagation();clearTimeout(window.__ct);rtPinOpen(t.dataset.rtpin,+t.dataset.lid,ev.clientX,ev.clientY)},true);
 document.addEventListener('dblclick',ev=>{if(ev.target.closest?.('[data-rtpin]'))ev.stopPropagation()},true);
 // 광고 의뢰인명은 한 사람: 공동명의면 앞에 적힌 이름
-const ownerOne=v=>{let n=String(v||'').replace(/\([^)]*\)/g,'').replace(/^\s*공동\s*명의\s*:?/,'').split(/[,·\/&+\n]|\s외(?=\s|\d|$)|외\s*\d|\s*공동|\s*지분|\s및\s/)[0].trim();if(/^[가-힣]{2,4}(\s+[가-힣]{2,4})+$/.test(n))n=n.split(/\s+/)[0];return n.length<=30?n:''};
+const ownerOne=v=>{let n=String(v||'').replace(/\([^)]*\)/g,'').replace(/^\s*공동\s*명의\s*:?/,'').split(/[,·\/&+\n]|\s외(?=\s|\d|$)|외\s*\d|\s*공동|\s*지분|\s및\s/)[0].trim().replace(/^([가-힣]{2,4})\s+\d+$/,'$1');if(/^[가-힣]{2,4}(\s+[가-힣]{2,4})+$/.test(n))n=n.split(/\s+/)[0];return n.length<=30?n:''};
 async function ownerOpen(){if(!CUR||!CUR.id)return;const r=CUR;const A=await bldAll(),key=bldPick(A,r).key,c=key?A[key]:null,B=c&&c.bld&&c.bld[0]?c.bld[0]:{},R=c&&c.recap||{};
  const pl=B.newPlatPlc||B.platPlc||R.newPlatPlc||R.platPlc||'',rm=/(\S*(?:로|길))\s+(\d+(?:-\d+)?)/.exec(pl),addr=rm?rm[1]+' '+rm[2]:pl.replace(/\(.*?\)/g,'').trim();
  const ex=r.extra||{};const sales=RTIDX?rtFor(r).exact.filter(e=>e['거래']==='매매'&&!e['해제']):[];
