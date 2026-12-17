@@ -512,7 +512,12 @@ const unsureAds = out => { const gs = new Map(), keep = [];
       ledger_price: new Set(g.map(x => x.ledger_price)).size === 1 ? r.ledger_price : '', ad_flag: one ? r.ad_flag : '', note: why + ' · 매물번호를 적으면 확정돼요', grade: '추정', why, ambiguous: false}) }
   return keep };
 const graded = why => why ? {grade: '추정', why} : {grade: '확실', why: ''};
-async function recon() {
+async function recon(fresh) {  // 12/17 결과 저장: 매물·수집 자료가 그대로이고 10분 안이면 재사용
+  const ls0 = _cache.listings || await listingsAll(), nv0 = await loadRef('naver'), C = _cache.reconC;
+  if (!fresh && C && C.ls === ls0 && C.nv === nv0 && Date.now() - C.t < 600000) return structuredClone(C.v);
+  const v = await reconCalc(); _cache.reconC = {ls: _cache.listings, nv: nv0, t: Date.now(), v}; return structuredClone(v);
+}
+async function reconCalc() {
   const {rows: rows0, time} = await loadRef('naver'); const ls = _cache.listings || await listingsAll();
   const G = (await loadRef('naver_groups')).rows || {};
   const useG = G && typeof G === 'object' && Object.keys(G).some(k => /^\d+$/.test(k));
@@ -874,7 +879,7 @@ async function api(u, o = {}) {
     case '/api/log_update': { const d = JSON.parse(o.body); chk(await sb.from('logs').update({text: d.text}).eq('id', d.id)); { const o = _base?.G.get(+d.id); if (o) { _base.G.set(+d.id, {...o, text: d.text}); saveBase() } } _cache.listings = null; return {ok: true} }
     case '/api/refroom': { const r = await loadRef('refroom'); return {html: (r.rows && r.rows.html) || ''} }
     case '/api/adpending': { const r = chk(await sb.from('refdata').select('data').eq('name', 'ad_pending').maybeSingle()); return (r && r.data) || {list: []} }
-    case '/api/recon': return await recon();
+    case '/api/recon': return await recon(q.fresh === '1');
     case '/api/rt': return (await loadRef('rt')).rows;
     case '/api/news': return (await loadRef('news')).rows;
     case '/api/official': return (await loadRef('official')).rows;
@@ -959,7 +964,7 @@ async function api(u, o = {}) {
   }
 }
 </script>
-<style>#tabs button[data-t=io],#tg{display:none}</style><meta name="jei-build" content="1797503708"></head><body>
+<style>#tabs button[data-t=io],#tg{display:none}</style><meta name="jei-build" content="1797507229"></head><body>
 <style>
 /* 11/27 디자인 5번(주황) — 아래는 주간모드, 야간모드는 맨 끝 theme 스크립트가 이 색들을 어둡게 바꿔 줌 */
 :root{--navy:#231916;--gold:#E4742C;--gold2:#B4541A;--acc:#B4541A;--bg:#f8f5f3;--line:#e9e0da}
@@ -2330,6 +2335,7 @@ async function drawCSDetail(phone,fromPop){CSP=phone;const el=$('#cs-detail');if
   <label id="cs-stl" hidden>계약 매물 <input id="cs-stq" list="cs-stq-dl" placeholder="단지 동 호" style="width:100%"><datalist id="cs-stq-dl"></datalist></label>`}
   </div>
   <label>처음 문의한 매물 <span class="mut">(손님이 처음 연락한 매물 · 단지 동 호로 찾거나 그대로 적기)</span><input id="cs-first" list="cs-first-dl" value="${esc(csLast(L,'first'))}" placeholder="예: 써밋 102 3815 / 네이버 광고 보고 문의" style="width:100%"><datalist id="cs-first-dl"></datalist></label>
+  <div class="mut" style="font-size:12.5px;display:flex;gap:6px;flex-wrap:wrap;align-items:center">어디서 알고 왔나요? ${['네이버 블로그','티스토리','홈페이지','네이버 광고','지인 소개','간판·길'].map(t=>`<button type="button" class="b" data-csfrom="${t}">${t}</button>`).join('')}</div>
   <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px"><label>입주일<input id="cs-move" value="${esc(live?.move_in||last('move_in'))}" placeholder="예: 12월 중" style="width:100%"></label>
   <label>희망보증금<input id="cs-dep" value="${esc(live?.want_deposit||last('want_deposit'))}" placeholder="예: 5억 이하" style="width:100%"></label><label>희망월세<input id="cs-rent" value="${esc(live?.want_rent||last('want_rent'))}" placeholder="예: 250 이하" style="width:100%"></label></div>`;
  csKeep(el);el.dataset.csk=phone||'new';
@@ -2390,6 +2396,7 @@ ${phone?'':`<div class="csec"><h4>👤 손님 정보·조건</h4><div style="dis
  $('#cs-text').onkeydown=e=>{if(e.key==='Enter'&&(e.metaKey||e.ctrlKey)){e.preventDefault();$('#cs-add').click()}};
 
  const sg=$('#cs-stage');if(sg){sg.onchange=()=>{$('#cs-stl').hidden=!csCt(sg.value)};const sq=$('#cs-stq');sq.oninput=()=>{const ws=sq.value.trim().split(/\s+/);if(sq.value.trim().length<2)return;$('#cs-stq-dl').innerHTML=ROWS.filter(r=>ws.every(x=>cpUnit(r).includes(x))).slice(0,30).map(r=>`<option value="${esc(cpUnit(r))}">`).join('')}}
+ el.querySelectorAll('[data-csfrom]').forEach(b=>b.onclick=()=>{const q=$('#cs-first'),t='유입: '+b.dataset.csfrom;q.value=q.value.replace(/\s*\/?\s*유입: [^/]*$/,'').trim();q.value=q.value?q.value+' / '+t:t;q.focus()});
  const fq=$('#cs-first');fq.oninput=()=>{const ws=fq.value.trim().split(/\s+/);if(fq.value.trim().length<2)return;$('#cs-first-dl').innerHTML=ROWS.filter(r=>ws.every(x=>cpUnit(r).includes(x))).slice(0,30).map(r=>`<option value="${esc(cpUnit(r))}">`).join('')};
  const aq=$('#cs-add-q');aq.oninput=()=>{const w=aq.value.trim();const r=ROWS.find(r=>cpUnit(r)===w);if(r){if(!CSB.includes(r.id))CSB.push(r.id);aq.value='';drawB();return}
   if(w.length<2)return;const ws=w.split(/\s+/);ROWS.forEach(derive);$('#cs-add-dl').innerHTML=ROWS.filter(r=>isAvail(r.title)&&ws.every(x=>cpUnit(r).includes(x))).slice(0,30).map(r=>`<option value="${esc(cpUnit(r))}" label="${esc(askPrice(r))}">${esc(askPrice(r))}</option>`).join('')};
@@ -3057,7 +3064,7 @@ async function adMark(id,nos,v){const l=ROWS.find(x=>x.id===id);if(!l)return;con
  const ext=Object.keys(ex).length?ex:null;await api('/api/listings',{method:'POST',body:JSON.stringify({id,category:l.category,extra:ext})});l.extra=ext;if(typeof CUR!=='undefined'&&CUR?.id===id)CUR.extra=ext;RECON=null;window.adqClear?.();toast(v==='x'?'취소했어요':'저장했어요')}
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-am]');if(!b)return;e.preventDefault();e.stopPropagation();const id=+b.dataset.id,nos=b.dataset.nos.split(','),box=b.parentElement,inRecon=!!b.closest('#recon');b.disabled=true;
  try{const pr=b.dataset.pr,tr=b.dataset.tr;await adMark(id,nos,b.dataset.am);if(b.dataset.am==='1'&&pr&&!inRecon)await adPriceApply(id,pr,tr);if(inRecon)await loadRecon(true);else box.innerHTML=adBtns(id,nos)+(box.closest('td')?adUnitsHtml(nos):'')}catch(err){b.disabled=false;alert('저장 실패: '+err.message)}},true);
-async function loadRecon(force){if(!RECON||force){$('#recon').innerHTML='<p class="mut">대조 중…</p>';RECON=await api('/api/recon')}
+async function loadRecon(force){if(!RECON||force){$('#recon').innerHTML='<p class="mut">대조 중…</p>';RECON=await api('/api/recon'+(force?'?fresh=1':''))}
  {const t=Object.entries((RECON.times||{})[RCATG]||{});$('#recon-info').title=t.map(([k,v])=>k+' '+nvWhen(v)).join('\n')}
  $('#recon-info').textContent=`네이버 수집 ${nvWhen(RECON.naver_time)}${(()=>{const t=Object.entries((RECON.times||{})[RCATG]||{}).sort((a,b)=>a[1].localeCompare(b[1]));return t.length&&t[0][1].slice(0,10)!==t[t.length-1][1].slice(0,10)?` (가장 오래된 단지 ${t[0][0]} ${nvWhen(t[0][1])})`:''})()} · 내 광고 ${RECON.my_ads}건 · 장부의 진행 중 매물과 비교`;
  const nc={};RECON.rows.forEach(r=>{const c=r.category||'오피스텔';nc[c]=(nc[c]||0)+1});
@@ -5044,23 +5051,25 @@ if(!window.SB_URL||typeof sb==='undefined'){NAV.remove();return}
 const OWNER='86a0cb0a-8cb5-4f10-bbd2-b6f5d291c188';
 const toastS=m=>typeof toast==='function'?toast(m):alert(m);
 const E=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-let SUB='st',RANGE=30,HITS=[],POSTS=[],LOADED=false,ERR='';
+let SUB='st',RANGE=30,HITS=[],FROMH=[],POSTS=[],LOADED=false,ERR='';
 const kstB=d=>new Date(d.getTime()+9*36e5).toISOString().slice(0,10);
 const PNM={'/':'홈','/listings.html':'매물 보기','/info.html':'안내','/client.html':'손님 페이지','/c/':'명함 페이지'};
 (async()=>{try{const u=(await sb.auth.getUser()).data.user;let ok=!!(u&&u.id===OWNER);if(!ok){const r=await sb.rpc('is_boss');ok=r.data===true}if(ok)NAV.hidden=false;else NAV.remove()}catch(e){NAV.remove()}})();
 async function load(){ERR='';
  const since=kstB(new Date(Date.now()-90*864e5));
  const [h,p]=await Promise.all([sb.from('site_hits').select('*').gte('day',since).limit(5000),sb.from('blog_posts').select('*').order('posted',{ascending:false,nullsFirst:false}).limit(300)]);
- if(h.error||p.error)ERR=(h.error||p.error).message;HITS=h.data||[];POSTS=p.data||[];LOADED=true}
+ if(h.error||p.error)ERR=(h.error||p.error).message;{const all=h.data||[];HITS=all.filter(r=>!/^\/from\//.test(r.path));FROMH=all.filter(r=>/^\/from\//.test(r.path))}POSTS=p.data||[];LOADED=true}
 const sum=(rows,k)=>rows.reduce((a,r)=>a+(+r[k]||0),0);
 const SCH=[['2026-12-17','네이버','10:00','용산 오피스텔 월세 만기 3개월 전, 세입자가 먼저 할 일'],['2026-12-17','티스토리','20:00','래미안용산더센트럴 오피스텔 월세 1년 실거래'],['2026-12-18','네이버','10:00','계약 전에 호실에서 꼭 볼 것 5가지','예약됨'],['2026-12-23','네이버','10:00','등기부·확정일자는 어디까지 볼까'],['2026-12-24','네이버','10:00','동네 이야기 (실장님 사진)'],['2026-12-24','티스토리','20:00','12월 용산 부동산 뉴스·일정 정리'],['2026-12-30','네이버','10:00','관리비, 월세 말고 매달 얼마가 더 나갈까'],['2026-12-31','네이버','10:00','집주인 안내: 만기 앞두고 월세 조정'],['2026-12-31','티스토리','20:00','2026년 용산 부동산 뉴스 결산'],['2027-01-06','네이버','10:00','12월 정리: 자주 받은 질문'],['2027-01-07','티스토리','20:00','용산푸르지오써밋 오피스텔 월세 1년 실거래'],['2027-01-08','네이버','10:00','보증금 돌려받는 순서'],['2027-01-13','네이버','10:00','월세 세액공제 받을 수 있나'],['2027-01-15','네이버','10:00','동네 이야기'],['2027-01-20','네이버','10:00','공제받으려면 챙길 서류'],['2027-01-21','티스토리','20:00','1월 용산 부동산 뉴스·일정 정리'],['2027-01-22','네이버','10:00','이사 나갈 때 원상복구 범위'],['2027-01-27','네이버','10:00','세액공제에서 놓치기 쉬운 것'],['2027-01-29','네이버','10:00','동네 이야기'],['2027-02-03','네이버','10:00','2월호 1주'],['2027-02-04','티스토리','20:00','에테르나인용산 오피스텔 월세 1년 실거래'],['2027-02-05','네이버','10:00','월세 올려 달라는 연락을 받았을 때'],['2027-02-10','네이버','10:00','2월호 2주']];
 const WD='일월화수목금토';
+const codeOf=(pl,d)=>(pl==='네이버'?'n':'t')+d.slice(5).replace('-','');
+const LINK='https://jeie-realty.github.io/?from=';
 const schBox=today=>{const done=x=>POSTS.some(p=>p.platform===x[1]&&p.posted===x[0]);const up=SCH.filter(x=>x[0]>=today&&!done(x));const late=SCH.filter(x=>x[0]<today&&!done(x));
  const ds=d=>d.slice(5).replace('-','/')+'('+WD[new Date(d+'T00:00:00+09:00').getDay()]+')';
- const row=x=>`<tr><td>${ds(x[0])} ${x[2]}</td><td>${x[1]}</td><td>${E(x[3])}</td><td class="mut">${x[4]||'예정'}</td></tr>`;
+ const row=x=>`<tr><td>${ds(x[0])} ${x[2]}</td><td>${x[1]}</td><td>${E(x[3])}</td><td class="mut">${x[4]||'예정'}</td><td><a href="#" data-cp="${LINK+codeOf(x[1],x[0])}">링크 복사</a></td></tr>`;
  const nx=up[0];
  return `<div class="bgbox2"><b>다음 발행</b> ${nx?`${ds(nx[0])} ${nx[2]} · ${nx[1]} · ${E(nx[3])}${nx[4]?' ('+nx[4]+')':''}`:'일정 끝'}${late.length?` <span style="color:#c0392b">· 기록 안 된 지난 일정 ${late.length}건</span>`:''}
- <table class="bgt" style="margin-top:6px">${up.slice(0,6).map(row).join('')}</table><div class="mut" style="font-size:12px">일정은 운영안 8주 표와 같아요. 아래 글 기록에 같은 날짜·같은 곳으로 적으면 발행으로 바뀌어요.</div></div>`};
+ <table class="bgt" style="margin-top:6px">${up.slice(0,6).map(row).join('')}</table><div class="mut" style="font-size:12px">일정은 운영안 8주 표와 같아요. 글 끝의 홈페이지 링크에 '링크 복사'로 복사한 주소를 쓰면, 그 글에서 몇 명이 왔는지 아래 '글별 홈페이지 유입'에 나와요. 조회수는 주 1회 블로그 통계에서 자동으로 채워져요.</div></div>`};
 
 const subBar=()=>`<div class="bgsub">${[['st','📊 현황'],['plan','🗺 운영안(큰 그림)']].map(([k,l])=>`<button type="button" class="b${k===SUB?' on':''}" data-sub="${k}">${l}</button>`).join('')}</div>`;
 function drawPlan(){
@@ -5091,11 +5100,13 @@ function draw(){
  ${schBox(today)}
  <div class="bgks">${kp('오늘',HITS.filter(r=>r.day===today))}${kp('최근 7일',inR(7))}${kp('최근 30일',inR(30))}${kp('블로그에서 온 방문(최근 '+RANGE+'일)',blogIn?[{visitors:blogIn[1].v,views:blogIn[1].w}]:[])}</div>
  <div class="bgc">${bars}</div>
+ ${(()=>{const rows=FROMH.filter(r=>r.day>=from(RANGE));const m={};rows.forEach(r=>{const c=r.path.slice(6);m[c]=(m[c]||0)+r.visitors});const nm=c=>{const pl=c[0]==='n'?'네이버':'티스토리';const dd=c.slice(1,3)+'/'+c.slice(3);const x=SCH.find(y=>y[1]===pl&&y[0].slice(5).replace('-','')===c.slice(1));return pl+' '+dd+(x?' · '+x[3]:'')};const L=Object.entries(m).sort((a,b)=>b[1]-a[1]);return `<h4 style="margin-top:14px">글별 홈페이지 유입 (${RANGE}일)</h4>${L.length?`<table class="bgt">${L.map(([c,v])=>`<tr><td>${E(nm(c))}</td><td>${v}</td></tr>`).join('')}</table>`:'<div class="mut">아직 없어요 — 글 끝 링크에 꼬리표 주소를 쓰면 여기에 쌓여요</div>'}`})()}
  <div class="bgg"><div><h4>페이지별 (${RANGE}일)</h4>${tbl(grp('path',p=>PNM[p]||p))}</div><div><h4>어디서 왔나 (${RANGE}일)</h4>${tbl(grp('src'))}</div></div>
  <div class="mut" style="font-size:12.5px">방문자 = 그날 처음 연 브라우저 수(같은 기기는 하루 1명). 내 기기는 <b>https://jeie-realty.github.io/?me=1</b> 로 한 번 열면 그 기기부터 집계에서 빠져요(휴대폰·맥 각각 1번). 집계는 12/12 오후부터 시작이에요.</div>
  <h3 style="margin-top:20px">블로그 글 기록</h3><div class="mut" style="font-size:12.5px">네이버·티스토리는 방문 수를 밖에서 읽어 올 수 없어서, 글을 올리고 며칠 뒤 블로그 통계의 조회수를 숫자 칸을 눌러 적어 두는 방식이에요.</div>
  <div class="bgf"><select id="bg-pf"><option>네이버</option><option>티스토리</option></select><input type="date" id="bg-dt" value="${today}"><input id="bg-ti" placeholder="글 제목" style="flex:1;min-width:200px"><input id="bg-ur" placeholder="글 주소(선택)" style="width:220px"><button class="b on" id="bg-add">추가</button></div>
  <table class="bgp"><tr><th>구분</th><th>발행일</th><th>제목</th><th>조회</th><th>공감</th><th>댓글</th><th>메모</th><th></th></tr>${posts||'<tr><td colspan="8" class="mut">아직 기록한 글이 없어요</td></tr>'}</table></div>`;
+ T.querySelectorAll('[data-cp]').forEach(a=>a.onclick=e=>{e.preventDefault();navigator.clipboard.writeText(a.dataset.cp).then(()=>toastS('복사했어요: '+a.dataset.cp),()=>prompt('복사해서 쓰세요',a.dataset.cp))});
  T.querySelectorAll('[data-sub]').forEach(b=>b.onclick=()=>{SUB=b.dataset.sub;draw()});
  T.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{RANGE=+b.dataset.r;draw()});
  T.querySelector('[data-ref]').onclick=async()=>{await load();draw()};
