@@ -959,7 +959,7 @@ async function api(u, o = {}) {
   }
 }
 </script>
-<style>#tabs button[data-t=io],#tg{display:none}</style><meta name="jei-build" content="1797499797"></head><body>
+<style>#tabs button[data-t=io],#tg{display:none}</style><meta name="jei-build" content="1797499941"></head><body>
 <style>
 /* 11/27 디자인 5번(주황) — 아래는 주간모드, 야간모드는 맨 끝 theme 스크립트가 이 색들을 어둡게 바꿔 줌 */
 :root{--navy:#231916;--gold:#E4742C;--gold2:#B4541A;--acc:#B4541A;--bg:#f8f5f3;--line:#e9e0da}
@@ -1045,7 +1045,7 @@ main input:not([type=checkbox]):not([type=radio]),main select,main textarea{max-
 <section id="t-adq" hidden></section>
 <section id="t-blog" hidden></section>
 <section id="t-recon" hidden><div class="bar"><span id="recon-info" class="mut"></span><button class="b" id="recon-reload">새로고침</button></div>
- <div class="bar" id="recon-catbar" style="margin-bottom:8px"></div><div class="chips" id="recon-danji" style="margin-bottom:8px"></div><div class="chips" id="recon-kind" style="margin-bottom:8px"></div><div class="chips" id="recon-cats" style="margin-bottom:10px"></div><div id="recon"></div></section>
+ <div class="bar" id="recon-catbar" style="margin-bottom:8px"></div><div class="chips" id="recon-danji" style="margin-bottom:8px"></div><div class="chips" id="recon-kind" style="margin-bottom:8px"></div><div class="chips" id="recon-dong" style="margin-bottom:8px"></div><div class="chips" id="recon-typ" style="margin-bottom:8px"></div><div class="chips" id="recon-cats" style="margin-bottom:10px"></div><div id="recon"></div></section>
 <section id="t-cal" hidden><div class="bar"><span class="mut">호반제이 구글 캘린더 (앱에서 바로 추가·수정·삭제)</span><a class="b" id="cal-open" target="_blank" rel="noopener" href="https://calendar.google.com/calendar/u/0/r?cid=e3623f5aed2ef4d6314f6135a5b7607fc9962ea23b3df7148b8fb809bfdf979e@group.calendar.google.com">새 창에서 열기</a></div><div id="cal-box"></div></section>
 <section id="t-cs" hidden><div id="cspanel"></div></section>
 <section id="t-call" hidden><div class="bar"><div class="chips" id="call-st"></div><span class="mut">|</span><div class="chips" id="call-cat"></div><select id="call-dj"></select><span class="sp" style="flex:1"></span><span id="call-cnt" class="mut"></span></div>
@@ -2575,7 +2575,7 @@ async function openDrawer(id,tpl){if(FORM0!==null&&$('#drawer').classList.contai
   <div class="mut" style="font-size:12px;margin-top:4px">여러 개 고를 수 있어요 · 저장될 값: <b id="av-show">${esc(CUR.title||'(없음)')}</b></div>
   <input type="hidden" data-k="title" id="av-title" value="${esc(CUR.title||'')}"></div>
  ${row(`<label class="w2">분류<select data-k="category">${CATS.map(c=>`<option ${c===cat?'selected':''}>${c}</option>`).join('')}</select></label>`)}
- ${sec('📍 매물 정보',fld('danji').replace(/<label class="/,'<label class="w2 ').replace(/^<label(?! class)/,'<label class="w2"')+['dong','ho','typ','pyeong','direction','usage'].map(fld).join('')+addrF+roomF)}
+ ${sec('📍 매물 정보',fld('danji').replace(/<label class="/,'<label class="w2 ').replace(/^<label(?! class)/,'<label class="w2"')+['dong','ho','typ','pyeong','direction','usage'].map(fld).join('')+addrF+roomF+(cat==='아파트'?['방수','화장실수','뷰'].map(exk).join(''):''))}
  ${ourBox(CUR)}
  <div class="dsec dprice"><h4>💰 거래·가격 <span class="mut" style="font-weight:400">(단위: 만원)</span></h4><div class="dprow"><div id="dp-tabs"></div><textarea class="exk-in dpmemo grow" rows="1" data-key="가격메모" placeholder="가격 메모 (예: 협의 가능, 융자 있음, 입주 조율)">${esc(E['가격메모']??'')}</textarea></div><div class="form"><div style="display:none">${fld('deal')}</div>${['sale','jeonse','deposit','rent'].map(fld).join('')}</div></div>
  ${sec('🏠 현재 임차 · 만기',['cur_deposit','cur_rent','status','manki'].map(fld).join('')+`<label class="w4 ${String(E['챙길것']??'').trim()===''?'emp':''}">챙길 것 <span class="mut">(날짜로 시작하면 가까워질 때 첫 화면에 떠요 · 예: 11/15 중도퇴실)</span><textarea class="exk-in grow" rows="1" data-key="챙길것">${esc(E['챙길것']??'')}</textarea></label>`)}
@@ -2584,7 +2584,7 @@ async function openDrawer(id,tpl){if(FORM0!==null&&$('#drawer').classList.contai
  ${row(['tenant','tenant_tel'].map(fld).join(''))}
  ${row(['co_office','coagent'].map(fld).join(''))}
  ${row(fld('memo'))}
- <div class="dsec nohide"><h4>추가정보 <button class="b" type="button" id="ex-add" style="font-size:12px;padding:2px 8px">+ 항목 추가</button>${CUR.notion_url?` <a href="${esc(CUR.notion_url)}" target="_blank" style="font-weight:400;font-size:12px">노션에서 열기 ↗</a>`:''}</h4><div class="form">${(EXCOL[cat]||[]).map(exk).join('')}</div><div id="ex-box">${exShown(CUR.extra,cat).map(([a,b])=>exRow(a,b)).join('')}</div></div>
+ <div class="dsec nohide"><h4>추가정보 <button class="b" type="button" id="ex-add" style="font-size:12px;padding:2px 8px">+ 항목 추가</button>${CUR.notion_url?` <a href="${esc(CUR.notion_url)}" target="_blank" style="font-weight:400;font-size:12px">노션에서 열기 ↗</a>`:''}</h4><div class="form">${(EXCOL[cat]||[]).filter(k=>!(cat==='아파트'&&['방수','화장실수','뷰'].includes(k))).map(exk).join('')}</div><div id="ex-box">${exShown(CUR.extra,cat).map(([a,b])=>exRow(a,b)).join('')}</div></div>
  <div id="d-sub" class="sub"><p class="mut">${id?'불러오는 중…':''}</p></div>`;
  const updEmp=()=>$('#d-body').querySelectorAll('.dsec:not(.nohide)').forEach(s=>s.classList.toggle('allemp',![...s.querySelectorAll('label')].some(l=>!l.classList.contains('emp'))));updEmp();taNosLoad(CUR);
  $('#d-body').classList.add('edit');{const b=$('#adgone-ok');if(b)b.onclick=async()=>{const ex={...(CUR.extra||{})};delete ex['광고내려감'];CUR.extra=Object.keys(ex).length?ex:null;b.disabled=true;try{await saveForm(false);const bx=$('#adgone-box');if(bx)bx.remove();toast('광고내려감 표시를 지웠어요')}catch(err){alert('저장 실패: '+err.message);b.disabled=false}}}$('#js-chk').onchange=e=>{const on=e.target.checked;$('#js-val').value=on?'Y':'';$('#js-dl').hidden=$('#js-date').hidden=!on;if(!on)$('#js-date').value=''};{const am=$('#ad-memo'),ams=$('#d-body').querySelector('.ms[data-k="ad"]');if(am&&ams)am.oninput=()=>{ams.dataset.keep=am.value.split(',').map(x=>x.trim()).filter(Boolean).join(', ')}}const grow=t=>{t.style.height='auto';t.style.height=t.scrollHeight+2+'px'};$('#d-body').querySelectorAll('textarea.grow').forEach(t=>{t.addEventListener('input',()=>grow(t));requestAnimationFrame(()=>grow(t))});$('#d-hide').onclick=()=>{const e=$('#d-body').classList.toggle('edit');$('#d-hide').textContent=e?'빈 칸 숨기기':'빈 칸도 보기'};  // 빈 칸도 항상 보임
@@ -2985,7 +2985,7 @@ function renderCo(){ROWS.forEach(derive);let rs=ROWS.filter(r=>(r.category||'오
 $('#co-empty').onchange=renderCo;
 
 // ---------- 광고 대조 ----------
-let RECON=null,RCAT=new Set(['가격다름','연결불확실','광고누락','타호실광고','타사광고(집주인O)','허위의심(집주인X)','광고표시없음']);let RCATG=localStorage.rcatg||'오피스텔',RDJ=new Set(),RKIND=new Set();
+let RDONG=new Set(),RTYP=new Set();let RECON=null,RCAT=new Set(['가격다름','연결불확실','광고누락','타호실광고','타사광고(집주인O)','허위의심(집주인X)','광고표시없음']);let RCATG=localStorage.rcatg||'오피스텔',RDJ=new Set(),RKIND=new Set();
 // ---- 네이버 광고 대조: 확인 처리 ----
 const rcSet=()=>{let s={};try{s=JSON.parse(localStorage.rcSet||'{}')}catch(e){}return {days:+s.days||0,change:s.change!==false}};
 const rcKey=r=>[r.cat,r.danji,r.dong,r.ho,r.kind,...(r.cat==='연결불확실'?[r.ad_link]:[])].join('|'),rcSig=r=>[r.cat,r.ledger_price,r.ad_price,r.comp_low].join('|');
@@ -3062,7 +3062,7 @@ async function loadRecon(force){if(!RECON||force){$('#recon').innerHTML='<p clas
  $('#recon-info').textContent=`네이버 수집 ${nvWhen(RECON.naver_time)}${(()=>{const t=Object.entries((RECON.times||{})[RCATG]||{}).sort((a,b)=>a[1].localeCompare(b[1]));return t.length&&t[0][1].slice(0,10)!==t[t.length-1][1].slice(0,10)?` (가장 오래된 단지 ${t[0][0]} ${nvWhen(t[0][1])})`:''})()} · 내 광고 ${RECON.my_ads}건 · 장부의 진행 중 매물과 비교`;
  const nc={};RECON.rows.forEach(r=>{const c=r.category||'오피스텔';nc[c]=(nc[c]||0)+1});
  $('#recon-catbar').innerHTML=CATS.map(c=>`<button class="cat ${c===RCATG?'on':''}" data-c="${c}">${c} ${nc[c]||0}</button>`).join('');
- $('#recon-catbar').querySelectorAll('.cat').forEach(b=>b.onclick=()=>{RCATG=localStorage.rcatg=b.dataset.c;RDJ.clear();RKIND.clear();loadRecon()});
+ $('#recon-catbar').querySelectorAll('.cat').forEach(b=>b.onclick=()=>{RCATG=localStorage.rcatg=b.dataset.c;RDJ.clear();RDONG.clear();RTYP.clear();RKIND.clear();loadRecon()});
  const inCat=RECON.rows.filter(r=>(r.category||'오피스텔')===RCATG);
  const dc={};inCat.forEach(r=>{const d=r.danji||'(단지없음)';dc[d]=(dc[d]||0)+1});const djs=Object.keys(dc).sort((a,b)=>dc[b]-dc[a]);
  [...RDJ].forEach(d=>{if(!dc[d])RDJ.delete(d)});
@@ -3073,7 +3073,13 @@ async function loadRecon(force){if(!RECON||force){$('#recon').innerHTML='<p clas
  [...RKIND].forEach(k=>{if(!kc[k])RKIND.delete(k)});
  $('#recon-kind').innerHTML=kinds.length?`<span class="chip ${RKIND.size?'':'on'}" data-all="1">거래 전체<i>${inDj.length}</i></span>`+kinds.map(k=>`<span class="chip ${RKIND.has(k)?'on':''}" data-v="${esc(k)}">${esc(k)}<i>${kc[k]}</i></span>`).join(''):'';
  $('#recon-kind').querySelectorAll('.chip').forEach(c=>c.onclick=()=>{if(c.dataset.all)RKIND.clear();else{const v=c.dataset.v;RKIND.has(v)?RKIND.delete(v):RKIND.add(v)}loadRecon()});
- const inK=inDj.filter(r=>!RKIND.size||RKIND.has(r.kind));
+ const inK0=inDj.filter(r=>!RKIND.size||RKIND.has(r.kind));
+ const chipRow=(el,set,lab,items,key)=>{const cn={};items.forEach(r=>{const v=key(r);cn[v]=(cn[v]||0)+1});[...set].forEach(k=>{if(!cn[k])set.delete(k)});const ks=Object.keys(cn).sort((a,b)=>cn[b]-cn[a]||a.localeCompare(b,'ko',{numeric:true}));
+  el.innerHTML=ks.length>1?`<span class="mut" style="font-size:12px;align-self:center">${lab}</span><span class="chip ${set.size?'':'on'}" data-all="1">전체<i>${items.length}</i></span>`+ks.map(k=>`<span class="chip ${set.has(k)?'on':''}" data-v="${esc(k)}">${esc(k)}<i>${cn[k]}</i></span>`).join(''):'';
+  el.querySelectorAll('.chip').forEach(c=>c.onclick=()=>{if(c.dataset.all)set.clear();else{const v=c.dataset.v;set.has(v)?set.delete(v):set.add(v)}loadRecon()})};
+ const dKey=r=>dongT(r.dong)||'(동 없음)',tKey=r=>String(r.typ||'').trim()||'(타입 없음)';
+ chipRow($('#recon-dong'),RDONG,'동',inK0,dKey);const inK1=inK0.filter(r=>!RDONG.size||RDONG.has(dKey(r)));
+ chipRow($('#recon-typ'),RTYP,'타입',inK1,tKey);const inK=inK1.filter(r=>!RTYP.size||RTYP.has(tKey(r)));
 const vis=RCSHOW?inK:inK.filter(r=>!rcDone(r)),hid=inK.length-inK.filter(r=>!rcDone(r)).length;const cnt={};vis.forEach(r=>cnt[r.cat]=(cnt[r.cat]||0)+1);chips($('#recon-cats'),['가격다름','연결불확실','광고누락','타호실광고','타사광고(집주인O)','허위의심(집주인X)','광고표시없음','일치'],RCAT,()=>loadRecon(),cnt);
  const rs=vis.filter(r=>RCAT.has(r.cat));
  if(!inCat.length){$('#recon').innerHTML=`<div class="empty">${RCATG} 네이버 광고는 아직 수집하지 않아 대조할 데이터가 없습니다.</div>`;return}
