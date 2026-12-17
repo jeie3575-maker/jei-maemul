@@ -959,7 +959,7 @@ async function api(u, o = {}) {
   }
 }
 </script>
-<style>#tabs button[data-t=io],#tg{display:none}</style><meta name="jei-build" content="1797483997"></head><body>
+<style>#tabs button[data-t=io],#tg{display:none}</style><meta name="jei-build" content="1797484294"></head><body>
 <style>
 /* 11/27 디자인 5번(주황) — 아래는 주간모드, 야간모드는 맨 끝 theme 스크립트가 이 색들을 어둡게 바꿔 줌 */
 :root{--navy:#231916;--gold:#E4742C;--gold2:#B4541A;--acc:#B4541A;--bg:#f8f5f3;--line:#e9e0da}
@@ -5156,9 +5156,9 @@ function paint(){const h=document.getElementById('td-our');if(!h)return;
   ${d&&!d.past?`<div style="font-size:13px;color:#b34a00">${esc(d.label)}${d.on>t?` <span class="mut">(${sh(d.on)}부터)</span>`:''}</div>`:''}
   <div style="font-size:13px">${ph('임대인',r.owner,r.owner_tel)}${ph('세입자',r.tenant,r.tenant_tel)}</div>
   <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">${d&&!d.past?`<button type="button" class="b p" data-oc="done" data-id="${r.id}" data-key="${esc(d.key)}" style="font-size:12px;padding:3px 8px">확인했어요</button>`:''}<button type="button" class="b" data-oc="sms" data-id="${r.id}" style="font-size:12px;padding:3px 8px">📨 문자</button>${TAB==='prev'?(care(r).prev?`<button type="button" class="b" data-oc="undo" data-id="${r.id}" style="font-size:12px;padding:3px 8px">되돌리기</button>`:''):btns(r)}</div></div>`;
- h.innerHTML=`<div style="padding:10px 14px;border:1px solid var(--line);border-radius:8px;background:#fffaf5"><div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><b>🏠 우리 고객</b>${tab('now','이번 주 연락')}${tab('past','만기 지남')}${tab('sms','문자완료')}${tab('ans','답변완료')}${tab('prev','이전 우리계약')}</div>
- <div class="mut" style="font-size:12px;margin:6px 0">${{now:'만기 3개월 전에 한 번, 2개월 전에 한 번. 연락했으면 [확인했어요]',past:'연장인지, 나갔는지, 다른 세입자인지 하나만 눌러 주세요',sms:'문자 보낸 지 2주 안 — 답을 기다리는 곳. 답이 오면 답변완료로 가요',ans:'답장이 온 곳(30일). 필요하면 연장·퇴실을 찍어 주세요',prev:'예전엔 우리 계약이었던 호실. 새 만기를 적어 두면 3개월 전에 다시 떠요'}[TAB]}</div>
- ${L.length?L.map(row).join(''):'<div class="mut" style="padding:6px 0">없어요</div>'}</div>`}
+ h.innerHTML=`<div style="padding:10px 14px;border:1px solid var(--line);border-radius:8px;background:#fffaf5"><div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><b data-oc="fold" style="cursor:pointer" title="눌러서 접기/펴기">${localStorage.ourFold==='1'?'▶':'▼'} 🏠 우리 고객</b>${tab('now','이번 주 연락')}${tab('past','만기 지남')}${tab('sms','문자완료')}${tab('ans','답변완료')}${tab('prev','이전 우리계약')}</div>
+ ${localStorage.ourFold==='1'?'</div>':`<div class="mut" style="font-size:12px;margin:6px 0">${{now:'만기 3개월 전에 한 번, 2개월 전에 한 번. 연락했으면 [확인했어요]',past:'연장인지, 나갔는지, 다른 세입자인지 하나만 눌러 주세요',sms:'문자 보낸 지 2주 안 — 답을 기다리는 곳. 답이 오면 답변완료로 가요',ans:'답장이 온 곳(30일). 필요하면 연장·퇴실을 찍어 주세요',prev:'예전엔 우리 계약이었던 호실. 새 만기를 적어 두면 3개월 전에 다시 떠요'}[TAB]}</div>
+ ${L.length?L.map(row).join(''):'<div class="mut" style="padding:6px 0">없어요</div>'}</div>`}`}
 window.jeiOur.paint=paint;
 let SUB='all';
 const smsSt=r=>{const re=/(\d{2})\/(\d{2}) 문자 – (발송|답장)/g,now=new Date();let m,b=null;while((m=re.exec(r.log_txt||''))){let d=new Date(now.getFullYear(),+m[1]-1,+m[2]);if(d-now>7*864e5)d=new Date(now.getFullYear()-1,+m[1]-1,+m[2]);if(!b||d>=b.d)b={d,k:m[3]}}if(!b)return '';const ago=Math.round((new Date(now.toDateString())-b.d)/864e5);return b.k==='답장'?(ago<=30?'ans':''):(ago<=14?'sms':'')};
@@ -5173,7 +5173,7 @@ document.addEventListener('change',e=>{if(e.target.id==='f-our')renderList()});
 const orl=window.renderList;window.renderList=function(){try{if(!document.getElementById('f-our').checked)SUB='all'}catch(_){}const x=orl.apply(this,arguments);try{bar()}catch(e){console.error(e)}return x};
 document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.closest('[data-oc]');if(!b)return;e.preventDefault();e.stopPropagation();
  const a=b.dataset.oc,id=+b.dataset.id,r=ROWS.find(x=>x.id===id);
- try{if(a==='sub'){SUB=b.dataset.k;renderList()}else if(a==='tab'){TAB=b.dataset.k;paint()}else if(a==='open')openDrawer(id);else if(a==='sms')mankiSmsOpen(r);else if(a==='st')ask(r,b.dataset.st);else if(a==='undo')await undo(id);else if(a==='done')await done(id,b.dataset.key)}catch(x){alert('저장 실패: '+x.message)}},true);
+ try{if(a==='sub'){SUB=b.dataset.k;renderList()}else if(a==='tab'){TAB=b.dataset.k;try{localStorage.ourFold='0'}catch(_){}paint()}else if(a==='fold'){try{localStorage.ourFold=localStorage.ourFold==='1'?'0':'1'}catch(_){}paint()}else if(a==='open')openDrawer(id);else if(a==='sms')mankiSmsOpen(r);else if(a==='st')ask(r,b.dataset.st);else if(a==='undo')await undo(id);else if(a==='done')await done(id,b.dataset.key)}catch(x){alert('저장 실패: '+x.message)}},true);
 })();
 </script>
 </body></html>
