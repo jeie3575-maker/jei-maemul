@@ -959,7 +959,7 @@ async function api(u, o = {}) {
   }
 }
 </script>
-<style>#tabs button[data-t=io],#tg{display:none}</style><meta name="jei-build" content="1797484512"></head><body>
+<style>#tabs button[data-t=io],#tg{display:none}</style><meta name="jei-build" content="1797484852"></head><body>
 <style>
 /* 11/27 디자인 5번(주황) — 아래는 주간모드, 야간모드는 맨 끝 theme 스크립트가 이 색들을 어둡게 바꿔 줌 */
 :root{--navy:#231916;--gold:#E4742C;--gold2:#B4541A;--acc:#B4541A;--bg:#f8f5f3;--line:#e9e0da}
@@ -1753,7 +1753,7 @@ async function mankiSmsOpen(r){if(!r||!r.id)return;let cur={},CH=[{id:'6003',nam
   el.querySelector('#sm-more').onchange=e=>{if(!e.target.value)return;kind=e.target.value;draw()}};
  draw();
  el.querySelector('#mk-go').onclick=async e=>{const lab=WHO[who].lab,n=to.value.replace(/\D/g,''),tx=t.value.trim();if(n.length<10)return alert(lab+' 번호를 확인해 주세요');if(!tx)return alert('문구를 적어 주세요');if(/\{|\}/.test(tx))return alert('문구에 { } 빈칸이 남아 있어요');
-  if(!confirm(lab+' '+n+'\n'+tx+'\n\n위 문자를 보낼까요?'))return;e.target.disabled=true;try{const ch=(el.querySelector('#sm-ch')||{}).value||'';try{localStorage.smch=ch}catch(_){}await api('/api/sms_send',{method:'POST',body:JSON.stringify({phone:n,to:n,text:tx,ch})});toast('발송 요청했어요 — 잠시 뒤 상담일지에 결과가 남아요');if(kind){const u=U[who]=U[who]||{};u[kind]=(u[kind]||0)+1;try{localStorage.smUse=JSON.stringify(U)}catch(_){}}el.remove()}catch(x){alert('요청 실패: '+x.message);e.target.disabled=false}}}
+  if(!confirm(lab+' '+n+'\n'+tx+'\n\n위 문자를 보낼까요?'))return;e.target.disabled=true;try{const ch=(el.querySelector('#sm-ch')||{}).value||'';try{localStorage.smch=ch}catch(_){}await api('/api/sms_send',{method:'POST',body:JSON.stringify({phone:n,to:n,text:tx,ch})});try{const dd=new Date();await api('/api/log',{method:'POST',body:JSON.stringify({listing_id:r.id,text:`${String(dd.getMonth()+1).padStart(2,'0')}/${String(dd.getDate()).padStart(2,'0')} 문자 – 발송 (${lab})`,author:localStorage.author||''})});ROWS=await api('/api/listings');try{window.jeiOur&&jeiOur.paint&&jeiOur.paint();renderList()}catch(_){}}catch(_){}toast('발송 요청했어요 — 잠시 뒤 상담일지에 결과가 남아요');if(kind){const u=U[who]=U[who]||{};u[kind]=(u[kind]||0)+1;try{localStorage.smUse=JSON.stringify(U)}catch(_){}}el.remove()}catch(x){alert('요청 실패: '+x.message);e.target.disabled=false}}}
 const csAmt=s=>{const t=String(s||'').replace(/,/g,''),m=n=>{const a=/(\d+(?:\.\d+)?)\s*억(?:\s*(\d+))?/.exec(n);if(a)return Math.round(+a[1]*10000+(a[2]?+a[2]:0));const b=/(\d+(?:\.\d+)?)/.exec(n);return b?Math.round(+b[1]):null},p=t.split('/');return {dep:m(p[0]||''),rent:p[1]?m(p[1]):null}};
 const csMan=n=>n==null?'':(n>=10000?Math.floor(n/10000)+'억'+(n%10000?' '+(n%10000).toLocaleString()+'만원':''):n.toLocaleString()+'만원');
 const csDepTxt=amt=>{const a=csAmt(amt);return a.dep?csMan(Math.round(a.dep/10))+' (보증금의 10%)':''};
