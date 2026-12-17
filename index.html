@@ -31,7 +31,7 @@ th{background:#eef1f5;position:sticky;top:46px;cursor:pointer;font-weight:600;z-
 #list{min-height:100vh}/* 검색 중 목록이 줄어도 화면이 튀지 않게 */
 td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}td.n{padding-right:14px}td.memo{max-width:260px;overflow:hidden;text-overflow:ellipsis}
 .tag{display:inline-block;padding:0 6px;border-radius:4px;font-size:12px;background:#eef1f5;margin-right:2px}
-.t-연결불확실{background:#fff8c5;color:#7d5a00}.t-가격다름{background:#ffebe9;color:var(--red)}.t-광고누락{background:#fff1e5;color:var(--org)}.t-장부없음{background:#fbefff;color:#8250df}
+.t-연결불확실{background:#fff8c5;color:#7d5a00}.t-가격다름{background:#ffebe9;color:var(--red)}.t-광고누락{background:#fff1e5;color:var(--org)}.t-타호실광고{background:#fbefff;color:#8250df}
 .t-타사광고\(집주인O\){background:#fff8c5;color:#7d4e00}.t-허위의심\(집주인X\){background:#ffebe9;color:#a40e26;font-weight:600}.t-광고표시없음{background:#ddf4ff;color:#0969da}.t-일치{background:#dafbe1;color:var(--grn)}
 .av{display:inline-block;padding:0 7px;border-radius:10px;font-size:12px;font-weight:600;background:#eef1f5;color:#57606a}
 .av-계약완료{background:#d0d7de;color:#24292f}.av-가능,.av-급매가능,.av-공실,.av-퇴거예정{background:#1a7f37;color:#fff}.av-가계약,.av-홀딩{background:#fff1e5;color:#bc4c00}.av-공동가능,.av-공동{background:#aceebb;color:#0f5323}.av-가능\?{background:#fff8c5;color:#7d4e00}.av-연락안됨{background:#ffebe9;color:#d1242f}
@@ -568,10 +568,10 @@ async function recon() {
       out.push(r);
     }
   }
-  const byNo = (n, M, typ, cat) => ({id: M.id, category: cat, danji: M.danji || n['단지'], dong: M.dong, ho: M.ho, typ, kind: n['거래'], ledger_price: '', ad_price: fmtPrice(adPrice(n)), ad_floor: n['층'], ad_link: n['링크'], cat: '장부없음', note: `매물번호상 이 호실 · 장부는 '${M.title || M.status || ''}' ${M.deal || ''} → 거래 종류·상태 확인`});
+  const byNo = (n, M, typ, cat) => ({id: M.id, category: cat, danji: M.danji || n['단지'], dong: M.dong, ho: M.ho, typ, kind: n['거래'], ledger_price: '', ad_price: fmtPrice(adPrice(n)), ad_floor: n['층'], ad_link: n['링크'], cat: '타호실광고', note: `타호실 광고 · 매물번호상 호실의 장부는 '${M.title || M.status || ''}' ${M.deal || ''} → 거래 종류·상태 확인`});
   mine.forEach((n, i) => { if (used.has(i)) return; const o = [...adOwners(own, [...(units[n._g] || [n]).map(x => String(x.no || adNo(x['링크']))), adNo(n['링크'])]).values()];
     if (o.length === 1) out.push(byNo(n, o[0], n['타입'], n.cat || o[0].category || '오피스텔')); else out.push({id: null, category: n.cat || n.category || '오피스텔', danji: (n.cat === '아파트' ? NSHORT_APT : NSHORT)[n['단지']] || n['단지'], dong: n['동'], ho: '', typ: n['타입'], kind: n['거래'],
-    ledger_price: '', ad_price: fmtPrice(adPrice(n)), ad_floor: n['층'], ad_link: n['링크'], cat: '장부없음', note: '내 광고인데 장부에서 못 찾음'}) });
+    ledger_price: '', ad_price: fmtPrice(adPrice(n)), ad_floor: n['층'], ad_link: n['링크'], cat: '타호실광고', note: '타호실 광고(다른 호실 번호로 올린 광고)'}) });
   const seenG = new Set();
   for (const o of otherGroups) {
     const gk = o.ms.map(x => x.no).sort().join(','); if (seenG.has(gk)) continue; seenG.add(gk);
@@ -629,7 +629,7 @@ async function recon() {
       }
       mineS.forEach((n, i) => { if (usedS.has(i)) return; const o = [...(own[adNo(n['링크'])] || new Map()).values()];
         if (o.length === 1) out.push(byNo(n, o[0], n['전용㎡'] ? `전용 ${n['전용㎡']}㎡` : '', n.category)); else out.push({id: null, category: n.category, danji: n['단지'], dong: '', ho: '', typ: n['전용㎡'] ? `전용 ${n['전용㎡']}㎡` : '', kind: n['거래'],
-        ledger_price: '', ad_price: fmtPrice(adPrice(n)), ad_floor: n['층'], ad_link: n['링크'], cat: '장부없음', note: '내 광고인데 장부에서 못 찾음'}) });
+        ledger_price: '', ad_price: fmtPrice(adPrice(n)), ad_floor: n['층'], ad_link: n['링크'], cat: '타호실광고', note: '타호실 광고(다른 호실 번호로 올린 광고)'}) });
       for (const [k, arr] of Object.entries(byKey)) {
         if (myKeys.has(k)) continue; const os = arr.filter(o => !(o['중개사'] || '').includes(ME)); if (!os.length) continue;
         const r0 = os.find(x => x['집주인'] === 'O') || os[0]; const owner = os.some(x => x['집주인'] === 'O'); const nf = nFloor(r0);
@@ -646,11 +646,11 @@ async function recon() {
       }
     }
   } catch (e) { console.warn('상가·오피스 대조 실패', e) }
-  // 같은 광고가 이미 호실에 붙었거나 두 번 나오면 '장부없음'에서 뺌 (상가 광고가 두 구간에서 겹치던 것)
+  // 같은 광고가 이미 호실에 붙었거나 두 번 나오면 '타호실광고'에서 뺌 (상가 광고가 두 구간에서 겹치던 것)
   const got = new Set(out.filter(r => ['가격다름', '광고표시없음', '일치'].includes(r.cat)).flatMap(r => [...(r.nos || []), adNo(r.ad_link)].map(no => no + '|' + r.kind)));
-  out = out.filter(r => { if (r.cat !== '장부없음') return true; const k = adNo(r.ad_link) + '|' + r.kind; if (got.has(k)) return false; got.add(k); return true });
+  out = out.filter(r => { if (r.cat !== '타호실광고') return true; const k = adNo(r.ad_link) + '|' + r.kind; if (got.has(k)) return false; got.add(k); return true });
   out = unsureAds(out);
-  const ord = {'연결불확실': 0.5, '가격다름': 0, '광고누락': 1, '장부없음': 2, '타사광고(집주인O)': 3, '허위의심(집주인X)': 4, '광고표시없음': 5, '일치': 6};
+  const ord = {'연결불확실': 0.5, '가격다름': 0, '광고누락': 1, '타호실광고': 2, '타사광고(집주인O)': 3, '허위의심(집주인X)': 4, '광고표시없음': 5, '일치': 6};
   out.sort((a, b) => ord[a.cat] - ord[b.cat] || String(a.danji || '').localeCompare(String(b.danji || '')) || String(a.dong).localeCompare(String(b.dong)) || String(a.ho).localeCompare(String(b.ho)));
   const times = {}; for (const [cid, v] of Object.entries(G)) if (/^\d+$/.test(cid) && v.at) { const s = ((v.category === '아파트' ? NSHORT_APT : NSHORT)[v.name] || v.name); (times[v.category || '오피스텔'] ||= {})[s] = v.at }
   return {naver_time: time + (useG ? ' (동일매물 묶기)' : ''), times, my_ads: mine.length, rows: out, grouped: useG};
@@ -959,7 +959,7 @@ async function api(u, o = {}) {
   }
 }
 </script>
-<style>#tabs button[data-t=io],#tg{display:none}</style><meta name="jei-build" content="1797496256"></head><body>
+<style>#tabs button[data-t=io],#tg{display:none}</style><meta name="jei-build" content="1797496573"></head><body>
 <style>
 /* 11/27 디자인 5번(주황) — 아래는 주간모드, 야간모드는 맨 끝 theme 스크립트가 이 색들을 어둡게 바꿔 줌 */
 :root{--navy:#231916;--gold:#E4742C;--gold2:#B4541A;--acc:#B4541A;--bg:#f8f5f3;--line:#e9e0da}
@@ -2985,7 +2985,7 @@ function renderCo(){ROWS.forEach(derive);let rs=ROWS.filter(r=>(r.category||'오
 $('#co-empty').onchange=renderCo;
 
 // ---------- 광고 대조 ----------
-let RECON=null,RCAT=new Set(['가격다름','연결불확실','광고누락','장부없음','타사광고(집주인O)','허위의심(집주인X)','광고표시없음']);let RCATG=localStorage.rcatg||'오피스텔',RDJ=new Set(),RKIND=new Set();
+let RECON=null,RCAT=new Set(['가격다름','연결불확실','광고누락','타호실광고','타사광고(집주인O)','허위의심(집주인X)','광고표시없음']);let RCATG=localStorage.rcatg||'오피스텔',RDJ=new Set(),RKIND=new Set();
 // ---- 네이버 광고 대조: 확인 처리 ----
 const rcSet=()=>{let s={};try{s=JSON.parse(localStorage.rcSet||'{}')}catch(e){}return {days:+s.days||0,change:s.change!==false}};
 const rcKey=r=>[r.cat,r.danji,r.dong,r.ho,r.kind,...(r.cat==='연결불확실'?[r.ad_link]:[])].join('|'),rcSig=r=>[r.cat,r.ledger_price,r.ad_price,r.comp_low].join('|');
@@ -3074,7 +3074,7 @@ async function loadRecon(force){if(!RECON||force){$('#recon').innerHTML='<p clas
  $('#recon-kind').innerHTML=kinds.length?`<span class="chip ${RKIND.size?'':'on'}" data-all="1">거래 전체<i>${inDj.length}</i></span>`+kinds.map(k=>`<span class="chip ${RKIND.has(k)?'on':''}" data-v="${esc(k)}">${esc(k)}<i>${kc[k]}</i></span>`).join(''):'';
  $('#recon-kind').querySelectorAll('.chip').forEach(c=>c.onclick=()=>{if(c.dataset.all)RKIND.clear();else{const v=c.dataset.v;RKIND.has(v)?RKIND.delete(v):RKIND.add(v)}loadRecon()});
  const inK=inDj.filter(r=>!RKIND.size||RKIND.has(r.kind));
-const vis=RCSHOW?inK:inK.filter(r=>!rcDone(r)),hid=inK.length-inK.filter(r=>!rcDone(r)).length;const cnt={};vis.forEach(r=>cnt[r.cat]=(cnt[r.cat]||0)+1);chips($('#recon-cats'),['가격다름','연결불확실','광고누락','장부없음','타사광고(집주인O)','허위의심(집주인X)','광고표시없음','일치'],RCAT,()=>loadRecon(),cnt);
+const vis=RCSHOW?inK:inK.filter(r=>!rcDone(r)),hid=inK.length-inK.filter(r=>!rcDone(r)).length;const cnt={};vis.forEach(r=>cnt[r.cat]=(cnt[r.cat]||0)+1);chips($('#recon-cats'),['가격다름','연결불확실','광고누락','타호실광고','타사광고(집주인O)','허위의심(집주인X)','광고표시없음','일치'],RCAT,()=>loadRecon(),cnt);
  const rs=vis.filter(r=>RCAT.has(r.cat));
  if(!inCat.length){$('#recon').innerHTML=`<div class="empty">${RCATG} 네이버 광고는 아직 수집하지 않아 대조할 데이터가 없습니다.</div>`;return}
  const bar=`<div class="bar" style="margin:0 0 6px"><label style="display:inline-flex;gap:4px;align-items:center"><input type="checkbox" id="rc-show" ${RCSHOW?'checked':''}> 확인한 것도 보기 <span class="mut">(숨김 ${hid}건)</span></label><button class="b" id="rc-all">보이는 항목 모두 확인</button>${!window.SB_URL||window.__boss?'<button class="b" id="rc-set">⚙ 확인 설정</button>':''}</div>`;
