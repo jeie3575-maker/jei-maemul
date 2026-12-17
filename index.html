@@ -959,7 +959,7 @@ async function api(u, o = {}) {
   }
 }
 </script>
-<style>#tabs button[data-t=io],#tg{display:none}</style><meta name="jei-build" content="1797478655"></head><body>
+<style>#tabs button[data-t=io],#tg{display:none}</style><meta name="jei-build" content="1797480873"></head><body>
 <style>
 /* 11/27 디자인 5번(주황) — 아래는 주간모드, 야간모드는 맨 끝 theme 스크립트가 이 색들을 어둡게 바꿔 줌 */
 :root{--navy:#231916;--gold:#E4742C;--gold2:#B4541A;--acc:#B4541A;--bg:#f8f5f3;--line:#e9e0da}
@@ -5125,7 +5125,7 @@ function ask(r,st){const m=mk(r),t=td(),base=m||t,home=!/상가|오피스$|전�
    const k={st,at:t,chk:o.chk||{},prev:{manki:row.manki||null,tenant:row.tenant||null,tenant_tel:row.tenant_tel||null,care:ex['우리관리']?{...o,prev:undefined}:null,out:ex['중도퇴실']||null,outd:ex['퇴실일']||null}},up={};
    delete k.chk['퇴실'];
    if(st==='묵시')k.an=addM(t,6);
-   if(st==='퇴실'){ex['중도퇴실']='만기 퇴실';ex['퇴실일']=v}
+   if(st==='퇴실'){ex['중도퇴실']='만기 퇴실';ex['퇴실일']=v;{const d=new Date();k.prev.title=row.title||null;up.title=String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0')+'.가능'}}
    else if(st==='타세입자'){up.manki=v||null;up.tenant=null;up.tenant_tel=null}
    else{up.manki=v;ex['중도퇴실']='계약 연장';delete ex['퇴실일']}
    ex['우리관리']=k;up.extra=ex;await post(row,up,ST[st]+'(으)로 저장했어요');
@@ -5134,7 +5134,7 @@ function ask(r,st){const m=mk(r),t=td(),base=m||t,home=!/상가|오피스$|전�
 async function undo(id){const r=await fresh_(id),p=care(r).prev;if(!p)return;if(!confirm('방금 찍은 ['+ST[care(r).st]+']를 되돌릴까요? 만기·세입자도 찍기 전으로 돌아가요.'))return;
  const ex={...r.extra};if(p.care)ex['우리관리']=p.care;else delete ex['우리관리'];
  if(p.out)ex['중도퇴실']=p.out;else delete ex['중도퇴실'];if(p.outd)ex['퇴실일']=p.outd;else delete ex['퇴실일'];
- await post(r,{manki:p.manki,tenant:p.tenant,tenant_tel:p.tenant_tel,extra:ex},'되돌렸어요')}
+ await post(r,{manki:p.manki,tenant:p.tenant,tenant_tel:p.tenant_tel,extra:ex,...('title' in p?{title:p.title}:{})},'되돌렸어요')}
 async function done(id,key){const r=await fresh_(id),ex={...r.extra},k={...care(r)},t=td();k.chk={...(k.chk||{})};
  if(key==='안부')k.an=addM(t,6);else k.chk[key]=t;
  ex['우리관리']=k;await post(r,{extra:ex},'확인했다고 적었어요')}
