@@ -959,7 +959,7 @@ async function api(u, o = {}) {
   }
 }
 </script>
-<style>#tabs button[data-t=io],#tg{display:none}</style><meta name="jei-build" content="1797486814"></head><body>
+<style>#tabs button[data-t=io],#tg{display:none}</style><meta name="jei-build" content="1797489324"></head><body>
 <style>
 /* 11/27 디자인 5번(주황) — 아래는 주간모드, 야간모드는 맨 끝 theme 스크립트가 이 색들을 어둡게 바꿔 줌 */
 :root{--navy:#231916;--gold:#E4742C;--gold2:#B4541A;--acc:#B4541A;--bg:#f8f5f3;--line:#e9e0da}
@@ -2808,7 +2808,7 @@ function aptRtHtml(){if(!RTA){api('/api/rt_apt').then(d=>{RTA=d;RTAIDX=null;if(C
  const r=ROWS.find(x=>x.id===CUR.id)||CUR;const xs=aptRtAll(r);const amt=y=>y['거래']==='매매'?'매 '+won(y['매매가(만)']):y['거래']==='전세'?'전 '+won(y['보증금(만)']):'월 '+won(y['보증금(만)'])+' / '+(y['월세(만)']||0);
  const prev=y=>y['신규/갱신']==='갱신'&&y['종전보증금(만)']!==''&&y['종전보증금(만)']!=null?won(y['종전보증금(만)'])+(y['종전월세(만)']?' / '+y['종전월세(만)']:''):'';
  return `<h3>임대차·매매 신고 <span class="mut">(국토부 실거래 · 같은 층·같은 전용면적 호실이 여러 개면 '후보'로 표시)</span></h3>${xs.length?`<table class="fx apr"><tr><th>계약일</th><th>거래</th><th>금액</th><th>계약기간</th><th>만기</th><th>신규/갱신</th><th>갱신요구권</th><th>종전 금액</th><th>층</th><th>전용㎡</th><th>이 호실?</th></tr>${xs.map(y=>`<tr><td>${esc(y['계약일'])}</td><td>${esc(y['거래'])}</td><td>${esc(amt(y))}</td><td>${esc(y['계약기간']||'')}</td><td><b>${esc(y['만기']||'')}</b></td><td>${esc(y['신규/갱신']||'')}</td><td>${esc(y['갱신요구권']||'')}</td><td class="mut">${esc(prev(y))}</td><td>${y['층']??''}</td><td>${y['전용㎡']}</td><td style="white-space:nowrap">${pinCell(y)}</td></tr>`).join('')}</table>`:'<p class="mut">이 호실로 추정되는 신고가 없습니다</p>'}`}
-const pinCell=y=>{const k=rtKey(y),p=RTPIN[k],n=+(y._orgN??y['후보수'])||0;return `<button type="button" class="b" data-rtay="${esc(k)}">맞음</button> <button type="button" class="b d" data-rtan="${esc(k)}">아님</button>${p?' <span class="mut">✔</span>':n>1?` <span class="mut" title="같은 층·같은 전용면적 호실 ${n}곳이 후보">후보${n}</span>`:''}`};
+const pinCell=y=>{const k=rtKey(y),p=RTPIN[k],n=+(y._orgN??y['후보수'])||0;return `<button type="button" class="b" data-rtay="${esc(k)}">맞음</button> <button type="button" class="b d" data-rtan="${esc(k)}">아님</button>${p?' <span class="mut">✔</span>':n>1?` <span class="mut" title="같은 층·같은 전용면적 호실 ${n}곳이 후보">후보${n}: ${candLinks(y['예상호실'])}</span>`:''}`};
 const rtShow=(y,r)=>{const p=RTPIN[rtKey(y)];if(!p)return true;const mine=rtMine(y,r);return p.ho?mine.includes(p.ho):!mine.some(t=>(p.not||[]).includes(t))};
 document.addEventListener('click',async ev=>{const b=ev.target.closest?.('[data-rtay],[data-rtan]');if(!b||!CUR)return;ev.preventDefault();const key=b.dataset.rtay||b.dataset.rtan,e=(RTA||[]).find(a=>rtKey(a)===key)||(RT||[]).find(a=>rtKey(a)===key)||(window.__UEX||[]).find(a=>rtKey(a)===key),r=ROWS.find(x=>x.id===CUR.id)||CUR;if(!e)return;const mine=rtMine(e,r),pin=RTPIN[key]||{};
  const v=b.dataset.rtay?{ho:mine[0]||'',not:[]}:{ho:'',not:[...new Set([...(pin.not||[]),...mine])]};if(b.dataset.rtay&&!v.ho){toast('이 호실을 후보에서 찾지 못했어요');return}
