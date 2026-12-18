@@ -965,7 +965,7 @@ async function api(u, o = {}) {
   }
 }
 </script>
-<style>#tabs button[data-t=io],#tg{display:none}</style><meta name="jei-build" content="1797580309"></head><body>
+<style>#tabs button[data-t=io],#tg{display:none}</style><meta name="jei-build" content="1797580801"></head><body>
 <style>
 /* 11/27 디자인 5번(주황) — 아래는 주간모드, 야간모드는 맨 끝 theme 스크립트가 이 색들을 어둡게 바꿔 줌 */
 :root{--navy:#231916;--gold:#E4742C;--gold2:#B4541A;--acc:#B4541A;--bg:#f8f5f3;--line:#e9e0da}
@@ -4531,6 +4531,12 @@ async function add(id,quiet,ta){const r=L(id);if(!r)return false;await load();if
   mi.length=0}
  const go=!mi.length;if(!go){toastS('빠진 항목이 있어 올리지 못했어요 ('+mi.join(', ')+'): '+nm(ta?{...r,dong:td,ho:th}:r));return false}const res=await sb.from('ad_queue').insert({listing_id:id,method:ta?'전자홍보':(xp?xp.method:auto(r)),status:'입력 대기',...(epiR(r)?{seller_nm:EPI_NM,name_ok:true}:{}),...conf,...(ta?{ad_dong:td||null,ad_ho:th||null,ad_confirmed:true,ad_confirmed_by:by,ad_confirmed_at:new Date().toISOString()}:{}),feature:w.feature,descr:w.descr,by_name:by}).select('id');
  if(res.error){toastS('담지 못했어요: '+res.error.message);return false}
+ // 12/18 타호실: 광고 호실 임대인을 확인해 올렸으면 그 호실 매물장 상세에 임대인·소유자 확인 자동 입력
+ if(ta&&adU&&!epiR(r)){try{const nn=String(d0.seller_nm||'').trim(),tt=String(d0.seller_tel||'').trim();if(nn){const ex={...(adU.extra||{})},old=String(adU.owner||'').trim(),body={id:adU.id,category:adU.category};
+  ex['소유자(대장)']=nn;ex['소유확인일']=new Date().toISOString().slice(0,10);
+  if(old.replace(/\s/g,'')!==nn.replace(/\s/g,'')){body.owner=nn;if(old)ex['임대인메모']=[String(ex['임대인메모']||'').trim(),'이전 임대인 표기: '+old+' ('+ex['소유확인일']+', 타호실광고 확인)'].filter(Boolean).join('\n')}
+  if(tt&&tt!==String(adU.owner_tel||'').trim())body.owner_tel=tt;body.extra=ex;
+  await api('/api/listings',{method:'POST',body:JSON.stringify(body)});adU.extra=ex;if(body.owner)adU.owner=nn;if(body.owner_tel)adU.owner_tel=tt}}catch(e){toastS('광고는 올렸지만 '+nm(adU)+' 임대인 자동 입력은 못 했어요: '+(e.message||e))}}
  const k=xp?[xp.kind]:fillKinds(r),qid=res.data&&res.data[0]&&res.data[0].id;let ask=false;
  if(xp&&qid){try{await load();const c=SLOT.counts||{},{kind,method,...pv}=xp,px={...(c.px||{}),[qid]:{kind,...pv}},fill={...(c.fill||{}),[qid]:{s:'req',kind,at:new Date().toISOString()}};const u=await sb.from('ad_slot').update({counts:{...c,px,fill}}).eq('id',1).select('id');if(!u.error&&u.data?.length){SLOT.counts={...c,px,fill};ask=true}}catch(e){}}
  else if(go&&qid&&k.length===1){try{await fillReq(qid,k[0],true);ask=true}catch(e){}}
