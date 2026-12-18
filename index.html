@@ -964,7 +964,7 @@ async function api(u, o = {}) {
   }
 }
 </script>
-<style>#tabs button[data-t=io],#tg{display:none}</style><meta name="jei-build" content="1797573938"></head><body>
+<style>#tabs button[data-t=io],#tg{display:none}</style><meta name="jei-build" content="1797575670"></head><body>
 <style>
 /* 11/27 디자인 5번(주황) — 아래는 주간모드, 야간모드는 맨 끝 theme 스크립트가 이 색들을 어둡게 바꿔 줌 */
 :root{--navy:#231916;--gold:#E4742C;--gold2:#B4541A;--acc:#B4541A;--bg:#f8f5f3;--line:#e9e0da}
@@ -2258,6 +2258,10 @@ function csNameOf(L){const s=L.slice().sort((a,b)=>String(b.at).localeCompare(St
 const csP2=t=>String(t||'').split(',').map(s=>{const m=s.trim().match(/^([\d\- ]{8,})(.*)$/);return m?{p:m[1].replace(/\D/g,''),l:m[2].trim()}:null}).filter(x=>x&&x.p.length>=8),csP2Txt=a=>(a||[]).map(x=>fmtPh(x.p)+(x.l?' '+x.l:'')).join(', ');
 function csGroups(){const g={};for(const x of CSL||[]){const k=x.phone;if(!k)continue;(g[k]||={phone:k,name:'',last:x.at,n:0,views:0});const o=g[k];o.n++;if(x.kind==='view')o.views++;if(x.text&&!['view','check','deal','staff','cat','stage','name','next','phone2'].includes(x.kind))o.mt=(o.mt||'')+'\n'+x.text;for(const i of (x.listing_ids||[])){const r=ROWS.find(r=>r.id===i);if(r){const c=(r.category||'오피스텔');(o.lc||={})[c]=(o.lc[c]||0)+1}}if(x.kind==='cat'&&(!o.catAt||String(x.at)>o.catAt)){o.cat=x.text;o.catAt=String(x.at)}if(x.want_deal&&(!o.dealAt||String(x.at)>o.dealAt)){o.deal=x.want_deal;o.dealAt=String(x.at)}if(x.kind==='next'&&(!o.nextAt||String(x.at)>o.nextAt)){o.next=x.text;o.nextAt=String(x.at)}if(x.kind==='phone2'&&(!o.p2At||String(x.at)>o.p2At)){o.p2=csP2(x.text);o.p2At=String(x.at)}if(x.kind==='staff'&&(!o.staffAt||String(x.at)>o.staffAt)){o.staff=x.text;o.staffAt=String(x.at)}if(x.kind==='deal'&&(!o.dlAt||String(x.at)>o.dlAt)){try{o.dl=JSON.parse(x.text)}catch(_){}o.dlAt=String(x.at)}if(x.kind==='check'&&(!o.chkAt||String(x.at)>o.chkAt)){o.chk=csChkSum(x.text);o.chkAt=String(x.at)}if(String(x.at)>String(o.last))o.last=x.at;if(x.kind==='name'){if(!o.nmAt||String(x.at)>o.nmAt){o.nmSet=x.client_name||'';o.nmAt=String(x.at)}}else if(!o.name&&x.client_name&&x.kind!=='view')o.name=x.client_name}
  for(const o of Object.values(g))if(o.nmAt)o.name=o.nmSet;
+ // 12/18 임대인·현임차인 번호가 기계 기록(문자발송·통화요약)만 있으면 손님 목록에서 뺀다 (실제 손님 흔적=단계·담당·이름·분류·계약·조회가 있으면 유지)
+ {const ot=new Set();for(const r of ROWS||[])for(const k of ['owner_tel','tenant_tel'])for(const m of String(r[k]||'').match(/0\d[\d\- ]{7,12}\d/g)||[]){const d=m.replace(/\D/g,'');if(d.length>=9)ot.add(d.slice(-8))}
+  const real=new Set(['view','stage','staff','name','cat','deal','check','page']),mach=/^(📨|❗|📞|🤝|\[6|\d{2,4}[.\-\/]\d)/;
+  for(const k of Object.keys(g)){if(!ot.has(k.replace(/\D/g,'').slice(-8)))continue;const rows=(CSL||[]).filter(x=>x.phone===k);if(!rows.some(x=>real.has(x.kind)||(x.kind==='memo'&&x.text&&!mach.test(x.text))||x.want_deal))delete g[k]}}
  for(const o of Object.values(g))if(!o.cat&&o.lc){const c=Object.entries(o.lc).sort((a,b)=>b[1]-a[1])[0][0];if(CS_CATS.includes(c))o.catGuess=c}
  return Object.values(g).sort((a,b)=>String(b.last).localeCompare(String(a.last)))}
 const csMemoN=t=>String(t||'').replace(/(\d)[-.](?=\d)/g,'$1').replace(/(\d{3,4})\s(?=\d{3,4}(?!\d))/g,'$1');
