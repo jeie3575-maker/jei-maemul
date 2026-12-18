@@ -965,7 +965,7 @@ async function api(u, o = {}) {
   }
 }
 </script>
-<style>#tabs button[data-t=io],#tg{display:none}</style><meta name="jei-build" content="1797584881"></head><body>
+<style>#tabs button[data-t=io],#tg{display:none}</style><meta name="jei-build" content="1797586242"></head><body>
 <style>
 /* 11/27 디자인 5번(주황) — 아래는 주간모드, 야간모드는 맨 끝 theme 스크립트가 이 색들을 어둡게 바꿔 줌 */
 :root{--navy:#231916;--gold:#E4742C;--gold2:#B4541A;--acc:#B4541A;--bg:#f8f5f3;--line:#e9e0da}
@@ -4507,6 +4507,7 @@ const toastS=m=>typeof toast==='function'?toast(m):alert(m);
 async function me(){const u=(await sb.auth.getUser()).data.user;try{const r=await sb.rpc('sticky_people');const p=(r.data||[]).find(x=>x.id===u.id);if(p)return p.name}catch(_){}return (u.email||'').split('@')[0]}
 async function load(){ERR='';bldAll().catch(()=>{});const [a,b]=await Promise.all([sb.from('ad_queue').select('*').order('created_at',{ascending:false}).limit(1000),sb.from('ad_slot').select('*').eq('id',1)]);
  if(a.error){ERR=a.error.message;Q=[];QA=[]}else{Q=(a.data||[]).filter(x=>!x.canceled_at);QA=(a.data||[]).filter(x=>x.canceled_at)}SLOT=(b.data&&b.data[0])||{};alloc()}
+const KSEL={};
 async function add(id,quiet,ta){const r=L(id);if(!r)return false;await load();if(ERR){toastS('목록을 불러오지 못했어요: '+ERR);return false}
  const td=ta?String(ta.dong||''):'',th=ta?String(ta.ho||''):'';
  if(Q.some(q=>q.listing_id===id&&q.status!=='등록 완료'&&String(q.ad_dong||'')===td&&String(q.ad_ho||'')===th)){if(!quiet)toastS('이미 올리기 목록에 있어요'+(ta?' (같은 광고용 호실)':''));return false}
@@ -4549,7 +4550,7 @@ async function add(id,quiet,ta){const r=L(id);if(!r)return false;await load();if
   if(old.replace(/\s/g,'')!==nn.replace(/\s/g,'')){body.owner=nn;if(old)ex['임대인메모']=[String(ex['임대인메모']||'').trim(),'이전 임대인 표기: '+old+' ('+ex['소유확인일']+', 타호실광고 확인)'].filter(Boolean).join('\n')}
   if(tt&&tt!==String(adU.owner_tel||'').trim())body.owner_tel=tt;body.extra=ex;
   await api('/api/listings',{method:'POST',body:JSON.stringify(body)});adU.extra=ex;if(body.owner)adU.owner=nn;if(body.owner_tel)adU.owner_tel=tt}}catch(e){toastS('광고는 올렸지만 '+nm(adU)+' 임대인 자동 입력은 못 했어요: '+(e.message||e))}}
- const k=xp?[xp.kind]:fillKinds(r),qid=res.data&&res.data[0]&&res.data[0].id;let ask=false;
+ const k=xp?[xp.kind]:KSEL[id]?[KSEL[id]]:fillKinds(r),qid=res.data&&res.data[0]&&res.data[0].id;let ask=false;
  if(xp&&qid){try{await load();const c=SLOT.counts||{},{kind,method,...pv}=xp,px={...(c.px||{}),[qid]:{kind,...pv}},fill={...(c.fill||{}),[qid]:{s:'req',kind,at:new Date().toISOString()}};const u=await sb.from('ad_slot').update({counts:{...c,px,fill}}).eq('id',1).select('id');if(!u.error&&u.data?.length){SLOT.counts={...c,px,fill};ask=true}}catch(e){}}
  else if(go&&qid&&k.length===1){try{await fillReq(qid,k[0],true);ask=true}catch(e){}}
  if(!quiet)toastS((ask?'글을 채우고 뱅크 임시저장을 요청했어요(끝나면 서명 대기로 가요): ':'글을 채워 서명 대기에 넣었어요(뱅크 작성 버튼을 눌러 주세요): ')+nm(ta?{...r,dong:td,ho:th}:r)+(ta?' [타호실광고]':''));await load();return true}
@@ -4713,7 +4714,7 @@ function candRows(){let v=filt(cands(),catOf,auto);v=sorted(v);let top='';ALL=[]
  const item=r=>{derive(r);const m=auto(r),c=check({id:'',listing_id:r.id,method:m,status:'작성 대기'});return {id:r.id,r,method:`<b>${m}</b>${m==='전자홍보'&&full()?'<em class="st">자리 대기</em>':''}`,mark:marks(c),act:`<button class="b aq-go" ${c.stop.length?'disabled':''}>올리기</button><button class="b aq-ta" title="다른 호실로 광고 (실제 의뢰·거래 가능한 호실만)">타호실</button><button class="b aq-hold">대기로</button><label class="mut" style="font-size:12px;white-space:nowrap"><input type="checkbox" class="aq-popc" ${isPop(r)?'checked':''}> 주력</label>`}};
  ALL=v.filter(r=>!check({id:'',listing_id:r.id,method:auto(r),status:'승인 대기'}).stop.length).map(r=>r.id);
  const more=n=>n>0?`<div class="bar" style="justify-content:center"><button class="b" id="aq-more">더 보기 (${n}${GROUP?'묶음':'건'} 남음)</button></div>`:'';
- const DEALS={매매:'매매',전세:'임대전세',월세:'임대월세'},splitK=r=>{derive(r);const ks=kinds(r.deal);if(ks.length<2)return [item(r)];return ks.map(k=>{const it=item(r);it.r={...r,deal:DEALS[k],_dk:k};return it})};
+ const DEALS={매매:'매매',전세:'임대전세',월세:'임대월세'},splitK=r=>{derive(r);const ks=kinds(r.deal);if(ks.length<2)return [item(r)];return ks.filter(k=>!AFL.kind.size||AFL.kind.has(k)).map(k=>{const it=item(r);it.r={...r,deal:DEALS[k],_dk:k};it.act=it.act.replace('class="b aq-go"','class="b aq-go" data-dk="'+k+'"');return it})};
  if(!GROUP)return top+grid(v.slice(0,PG*50).flatMap(splitK),'올리기')+more(v.length-PG*50);
  // 비슷한 매물 = 같은 분류·단지·타입(없으면 평수)·거래
  const gs=new Map();for(const r of v){const k=[catOf(r),r.danji||r.id,String(r.typ||'').toUpperCase()||Math.floor(+r.pyeong||0),dealTxt(r)].join('|');gs.has(k)?gs.get(k).push(r):gs.set(k,[r])}
@@ -4954,7 +4955,7 @@ T.addEventListener('click',async e=>{const t=e.target,f=t.closest('[data-f]'),th
  else if(t.dataset.re){t.disabled=true;await setRe([id],{s:t.dataset.re})}
  else if(t.dataset.res)await setRe([...SEL],{s:t.dataset.res})
  else if(row&&!t.closest('input,textarea,button,select,label,a,.aqed')){if(row.dataset.l)openDrawer(+row.dataset.l)}
- else if(t.classList.contains('aq-go')){t.disabled=true;await up([+id])}
+ else if(t.classList.contains('aq-go')){t.disabled=true;if(t.dataset.dk)KSEL[+id]=t.dataset.dk;try{await up([+id])}finally{delete KSEL[+id]}}
  else if(t.id==='aq-up')up([...SEL].map(Number))
  else if(t.id==='aq-upall'){if(BUSY){BUSY.stop=true;busyDraw()}else upMany([...ALL],true)}
  else if(t.classList.contains('aq-ta')){taPick(+id)}
