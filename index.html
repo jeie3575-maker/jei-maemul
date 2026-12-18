@@ -592,6 +592,7 @@ async function reconCalc() {
       ledger_price: cand.length === 1 ? fmtPrice(ledgerPrice(cand[0], r0['거래'])) : '', ad_price: fmtPrice(prices[0]) + (prices.length > 1 && fmtPrice(prices[prices.length - 1]) !== fmtPrice(prices[0]) ? ' ~ ' + fmtPrice(prices[prices.length - 1]) : ''),
       ad_pr: new Set(prices.map(p => fmtPrice(p))).size === 1 ? [prices[0][0] ?? null, prices[0][1] ?? null] : null,
       ad_floor: r0['층'], ad_type: r0['타입'], ad_link: r0['링크'], same_cnt: o.cnt,
+      ad_date: o.ms.reduce((m, x) => ((x['확인일'] || '') > m ? x['확인일'] : m), ''), ad_items: o.ms.slice(0, 30).map(x => ({no: String(x.no), p: fmtPrice(adPrice(x)), ag: String(x['중개사'] || '').replace(/공인중개사사무소|부동산중개|공인중개사/g, '').trim().slice(0, 14), d: x['확인일'] || '', fl: x['층'], l: x['링크']})),
       comp_low: '', comp_low_agent: [...new Set(o.ms.map(x => x['중개사'].replace(/공인중개사사무소|부동산중개|공인중개사/g, '').replace(/\d[\d\s.\-]{5,}\d/g, '').trim()))].slice(0, 5).join(', ') + (o.cnt > o.ms.length ? ` 외 ${o.cnt - o.ms.length}곳` : ''),
       cat: owner ? '타사광고(집주인O)' : '허위의심(집주인X)',
       note: (owner ? '우리 광고 없는 실매물' : '집주인 확인 없음 · 우리·집주인 광고와 안 묶임') + (cand.length ? ' · 우리 장부에 같은 호실 후보 있음 → 소유자 확인' : '')});
@@ -964,7 +965,7 @@ async function api(u, o = {}) {
   }
 }
 </script>
-<style>#tabs button[data-t=io],#tg{display:none}</style><meta name="jei-build" content="1797576692"></head><body>
+<style>#tabs button[data-t=io],#tg{display:none}</style><meta name="jei-build" content="1797576764"></head><body>
 <style>
 /* 11/27 디자인 5번(주황) — 아래는 주간모드, 야간모드는 맨 끝 theme 스크립트가 이 색들을 어둡게 바꿔 줌 */
 :root{--navy:#231916;--gold:#E4742C;--gold2:#B4541A;--acc:#B4541A;--bg:#f8f5f3;--line:#e9e0da}
