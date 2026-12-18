@@ -964,7 +964,7 @@ async function api(u, o = {}) {
   }
 }
 </script>
-<style>#tabs button[data-t=io],#tg{display:none}</style><meta name="jei-build" content="1797507229"></head><body>
+<style>#tabs button[data-t=io],#tg{display:none}</style><meta name="jei-build" content="1797558523"></head><body>
 <style>
 /* 11/27 디자인 5번(주황) — 아래는 주간모드, 야간모드는 맨 끝 theme 스크립트가 이 색들을 어둡게 바꿔 줌 */
 :root{--navy:#231916;--gold:#E4742C;--gold2:#B4541A;--acc:#B4541A;--bg:#f8f5f3;--line:#e9e0da}
@@ -4490,14 +4490,15 @@ const afSave=()=>{try{localStorage.afa=JSON.stringify(AFA)}catch(e){}};
 const afOn=k=>k==='danji'?AFL.danji.size>0:k==='fl'?(AFL.fl1!==''||AFL.fl2!==''):k==='py'?(AFL.py1!==''||AFL.py2!==''):!!AFL[k];
 const afN=()=>Object.keys(AFK).filter(afOn).length+(AFL.kind.size?1:0);
 const typOf=r=>String(r.typ||'').trim()||'(없음)';
-function afPass(r){const A=AFL;if(A.danji.size&&!A.danji.has(r.danji||''))return false;if(A.kind.size&&!kinds(r.deal).some(k=>A.kind.has(k)))return false;if(A.typ&&typOf(r)!==A.typ)return false;if(A.dong&&nDongLbl(r)!==A.dong)return false;
+function afPass(r,skip){const A=AFL;if(skip!=='danji'&&A.danji.size&&!A.danji.has(r.danji||''))return false;if(skip!=='kind'&&A.kind.size&&!kinds(r.deal).some(k=>A.kind.has(k)))return false;if(skip!=='typ'&&A.typ&&typOf(r)!==A.typ)return false;if(skip!=='dong'&&A.dong&&nDongLbl(r)!==A.dong)return false;
  const fl=flOf(r);if((A.fl1!==''||A.fl2!=='')&&(fl==null||(A.fl1!==''&&fl<+A.fl1)||(A.fl2!==''&&fl>+A.fl2)))return false;
  const py=r.pyeong==null||r.pyeong===''?null:+r.pyeong;if((A.py1!==''||A.py2!=='')&&(py==null||(A.py1!==''&&py<+A.py1)||(A.py2!==''&&py>+A.py2)))return false;return true}
 function cands(){return cands0().filter(afPass)}
-function afOpts(k){const base=cands0(),inD=AFL.danji.size?base.filter(r=>AFL.danji.has(r.danji||'')):base,m={};
- (k==='danji'?base:inD).forEach(r=>{const v=k==='danji'?(r.danji||''):k==='typ'?typOf(r):nDongLbl(r);if(v)m[v]=(m[v]||0)+1});
+const afBase=skip=>cands0().filter(r=>inCT(catOf(r))&&(AT==='전체'||auto(r)===AT)&&afPass(r,skip));
+function afOpts(k){const base=afBase(k),m={};
+ base.forEach(r=>{const v=k==='danji'?(r.danji||''):k==='typ'?typOf(r):nDongLbl(r);if(v)m[v]=(m[v]||0)+1});
  const nat=k==='dong';return Object.keys(m).sort((a,b)=>nat?String(a).localeCompare(String(b),'ko',{numeric:true}):m[b]-m[a]).map(v=>[v,m[v]])}
-function afPanel(){const base=cands0(),kc={};base.forEach(r=>kinds(r.deal).forEach(k=>kc[k]=(kc[k]||0)+1));
+function afPanel(){const base=afBase('kind'),kc={};base.forEach(r=>kinds(r.deal).forEach(k=>kc[k]=(kc[k]||0)+1));
  const q=['매매','전세','월세'].map(k=>`<span class="chip ${AFL.kind.has(k)?'on':''}" data-afk="${k}">${k} ${kc[k]||0}</span>`).join('');
  const nc=k=>{let b;if(k==='danji'){const o=afOpts('danji');AFL.danji.forEach(v=>{if(!o.some(([x])=>x===v))o.push([v,0])});b=msdHtml('afdj',[{v:'__all',t:'전체 선택',on:o.length>0&&o.every(([x])=>AFL.danji.has(x))},...o.map(([x,n])=>({v:x,t:x,n,on:AFL.danji.has(x)}))],'전체')}
   else if(k==='fl')b=`<input data-afr="fl1" inputmode="numeric" placeholder="부터" value="${E(AFL.fl1)}">~<input data-afr="fl2" inputmode="numeric" placeholder="까지" value="${E(AFL.fl2)}"><span>층</span>`;
