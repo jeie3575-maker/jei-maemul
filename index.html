@@ -965,7 +965,7 @@ async function api(u, o = {}) {
   }
 }
 </script>
-<style>#tabs button[data-t=io],#tg{display:none}</style><meta name="jei-build" content="1797578400"></head><body>
+<style>#tabs button[data-t=io],#tg{display:none}</style><meta name="jei-build" content="1797580309"></head><body>
 <style>
 /* 11/27 디자인 5번(주황) — 아래는 주간모드, 야간모드는 맨 끝 theme 스크립트가 이 색들을 어둡게 바꿔 줌 */
 :root{--navy:#231916;--gold:#E4742C;--gold2:#B4541A;--acc:#B4541A;--bg:#f8f5f3;--line:#e9e0da}
@@ -4499,9 +4499,22 @@ async function add(id,quiet,ta){const r=L(id);if(!r)return false;await load();if
  const td=ta?String(ta.dong||''):'',th=ta?String(ta.ho||''):'';
  if(Q.some(q=>q.listing_id===id&&q.status!=='등록 완료'&&String(q.ad_dong||'')===td&&String(q.ad_ho||'')===th)){if(!quiet)toastS('이미 올리기 목록에 있어요'+(ta?' (같은 광고용 호실)':''));return false}
  if(ta){const kk=taKey(r,{ad_dong:td,ad_ho:th});if(Q.some(q=>q.status!=='등록 완료'&&L(q.listing_id)&&taKey(L(q.listing_id),q)===kk)){toastS('같은 호실로 이미 올리기 목록에 있어요');return false}}
- if(!quiet&&!isAvail(r.title)&&!confirm("'가능' 표시가 없는 매물이에요. 그래도 담을까요?"))return false;
+ // 12/18 실험용: '가능' 없는 매물은 광고타입·거래유형·가격을 직접 골라 올림 (매물장 값은 그대로 두고 이 광고에만 적용)
+ let xp=null;
+ if(!quiet&&!ta&&!isAvail(r.title)){
+  const mt=prompt("'가능' 표시가 없는 매물이에요 (실험용 광고).\n광고타입 번호를 입력하세요\n1 = 전자홍보 / 2 = 신홍보 / 3 = 모바일V2",{'전자홍보':'1','신홍보':'2','모바일V2':'3'}[auto(r)]||'1');if(mt===null)return false;
+  const method=({'1':'전자홍보','2':'신홍보','3':'모바일V2'})[mt.trim()];if(!method){toastS('1, 2, 3 중에서 입력해 주세요');return false}
+  const dk=fillKinds(r)[0]||(+r.sale?'매매':+r.jeonse?'전세':'월세');
+  const kd=prompt('거래유형을 입력하세요 (매매 / 전세 / 월세)',dk);if(kd===null)return false;const kind=kd.trim();if(!['매매','전세','월세'].includes(kind)){toastS('매매, 전세, 월세 중에서 입력해 주세요');return false}
+  const num=(t,d)=>{const v=prompt(t+' (만원 단위 숫자)',d||'');if(v===null)return null;const n=parseInt(String(v).replace(/[^0-9]/g,''),10);return n>0?n:NaN};
+  xp={kind,method};
+  if(kind==='매매'){xp.sale=num('매매가',r.sale);if(xp.sale==null)return false}
+  else if(kind==='전세'){xp.jeonse=num('전세금',r.jeonse);if(xp.jeonse==null)return false}
+  else{xp.deposit=num('보증금',r.deposit);if(xp.deposit==null)return false;xp.rent=num('월세',r.rent);if(xp.rent==null)return false}
+  if(['sale','jeonse','deposit','rent'].some(k=>k in xp&&!(xp[k]>0))){toastS('금액을 숫자로 입력해 주세요');return false}
+ }
  derive(r);const w=compose(r,await refsOf(id),0);
- const by=await me(),q0={listing_id:id,method:ta?'전자홍보':auto(r),feature:w.feature,descr:w.descr,...(epiR(r)?{seller_nm:EPI_NM,name_ok:true}:{})},mi=missing(txt(q0),q0.method).filter(x=>x!=='층 노출 선택'),d0=txt(q0),conf={};
+ const by=await me(),q0={listing_id:id,method:ta?'전자홍보':(xp?xp.method:auto(r)),feature:w.feature,descr:w.descr,...(epiR(r)?{seller_nm:EPI_NM,name_ok:true}:{})},mi=missing(txt(q0),q0.method).filter(x=>x!=='층 노출 선택'),d0=txt(q0),conf={};
  // 이름·번호는 있는데 확인 체크만 빠진 경우: 여기서 바로 확인받고 올림
  // 12/17 타호실: 임대인 소유 확인(이름·번호 확인됨)이면 확인창 없이 바로 올림. 추정값만 있으면 미리 채워 확인, 공란이면 입력
  const adU=ta?ROWS.find(x=>x.id!==r.id&&x.category!=='휴지통'&&x.category===r.category&&x.danji===r.danji&&String(x.dong||'')===td&&String(x.ho||'')===th):null;
@@ -4516,10 +4529,11 @@ async function add(id,quiet,ta){const r=L(id);if(!r)return false;await load();if
   if(taChk||mi.includes('이름 확인 체크')){const v=prompt(hd+'임대인 이름 (맞으면 [확인], 다르면 고쳐 쓰세요):',d0.seller_nm||'');if(v===null)return false;const n1=v.trim();if(!n1){toastS('임대인 이름이 없으면 올릴 수 없어요');return false}d0.seller_nm=n1;conf.seller_nm=n1;conf.name_ok=true}
   if((taChk||mi.includes('번호 확인 체크'))&&(q0.method!=='전자홍보'||d0.seller_tel)){const v=prompt(nm(ta?{...r,dong:td,ho:th}:r)+'\n\n임대인 휴대폰'+(d0.seller_co?' ('+d0.seller_co+')':'')+' (맞으면 [확인], 다르면 고쳐 쓰세요):',d0.seller_tel||'');if(v===null)return false;const n2=v.trim();if(!n2&&q0.method!=='전자홍보'){toastS('휴대폰 번호가 없으면 올릴 수 없어요');return false}d0.seller_tel=n2;conf.seller_tel=n2;conf.seller_co=d0.seller_co||null;conf.tel_ok=true}
   mi.length=0}
- const go=!mi.length;if(!go){toastS('빠진 항목이 있어 올리지 못했어요 ('+mi.join(', ')+'): '+nm(ta?{...r,dong:td,ho:th}:r));return false}const res=await sb.from('ad_queue').insert({listing_id:id,method:ta?'전자홍보':auto(r),status:'입력 대기',...(epiR(r)?{seller_nm:EPI_NM,name_ok:true}:{}),...conf,...(ta?{ad_dong:td||null,ad_ho:th||null,ad_confirmed:true,ad_confirmed_by:by,ad_confirmed_at:new Date().toISOString()}:{}),feature:w.feature,descr:w.descr,by_name:by}).select('id');
+ const go=!mi.length;if(!go){toastS('빠진 항목이 있어 올리지 못했어요 ('+mi.join(', ')+'): '+nm(ta?{...r,dong:td,ho:th}:r));return false}const res=await sb.from('ad_queue').insert({listing_id:id,method:ta?'전자홍보':(xp?xp.method:auto(r)),status:'입력 대기',...(epiR(r)?{seller_nm:EPI_NM,name_ok:true}:{}),...conf,...(ta?{ad_dong:td||null,ad_ho:th||null,ad_confirmed:true,ad_confirmed_by:by,ad_confirmed_at:new Date().toISOString()}:{}),feature:w.feature,descr:w.descr,by_name:by}).select('id');
  if(res.error){toastS('담지 못했어요: '+res.error.message);return false}
- const k=fillKinds(r),qid=res.data&&res.data[0]&&res.data[0].id;let ask=false;
- if(go&&qid&&k.length===1){try{await fillReq(qid,k[0],true);ask=true}catch(e){}}
+ const k=xp?[xp.kind]:fillKinds(r),qid=res.data&&res.data[0]&&res.data[0].id;let ask=false;
+ if(xp&&qid){try{await load();const c=SLOT.counts||{},{kind,method,...pv}=xp,px={...(c.px||{}),[qid]:{kind,...pv}},fill={...(c.fill||{}),[qid]:{s:'req',kind,at:new Date().toISOString()}};const u=await sb.from('ad_slot').update({counts:{...c,px,fill}}).eq('id',1).select('id');if(!u.error&&u.data?.length){SLOT.counts={...c,px,fill};ask=true}}catch(e){}}
+ else if(go&&qid&&k.length===1){try{await fillReq(qid,k[0],true);ask=true}catch(e){}}
  if(!quiet)toastS((ask?'글을 채우고 뱅크 임시저장을 요청했어요(끝나면 서명 대기로 가요): ':'글을 채워 서명 대기에 넣었어요(뱅크 작성 버튼을 눌러 주세요): ')+nm(ta?{...r,dong:td,ho:th}:r)+(ta?' [타호실광고]':''));await load();return true}
 const openIds=()=>new Set(Q.filter(q=>q.status!=='등록 완료'&&!isTa(q)).map(q=>q.listing_id));
 // 확인일(제목 앞 MMDD) → 최근 순. 오늘보다 뒤 날짜는 작년으로 봄
