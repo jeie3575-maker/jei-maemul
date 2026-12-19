@@ -404,15 +404,17 @@ function sync() {  // 한 번에 하나씩 실행
     return deltaLoad(overlap, true);
   });
 }
+// 내가 문자를 보낸 기록 — server.py SMS_RE 와 같게
+const SMS_RE = /^\s*📨 문자 발송|문자\s*[–—-]?\s*(발송|보냄|보냈|보내|드림|남김|남겨|답장)|(안\s*받음|인받음|부재|통화\s*중|통화\s*어[^ ]*|끊음)\s*[-,/]?\s*(통화중\s*)?문자/;
 function buildRows() {
   const g = {};
-  for (const l of _base.G.values()) { const x = g[l.listing_id] ||= {n: 0, last: '', t: []}; x.n++; if (l.at > x.last && !String(l.text || '').startsWith('[광고')) x.last = l.at; x.t.push(l.text) }
+  for (const l of _base.G.values()) { const x = g[l.listing_id] ||= {n: 0, last: '', sms: '', t: []}; x.n++; const tx = String(l.text || ''); if (l.at > x.sms && tx.includes('문자') && !tx.startsWith('❗') && SMS_RE.test(tx)) x.sms = l.at; if (l.at > x.last && !String(l.text || '').startsWith('[광고')) x.last = l.at; x.t.push(l.text) }
   const out = [], trash = [];
   for (const raw of _base.L.values()) {
     const x = g[raw.id], txt = x ? x.t.join(' / ') : '', n = x?.n || 0, last = x?.last ? kst(x.last) : '';
     let m = _memo.get(raw.id);
     if (!m || m.raw !== raw) _memo.set(raw.id, m = {raw, row: {...raw, extra: raw.extra ? {...raw.extra} : raw.extra}});  // 바뀌지 않은 매물은 같은 객체를 다시 씀
-    m.row.log_n = n; m.row.log_last = last; m.row.log_txt = txt;
+    m.row.log_n = n; m.row.log_last = last; m.row.log_txt = txt; m.row.log_sms = x?.sms ? kst(x.sms) : '';
     (raw.category === '휴지통' ? trash : out).push(m.row);
   }
   const k = r => r.notion_created == null ? '￿' : String(r.notion_created);
@@ -967,7 +969,7 @@ async function api(u, o = {}) {
   }
 }
 </script>
-<style>#tabs button[data-t=io],#tg{display:none}</style><meta name="jei-build" content="1797651354"></head><body>
+<style>#tabs button[data-t=io],#tg{display:none}</style><meta name="jei-build" content="1797651397"></head><body>
 <style>
 /* 11/27 디자인 5번(주황) — 아래는 주간모드, 야간모드는 맨 끝 theme 스크립트가 이 색들을 어둡게 바꿔 줌 */
 :root{--navy:#231916;--gold:#E4742C;--gold2:#B4541A;--acc:#B4541A;--bg:#f8f5f3;--line:#e9e0da}
@@ -1297,7 +1299,7 @@ function lazyMore(box,parent,rs,html){box.__io&&box.__io.disconnect();let n=wind
 function drawTable(el,rs,cat,srt,rerender,setSort){const hasEx=rs.some(r=>exShown(r.extra,r.category).length);const COLS2=COLS.filter(c=>(c[0]!=='_reg'||NEW30)&&(c[0]!=='_mk'||el.id==='manki')&&(c[0]!=='_extra'||hasEx)&&(c[0]!=='_lease'||cat==='아파트')&&!(['_rtx','_rta'].includes(c[0])&&cat==='아파트')&&!(c[0]==='usage'&&cat!=='오피스텔')&&!(['tenant','tenant_tel'].includes(c[0])&&cat!=='상가')&&!(['direction','usage','typ'].includes(c[0])&&cat==='전자상가')&&!(c[0]==='typ'&&cat==='오피스')&&(c[0]!=='_addr'||cat==='주택·빌딩·토지'||cat==='전자상가')&&(c[0]!=='_room'||roomCat(cat))&&(c[0]!=='_jibun'||cat==='전자상가')&&(!['_yeon','_daeji'].includes(c[0])||cat==='주택·빌딩·토지')&&!(['dong','typ','pyeong','direction','usage'].includes(c[0])&&cat==='주택·빌딩·토지'));
  
  if(!cat||cat==='전체')COLS2.unshift(['category','분류']);el.innerHTML=`<table><thead><tr>${COLS2.map(([k,l,t])=>`<th data-k="${k}" class="${t||''}">${k==='pyeong'&&cat==='아파트'?'공급평':l}${srt.k===k?(srt.d>0?' ▲':' ▼'):''}</th>`).join('')}</tr></thead><tbody></tbody></table>${rs.length>1500?'<p class="mut">1,500건까지만 표시합니다. 검색으로 좁혀 주세요.</p>':''}`;
- const rowHtml=r=>`<tr data-id="${r.id}" class="g-${esc((r._avs||[r._avail])[0])}${r._skel?' skel':''}">${COLS2.map(([k,,t])=>{if(k==='_early'){const e=r.extra||{};const v=e['중도퇴실']||'';return `<td data-exk="중도퇴실" class="${/중도퇴실/.test(v)?'':'mut'}" title="더블클릭해서 수정">${v?(/중도퇴실/.test(v)?'<b style="color:#c0392b">'+esc(v)+'</b>':esc(v)):''}${(()=>{const d=e['퇴실일']&&e['퇴실일']!=='협의'?String(e['퇴실일']).slice(2).replace(/-/g,'.'):'',h=e['퇴실협의']||e['퇴실일']==='협의';return d||h?' · '+esc((d+(h?' 협의':'')).trim()):''})()}</td>`}if(['_jibun','_yeon','_daeji','_addr','_room'].includes(k)){const ek={_jibun:'지분/평단가',_yeon:'연면적평',_daeji:'대지지분(평)',_addr:'주소',_room:'구조'}[k];const v=(r.extra||{})[ek]??'';return `<td data-exk="${ek}">${esc(v)}</td>`}if(k==='_extra'){const e=exShown(r.extra,r.category).map(([a,b])=>`${a}: ${b}`).join(' · ');return `<td class="memo mut" title="${esc(e)}">${esc(e)}</td>`}if(k==='_avail')return `<td>${avHtml(r._avail)}${/급매/.test((r.deal||'')+(r._avail||''))?'<span class="gm">급매</span>':''}${(r.extra||{})['전속']?'<span class="jsk">전속</span>':''}</td>`;if(k==='_lease'){const t=leaseFor(r);return t?`<td class="${t.old?'mut':''}" title="${esc(t.tip)}">${t.html}</td>`:'<td></td>'}if(k==='_rtx'){const t=RTIDX?rtFor(r):{};return `<td title="${t.exact?.length||0}건">${esc(t.last||'')}</td>`}if(k==='_rta'){const t=RTIDX?rtFor(r):{};return `<td class="mut" title="최근 1년 ${t.n1||0}건 중간값">${esc(t.sum||'')}</td>`}if(k==='_mk')return `<td><button type="button" class="b mk-act" data-mk="${r.id}">처리</button></td>`;if(k==='category')return `<td><b>${esc(r.category||'오피스텔')}</b></td>`;if(k==='_chk'){const a=r._age,c=a==null?'':a>30?'age3':a>14?'age2':a>7?'age1':'';return `<td class="mut ${c}">${r._chk?r._chk.slice(2).replace(/-/g,'.'):''}${(r.extra||{})['광고근거']?.chk===r._chk&&r._chk?` <span title="${esc(r.extra['광고근거'].by+' · '+r.extra['광고근거'].ev)}">📢</span>`:''}${a!=null&&a>7?` <small>${a}일</small>`:''}${a!=null&&a>=14?` <button type="button" class="ok-btn" data-ok="${r.id}" title="지금도 가능한 것 확인함 → 오늘 날짜로 갱신">✔</button>`:''}</td>`}
+ const rowHtml=r=>`<tr data-id="${r.id}" class="g-${esc((r._avs||[r._avail])[0])}${r._skel?' skel':''}">${COLS2.map(([k,,t])=>{if(k==='_early'){const e=r.extra||{};const v=e['중도퇴실']||'';return `<td data-exk="중도퇴실" class="${/중도퇴실/.test(v)?'':'mut'}" title="더블클릭해서 수정">${v?(/중도퇴실/.test(v)?'<b style="color:#c0392b">'+esc(v)+'</b>':esc(v)):''}${(()=>{const d=e['퇴실일']&&e['퇴실일']!=='협의'?String(e['퇴실일']).slice(2).replace(/-/g,'.'):'',h=e['퇴실협의']||e['퇴실일']==='협의';return d||h?' · '+esc((d+(h?' 협의':'')).trim()):''})()}</td>`}if(['_jibun','_yeon','_daeji','_addr','_room'].includes(k)){const ek={_jibun:'지분/평단가',_yeon:'연면적평',_daeji:'대지지분(평)',_addr:'주소',_room:'구조'}[k];const v=(r.extra||{})[ek]??'';return `<td data-exk="${ek}">${esc(v)}</td>`}if(k==='_extra'){const e=exShown(r.extra,r.category).map(([a,b])=>`${a}: ${b}`).join(' · ');return `<td class="memo mut" title="${esc(e)}">${esc(e)}</td>`}if(k==='_avail')return `<td>${avHtml(r._avail)}${/급매/.test((r.deal||'')+(r._avail||''))?'<span class="gm">급매</span>':''}${(r.extra||{})['전속']?'<span class="jsk">전속</span>':''}</td>`;if(k==='_lease'){const t=leaseFor(r);return t?`<td class="${t.old?'mut':''}" title="${esc(t.tip)}">${t.html}</td>`:'<td></td>'}if(k==='_rtx'){const t=RTIDX?rtFor(r):{};return `<td title="${t.exact?.length||0}건">${esc(t.last||'')}</td>`}if(k==='_rta'){const t=RTIDX?rtFor(r):{};return `<td class="mut" title="최근 1년 ${t.n1||0}건 중간값">${esc(t.sum||'')}</td>`}if(k==='_mk')return `<td><button type="button" class="b mk-act" data-mk="${r.id}">처리</button> ${smsMark(r)}</td>`;if(k==='category')return `<td><b>${esc(r.category||'오피스텔')}</b></td>`;if(k==='_chk'){const a=r._age,c=a==null?'':a>30?'age3':a>14?'age2':a>7?'age1':'';return `<td class="mut ${c}">${r._chk?r._chk.slice(2).replace(/-/g,'.'):''}${(r.extra||{})['광고근거']?.chk===r._chk&&r._chk?` <span title="${esc(r.extra['광고근거'].by+' · '+r.extra['광고근거'].ev)}">📢</span>`:''}${a!=null&&a>7?` <small>${a}일</small>`:''}${a!=null&&a>=14?` <button type="button" class="ok-btn" data-ok="${r.id}" title="지금도 가능한 것 확인함 → 오늘 날짜로 갱신">✔</button>`:''}</td>`}
   if(k==='_log')return `<td class="mut" title="${esc((r.log_txt||'').slice(0,300))}">${r.log_n?`💬${r.log_n} ${String(r.log_last||'').slice(2,10)}`:''}</td>`;let v=k==='_ask'?askPrice(r):k==='dong'?dongT(r[k]):k==='ho'?hoT(r[k]):r[k];if(['cur_deposit'].includes(k))v=won(v);if(k==='manki')v=r.manki?`${mkT(r.manki,r)} ${ddHtml(r.manki,r)}`:'';else v=k==='_ask'?esc(v):esc(v);
   return `<td ${INLINE.includes(k)?`data-ek="${k}"`:''} class="${t||''} ${k==='memo'?'memo':''}" ${k==='memo'?`title="${esc(r.memo)}"`:''}>${v??''}${k==='ho'?ourHtml(r)+ownHtml(r)+telChkHtml(r)+adGoneHtml(r):''}</td>`}).join('')}</tr>`;
  const tb=el.querySelector('tbody');lazyMore(el,tb,rs,rowHtml);
@@ -1310,6 +1312,8 @@ function drawTable(el,rs,cat,srt,rerender,setSort){const hasEx=rs.some(r=>exShow
   i.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();fin(true)}if(e.key==='Escape'){e.stopPropagation();fin(false)}};i.onblur=()=>fin(true)}}
 
 const MOB=window.matchMedia('(max-width:600px)');MOB.addEventListener?.('change',()=>{if(!$('#t-list').hidden)renderList()});
+// 만기 알림: 최근 6개월 안에 문자를 보낸 매물 체크 표시
+function smsMark(r){const d=String(r.log_sms||'').slice(0,10);if(!d||Date.now()-new Date(d)>183*864e5)return'';return `<span style="color:#1a7f37;font-weight:700;white-space:nowrap" title="마지막 문자 ${d}">✓ 문자 ${d.slice(5).replace('-','/')}</span>`}
 function renderCards(rs,EL){EL=EL||$('#list');const tel=r=>{const m=String(r.owner_tel||'').match(/01[016789][\d\- ]{7,10}|0\d{1,2}[\- ]?\d{3,4}[\- ]?\d{4}/);return m?m[0].replace(/\D/g,''):''};
  const lastLog=r=>{const t=String(r.log_txt||'').split(' / ').filter(Boolean);return t.length?t[t.length-1]:''};
  const big=r=>{const k=kinds(r.deal),o=[];if(k.includes('매매')&&r.sale)o.push(won(r.sale));if(k.includes('전세'))o.push(won(r.jeonse||r.deposit));if(k.includes('월세'))o.push(won(r.deposit)+'/'+(r.rent??''));return o.join(' · ')};
@@ -1317,7 +1321,7 @@ function renderCards(rs,EL){EL=EL||$('#list');const tel=r=>{const m=String(r.own
   return `<div class="mc g-${esc((r._avs||[r._avail])[0])}" data-id="${r.id}"><div class="l1">${esc(unitName(r))}${r.typ?` <span class="mut" style="font-weight:500">· ${esc(r.typ)}</span>`:''} ${avHtml(r._avail)}${/급매/.test((r.deal||'')+(r._avail||''))?'<span class="gm">급매</span>':''}${(r.extra||{})['전속']?'<span class="jsk">전속</span>':''}${ourHtml(r)}</div>
   <div class="l2"><span class="dl">${esc(r.deal||'')}</span>${esc(big(r))}</div>
   <div class="l3">${[r.pyeong!=null&&r.pyeong!==''?`${r.pyeong}평`+areaChkTag(r):'',fl,r.direction?`${r.direction}향`:'',r.manki?`만기 ${mkT(r.manki,r)}`:'',e['중도퇴실']?`<b style="color:#c0392b">${esc(e['중도퇴실'])}${(()=>{const d=e['퇴실일']&&e['퇴실일']!=='협의'?e['퇴실일']:'',h=e['퇴실협의']||e['퇴실일']==='협의';return d||h?' '+esc((d+(h?' 협의':'')).trim()):''})()}</b>`:'',ls?'신고 '+ls.html:''].filter(Boolean).join(' · ')}</div>
-  <div class="l4"><span>${esc(r.owner||'')}${r.category==='상가'&&r.tenant?` · 임차 ${esc(r.tenant)}`:''}</span>${tn?`<a href="tel:${tn}" class="mtel">📞 전화</a>`:''}</div>
+  <div class="l4"><span>${EL.id==='manki'&&smsMark(r)?smsMark(r)+' ':''}${esc(r.owner||'')}${r.category==='상가'&&r.tenant?` · 임차 ${esc(r.tenant)}`:''}</span>${tn?`<a href="tel:${tn}" class="mtel">📞 전화</a>`:''}</div>
   ${lastLog(r)?`<div class="l5">💬 ${esc(lastLog(r))}</div>`:''}</div>`};
  EL.innerHTML='<div></div>'+(rs.length>1500?'<p class="mut">1,500건까지만 표시합니다. 검색으로 좁혀 주세요.</p>':'');
  const wrap=EL.firstChild;lazyMore(EL,wrap,rs,cardHtml);
