@@ -971,7 +971,7 @@ async function api(u, o = {}) {
   }
 }
 </script>
-<style>#tabs button[data-t=io],#tg{display:none}</style><meta name="jei-build" content="1797668039"></head><body>
+<style>#tabs button[data-t=io],#tg{display:none}</style><meta name="jei-build" content="1797668807"></head><body>
 <style>
 /* 11/27 디자인 5번(주황) — 아래는 주간모드, 야간모드는 맨 끝 theme 스크립트가 이 색들을 어둡게 바꿔 줌 */
 :root{--navy:#231916;--gold:#E4742C;--gold2:#B4541A;--acc:#B4541A;--bg:#f8f5f3;--line:#e9e0da}
@@ -2135,9 +2135,10 @@ async function memOpen(){
 // ---- 11/17 상단 메뉴 묶음: 매물장 · 상담일지 · 매물관리▾ · 정보실▾ ----
 (function(){const nav=document.getElementById('tabs');if(!nav)return;
  const B=t=>nav.querySelector(`button[data-t="${t}"]`),cloud=!!window.SB_URL;
- const G=[{n:'매물관리',items:[['@box','문자함'],['@vd','협력업체'],['mg','광고·만기 통합'],['call','전화 목록'],['recon','네이버 광고 대조'],['manki','만기 알림']]},{n:'정보실',items:[['brief','정책·뉴스'],['@ref','업무 참고자료실'],['sise','시세'],['io','백업']]},{n:'설정',items:[['@man','매물장 사용설명서'],['@rc','광고 대조 확인 설정'],['@sms','문자 문구 관리'],['@qr','홈페이지 QR'],['@home','폰 홈 화면에 추가']]}];
+ const G=[{n:'매물관리',items:[['@box','문자함'],['@vd','협력업체'],['mg','광고·만기 통합']]},{n:'정보실',items:[['brief','정책·뉴스'],['@ref','업무 참고자료실'],['sise','시세'],['io','백업']]},{n:'설정',items:[['@man','매물장 사용설명서'],['@rc','광고 대조 확인 설정'],['@sms','문자 문구 관리'],['@qr','홈페이지 QR'],['@home','폰 홈 화면에 추가']]}];
+ const OLD=[['call','전화 목록'],['recon','네이버 광고 대조'],['manki','만기 알림']];// 12/19 옛 화면: 설정 안에 접어 둠(2027-06 사용 여부 보고 삭제 결정)
  const HID=[['@dir','라인별 방향표']];// 숨긴 메뉴: 실장(내 컴퓨터·내 계정)에게만 설정에 보임
- const grp=new Set();G.forEach(g=>g.items.forEach(([t])=>{if(!t.startsWith('@')){grp.add(t);const b=B(t);if(b)b.dataset.g='1'}}));
+ const grp=new Set();[...G,{items:OLD}].forEach(g=>g.items.forEach(([t])=>{if(!t.startsWith('@')){grp.add(t);const b=B(t);if(b)b.dataset.g='1'}}));
  [B('list'),B('cs'),B('adq'),B('fee'),B('cal')].forEach(b=>b&&nav.appendChild(b));
  {const st=document.createElement('style');st.textContent='#dir-open{display:none!important}.tmenu .thid button{display:block;width:100%}';document.head.appendChild(st)}
  let menu=null;const closeMenu=()=>{menu&&menu.remove();menu=null};
@@ -2145,14 +2146,14 @@ async function memOpen(){
  const mk=g=>{const w=document.createElement('span');w.className='tgrp';const b=document.createElement('button');b.type='button';b.dataset.grp=g.n;b.innerHTML=`${g.n} ▾<span class="tbadge" hidden></span>`;w.appendChild(b);nav.appendChild(w);
   b.onclick=e=>{e.stopPropagation();if(menu&&menu.dataset.g===g.n){closeMenu();return}closeMenu();const cur=nav.querySelector('button[data-t].on')?.dataset.t;
    menu=document.createElement('div');menu.className='tmenu';menu.dataset.g=g.n;
-   menu.innerHTML=g.items.filter(([t])=>!(cloud&&t==='io')&&!(t==='@mem'&&!window.__admin)&&!((t==='@rc'||t==='@ct'||t==='@box')&&cloud&&!window.__boss)&&(t.startsWith('@')||B(t))).map(([t,l])=>`<button type="button" data-go="${t}" class="${t===cur?'on':''}">${l}${t==='manki'&&window.__mk?`<span class="tbadge">${window.__mk}</span>`:''}</button>`).join('')+(g.n==='설정'&&(!cloud||window.__admin)?`<button type="button" data-hid="1" style="border-top:1px solid #ddd">숨긴 메뉴 ▸</button><div class="thid" hidden>${HID.map(([t,l])=>`<button type="button" data-go="${t}" style="padding-left:24px">${l}</button>`).join('')}</div>`:'');
-   menu.onclick=ev=>{const h=ev.target.closest('[data-hid]');if(h){ev.stopPropagation();const d=menu.querySelector('.thid');d.hidden=!d.hidden;h.textContent='숨긴 메뉴 '+(d.hidden?'▸':'▾');return}const x=ev.target.closest('[data-go]');if(x){ev.stopPropagation();go(x.dataset.go)}};menu.addEventListener('touchstart',ev=>ev.stopPropagation(),{passive:true});document.body.appendChild(menu);
+   menu.innerHTML=g.items.filter(([t])=>!(cloud&&t==='io')&&!(t==='@mem'&&!window.__admin)&&!((t==='@rc'||t==='@ct'||t==='@box')&&cloud&&!window.__boss)&&(t.startsWith('@')||B(t))).map(([t,l])=>`<button type="button" data-go="${t}" class="${t===cur?'on':''}">${l}${t==='mg'&&window.__mk?`<span class="tbadge">${window.__mk}</span>`:''}</button>`).join('')+(g.n==='설정'?`<button type="button" data-old="1" style="border-top:1px solid #ddd">옛 화면 ▸</button><div class="thid" hidden>${OLD.filter(([t])=>B(t)).map(([t,l])=>`<button type="button" data-go="${t}" style="padding-left:24px">${l}</button>`).join('')}</div>`:'')+(g.n==='설정'&&(!cloud||window.__admin)?`<button type="button" data-hid="1" style="border-top:1px solid #ddd">숨긴 메뉴 ▸</button><div class="thid" hidden>${HID.map(([t,l])=>`<button type="button" data-go="${t}" style="padding-left:24px">${l}</button>`).join('')}</div>`:'');
+   menu.onclick=ev=>{const od=ev.target.closest('[data-old]');if(od){ev.stopPropagation();const d=od.nextElementSibling;d.hidden=!d.hidden;od.textContent='옛 화면 '+(d.hidden?'▸':'▾');return}const h=ev.target.closest('[data-hid]');if(h){ev.stopPropagation();const d=h.nextElementSibling;d.hidden=!d.hidden;h.textContent='숨긴 메뉴 '+(d.hidden?'▸':'▾');return}const x=ev.target.closest('[data-go]');if(x){ev.stopPropagation();go(x.dataset.go)}};menu.addEventListener('touchstart',ev=>ev.stopPropagation(),{passive:true});document.body.appendChild(menu);
    const r=b.getBoundingClientRect();menu.style.top=(r.bottom+6)+'px';if(innerWidth<=760){menu.style.left='10px';menu.style.right='10px'}else{menu.style.left=Math.max(8,Math.min(r.left,innerWidth-menu.offsetWidth-8))+'px'}};
   return b};
  const gb=G.map(mk);
  {const bb=B('blog'),w=gb[1]&&gb[1].parentElement;if(bb&&w)w.after(bb)}
  {const wb=B('work');if(wb){nav.appendChild(wb);wb.style.display='none'}}
- const sync=()=>{const cur=nav.querySelector('button[data-t].on')?.dataset.t;G.forEach((g,i)=>gb[i].classList.toggle('on',g.items.some(([t])=>t===cur)))};
+ const sync=()=>{const cur=nav.querySelector('button[data-t].on')?.dataset.t;G.forEach((g,i)=>gb[i].classList.toggle('on',(g.n==='설정'?g.items.concat(OLD):g.items).some(([t])=>t===cur)))};
  nav.querySelectorAll('button[data-t]').forEach(b=>b.addEventListener('click',()=>setTimeout(sync,0)));
  document.addEventListener('click',e=>{if(menu&&!menu.contains(e.target))closeMenu()});addEventListener('resize',closeMenu);
  // 연락할 만기(아파트 4개월·오피스텔 2개월·지남) 건수 배지
@@ -3245,10 +3246,17 @@ function mgAgents(x){const cl=s=>String(s||'').replace(/\d[\d\s.\-]{5,}[\d\-]*/g
 const dirT=v=>{v=String(v||'').trim();return !v?'':/향$/.test(v)?v:v+'향'};
 const adDirs=xs=>[...new Set(xs.flatMap(x=>(x.ad_items||[]).length?x.ad_items.map(a=>dirT(a.dir)):[dirT(x.ad_dir)]).filter(Boolean))].join('/')
 // 12/19 문자·연락은 같은 모양, 답을 받았거나 직접 통화한 곳은 '답O' (기록의 '답장·매물 받음·안 내놓음' 또는 직접 누른 것)
+// 12/19 같은 임대인 번호의 다른 호실에 보낸 문자(이 호실 기록은 아님)
+let _sn=null,_snAt=0;const d8s=t=>(String(t||'').match(/01[016789][\- ]?\d{3,4}[\- ]?\d{4}/g)||[]).map(x=>x.replace(/\D/g,'').slice(-8));
+function sameNumSms(r){if(!_sn||Date.now()-_snAt>3000){_sn=new Map();_snAt=Date.now();for(const x of ROWS){const at=String(x.log_sms||'').slice(0,10);if(!at||Date.now()-new Date(at)>183*864e5)continue;for(const d of d8s(x.owner_tel)){const o=_sn.get(d);if(!o||at>o.at)_sn.set(d,{at,x})}}}
+ let b=null;for(const d of d8s(r.owner_tel)){const o=_sn.get(d);if(o&&o.x.id!==r.id&&(!b||o.at>b.at))b=o}return b}
 function ctBadge(r){const e=r.extra||{},c=e['광고연락'],sm=String(r.log_sms||'').slice(0,10),pill=(t,d,bg,fg)=>`<span title="${t} ${esc(d)}" style="font-size:11.5px;padding:1px 6px;border-radius:8px;background:${bg};color:${fg};white-space:nowrap;margin-right:3px">${t==='답O'?'답O':'✓ '+t} ${esc(String(d).slice(5,10).replace('-','/'))}</span>`;
  let h='';const s6=sm&&Date.now()-new Date(sm)<=183*864e5?sm:'';if(c&&c.c!=='문자'&&!(s6>c.at))h+=pill('연락',c.at,'#e6f4ea','#1a7f37');else if(s6||c)h+=pill('문자',s6||c.at,'#e6f4ea','#1a7f37');
+ else{const o=sameNumSms(r);if(o)h+=`<span title="같은 번호라 ${esc([o.x.danji,dongT(o.x.dong),hoT(o.x.ho)].filter(Boolean).join(' '))} 건으로 문자를 보냈어요" style="font-size:11.5px;padding:0 6px;border-radius:8px;border:1px dashed #1a7f37;color:#1a7f37;white-space:nowrap;margin-right:3px">같은번호 문자 ${esc(o.at.slice(5).replace('-','/'))}</span>`}
  const a=mgAns(r);if(a)h+=pill('답O',a,'#e3edfb','#1a56b0');return h}
-function mgAns(r){const m=(r.extra||{})['광고답'];if(m)return m;const l=callLast(r);if(!l||!['답장','매물 받음','안 내놓음'].includes(l.res)||Date.now()-l.d>183*864e5)return'';return l.d.getFullYear()+'-'+String(l.d.getMonth()+1).padStart(2,'0')+'-'+String(l.d.getDate()).padStart(2,'0')}
+// 30초 넘게 통화한 '통화 요약' 기록이 있으면 답O
+function callTalk(r){let best='';const now=new Date(),re=/📞 통화 요약 (\d{2})\/(\d{2}) \d{2}:\d{2} · [^\n]*?· (\d+)초/g;let m;while((m=re.exec(r.log_txt||''))){if(+m[3]<30)continue;let d=new Date(now.getFullYear(),m[1]-1,+m[2]);if(d>now)d=new Date(now.getFullYear()-1,m[1]-1,+m[2]);if(now-d>183*864e5)continue;const s=d.getFullYear()+'-'+m[1]+'-'+m[2];if(s>best)best=s}return best}
+function mgAns(r){const m=(r.extra||{})['광고답']||callTalk(r);if(m)return m;const l=callLast(r);if(!l||!['답장','매물 받음','안 내놓음'].includes(l.res)||Date.now()-l.d>183*864e5)return'';return l.d.getFullYear()+'-'+String(l.d.getMonth()+1).padStart(2,'0')+'-'+String(l.d.getDate()).padStart(2,'0')}
 const ansBtn=r=>`<button type="button" class="b" data-mgans="${r.id}" style="font-size:12px;padding:2px 8px" title="답장을 받았거나 직접 통화한 곳">${(r.extra||{})['광고답']?'↩ 답O 취소':'답O'}</button>`;
 async function mgAnsToggle(b){const id=+b.dataset.mgans,l=ROWS.find(x=>x.id===id),ex={...(l.extra||{})};if(ex['광고답'])delete ex['광고답'];else ex['광고답']=rcToday();const ext=Object.keys(ex).length?ex:null;b.disabled=true;try{await api('/api/listings',{method:'POST',body:JSON.stringify({id,category:l.category,extra:ext})});l.extra=ext;document.querySelectorAll(`[data-ct="${id}"]`).forEach(x=>x.innerHTML=ctBadge(l));document.querySelectorAll(`[data-mgans="${id}"]`).forEach(x=>x.textContent=(l.extra||{})['광고답']?'↩ 답O 취소':'답O')}catch(e){alert('저장 실패: '+e.message)}b.disabled=false}
 // 필터 칸은 매물장 것을 옮겨 와서 쓰되, 선택한 조건(분류 포함)은 매물장과 따로 유지
