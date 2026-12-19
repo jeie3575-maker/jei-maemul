@@ -10,6 +10,7 @@
 #cs-list tr[data-csp]>td:nth-child(2){grid-area:2/1}#cs-list tr[data-csp]>td:nth-child(6){grid-area:2/2;text-align:right}
 #cs-list tr[data-csp]>td:nth-child(3){grid-area:3/1/4/3}#cs-list tr[data-csp]>td:nth-child(4),#cs-list tr[data-csp]>td:nth-child(n+7){display:none!important}#cs-list .csu{display:inline!important}}
 @media(max-width:700px){#mg thead{display:none}#mg table,#mg tbody,#mg tr{display:block}#mg tr{padding:6px 10px}#mg td{display:inline-block;border:0;padding:2px 10px 2px 0!important;white-space:normal!important}#mg tr.rc-grp td,#mg tr.rc-sub td,#mg tr.mg-det td{display:block}#mg .lmc{flex-wrap:wrap!important;grid-template-columns:none!important;display:flex!important;row-gap:4px}}
+#mg-filters #qa-open,#mg-filters #tr-open,#mg-filters #wl-open,#mg-filters #f-skel-wrap{display:none!important}
 </style><meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=0.5,maximum-scale=5"><style>html{-webkit-text-size-adjust:100%}@media(max-width:760px){#refresh,.fsb{display:none!important}input,select,textarea{font-size:16px!important}#t-cs{overflow:visible!important}#cs-list{max-height:none!important;overflow-x:auto!important;overflow-y:visible!important}#cspanel div:has(>#cs-detail:not(:empty)) #cs-list{display:none}#cs-detail .cshd{top:46px}.cs-back{display:inline-block!important}}.cs-back{display:none}#ftclr{display:none}@media(max-width:760px){#ftclr{display:inline-block;font:inherit;font-weight:800;padding:9px 16px;border:1.5px solid #d9b3b3;border-radius:999px;background:#fcf9f5;color:#b42318;margin:0 0 8px 6px}}</style>
 <title>제이부동산 매물장</title><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="매물장"><meta name="mobile-web-app-capable" content="yes">
 <style>
@@ -970,7 +971,7 @@ async function api(u, o = {}) {
   }
 }
 </script>
-<style>#tabs button[data-t=io],#tg{display:none}</style><meta name="jei-build" content="1797659985"></head><body>
+<style>#tabs button[data-t=io],#tg{display:none}</style><meta name="jei-build" content="1797660714"></head><body>
 <style>
 /* 11/27 디자인 5번(주황) — 아래는 주간모드, 야간모드는 맨 끝 theme 스크립트가 이 색들을 어둡게 바꿔 줌 */
 :root{--navy:#231916;--gold:#E4742C;--gold2:#B4541A;--acc:#B4541A;--bg:#f8f5f3;--line:#e9e0da}
@@ -1063,7 +1064,7 @@ main input:not([type=checkbox]):not([type=radio]),main select,main textarea{max-
  <div class="bar mut" style="font-size:12px">네이버 광고 대조 + 만기가 다가온(아파트 4개월·오피스텔 2개월 전) 매물을 임대인별로 묶었어요. 순서: 매물 받기(타사광고) → 만기 임박 → 가능·가격 확인. 버튼을 누르면 상담일지에 "날짜 통화 – 결과"가 남아요. 부재·나중에는 일주일 뒤(다음 주)에 다시 나와요.</div>
  <div id="call"></div></section>
 <section id="t-sise" hidden><div class="bar"><div class="chips" id="sise-cat"></div><select id="sise-dj"></select><span class="mut" id="sise-info"></span></div><div id="sise"></div></section>
-<section id="t-mg" hidden><div id="mg"></div></section>
+<section id="t-mg" hidden><div id="mg-filters"></div><div id="mg"></div></section>
 <section id="t-manki" hidden><div class="bar"><span class="mut">분류</span><div class="chips" id="manki-cat"></div></div><div class="cards" id="manki-cards"></div>
  <div class="bar"><button class="b" id="tg">텔레그램으로 다가오는 만기 보내기</button><span class="mut">현 보증금/차임과 만기 기준. 지난 것은 재계약·퇴실 처리 전까지 계속 표시 (맨 앞 [처리] 버튼)</span></div>
  <div id="manki"></div></section>
@@ -1156,7 +1157,7 @@ const EXCOL={'아파트':['방수','화장실수','뷰'],'전자상가':['지분
 const ROOMS=['단층','복층','원룸','1.5룸','분리형','방1거실1','투룸','쓰리룸 이상'];const roomCat=c=>['오피스텔','주택·빌딩·토지'].includes(c);
 const ROOMRE={'단층':/단층/,'복층':/복층/,'원룸':/원룸|(^|[^\d.])1룸/,'1.5룸':/1\.5룸/,'분리형':/분리형/,'방1거실1':/방1거실1/,'투룸':/투룸|(^|[^\d.])2룸/,'쓰리룸 이상':/쓰리룸|(^|[^\d.])[3-9]룸/};
 const roomHas=(r,o)=>ROOMRE[o].test(String((r.extra||{})['구조']||''));
-const EX_HIDE=[...new Set([...Object.values(EXCOL).flat(),'중도퇴실','퇴실일','퇴실협의','임대인메모','전속','전속만료','우리계약','우리관리','소유자(대장)','소유변동일','소유확인일','챙김확인','광고확인','광고연락','전화제외','광고내려감','광고근거','광고거절','광고번호','광고가','대장평','면적메모','네이버면적','광고확정','광고제외','광고부재','주소','구조'])];const EARLY=['만기 퇴실','중도퇴실 예정','중도퇴실 완료','계약 연장'];// 분류 전용 칸(EXCOL)은 그 분류에서만 숨기고, 다른 분류에서는 추가정보에 보이게
+const EX_HIDE=[...new Set([...Object.values(EXCOL).flat(),'중도퇴실','퇴실일','퇴실협의','임대인메모','전속','전속만료','우리계약','우리관리','소유자(대장)','소유변동일','소유확인일','챙김확인','광고확인','광고연락','광고답','전화제외','광고내려감','광고근거','광고거절','광고번호','광고가','대장평','면적메모','네이버면적','광고확정','광고제외','광고부재','주소','구조'])];const EARLY=['만기 퇴실','중도퇴실 예정','중도퇴실 완료','계약 연장'];// 분류 전용 칸(EXCOL)은 그 분류에서만 숨기고, 다른 분류에서는 추가정보에 보이게
 const exHid=(k,c)=>EX_HIDE.includes(k)&&((EXCOL[c]||[]).includes(k)||!Object.values(EXCOL).flat().includes(k));const exShown=(e,c)=>Object.entries(e||{}).filter(([a])=>!exHid(a,c));
 const AVAIL=['가능','공동','공동가능','연락안됨','보류','급매','전속','계약완료','급매가능','공실','퇴거예정','가능?','가계약','홀딩','모집보류','계약','표시없음'];const AVW=['가능','가능?','공동','연락안됨','보류','확인중'];
 // 가능 판정 한 곳: '가능'(단 '가능?' 제외) 또는 '공동' 포함. '공동가능'·'급매가능'도 가능. 연락안됨·보류·가능?는 가능 아님
@@ -2964,7 +2965,7 @@ function lmhCands(x){const ours=new Set((RECON?.rows||[]).filter(y=>y.id&&y.ad_l
  return (x.band_ids||[]).map(i=>ROWS.find(r=>r.id===i)).filter(r=>{if(!r||ours.has(r.id))return false;const k=kinds(r.deal);if(k.length&&!k.includes(x.kind))return false;const ex=r.extra||{};if((ex['광고제외']||[]).some(n=>nos.includes(String(n))))return false;const ab=ex['광고부재']||{};return !nos.some(n=>ab[n]&&(td-new Date(ab[n]).getTime())<7*864e5)}).sort((a,b)=>{const A=sc(a),B=sc(b);return A[0]-B[0]||A[1]-B[1]||A[2]-B[2]||String(a.ho).localeCompare(String(b.ho),'ko',{numeric:true})})}
 function lmhCell(x,bd){const PR=x.ad_pr?` data-pr="${x.ad_pr.map(v=>v??'').join(',')}" data-tr="${esc(x.kind||'')}"`:'';if(!bd.length)return '<span class="mut">후보 없음 (전부 우리 광고가 있거나 아님으로 기록됨)</span>';const nos=(x.nos||[]).join(',');
  const line=r=>{const tel=(String(r.owner_tel||'').match(/01[016789][\d\- ]{7,10}|0\d{1,2}[\- ]?\d{3,4}[\- ]?\d{4}/)||[''])[0].trim();const mk=r.manki?String(r.manki).slice(2,7).replace('-','.'):'';
-  return `<div class="lmc" style="display:grid;grid-template-columns:72px 64px 150px 84px auto;gap:6px;align-items:center;margin:2px 0"><a href="#" data-open="${r.id}"><b>${esc(hoT(r.ho))}</b></a><span class="mut">${r.owner&&!/^[-\s?]*$/.test(r.owner)?esc(r.owner.slice(0,6)):''}</span>${tel?`<a href="tel:${tel.replace(/\D/g,'')}" style="white-space:nowrap">📞 ${esc(tel)}</a>`:'<span class="mut">번호없음</span>'}<span class="mut" style="white-space:nowrap">${mk?'만기 '+mk:''}</span><span style="white-space:nowrap"><button class="b" data-lm="1" data-id="${r.id}" data-nos="${nos}"${PR}>맞음</button> <button class="b" data-lm="0" data-id="${r.id}" data-nos="${nos}">아님</button> <button class="b" data-lm="${tel?'a':'n'}" data-id="${r.id}" data-nos="${nos}" title="${tel?'7일 뒤 다시 나와요':'30일 동안 후보에서 빠져요'}">${tel?'부재':'번호모름'}</button>${(()=>{const c=(r.extra||{})['광고연락'];return c?` <span title="연락한 날 ${esc(c.at)}" style="font-size:11.5px;padding:1px 6px;border-radius:8px;background:#e6f4ea;color:#1a7f37">📞 연락 ${esc(String(c.at).slice(5).replace('-','/'))}</span>`:' '+smsMark(r)})()}</span></div>`};
+  return `<div class="lmc" style="display:grid;grid-template-columns:72px 64px 150px 84px auto;gap:6px;align-items:center;margin:2px 0"><a href="#" data-open="${r.id}"><b>${esc(hoT(r.ho))}</b></a><span class="mut">${r.owner&&!/^[-\s?]*$/.test(r.owner)?esc(r.owner.slice(0,6)):''}</span>${tel?`<a href="tel:${tel.replace(/\D/g,'')}" style="white-space:nowrap">📞 ${esc(tel)}</a>`:'<span class="mut">번호없음</span>'}<span class="mut" style="white-space:nowrap">${mk?'만기 '+mk:''}</span><span style="white-space:nowrap"><button class="b" data-lm="1" data-id="${r.id}" data-nos="${nos}"${PR}>맞음</button> <button class="b" data-lm="0" data-id="${r.id}" data-nos="${nos}">아님</button> <button class="b" data-lm="${tel?'a':'n'}" data-id="${r.id}" data-nos="${nos}" title="${tel?'7일 뒤 다시 나와요':'30일 동안 후보에서 빠져요'}">${tel?'부재':'번호모름'}</button> <span data-ct="${r.id}">${ctBadge(r)}</span></span></div>`};
  const hasT=r=>/01[016789][\d\- ]{7,10}|0\d{1,2}[\- ]?\d{3,4}[\- ]?\d{4}/.test(String(r.owner_tel||'')),wT=bd.filter(hasT),nT=bd.filter(r=>!hasT(r)),top=wT.slice(0,5),rest=wT.slice(5);return (wT.length?'':'<div class="mut" style="font-size:12px">전화할 수 있는 후보가 없어요</div>')+top.map(line).join('')+(rest.length?`<details><summary class="mut">번호 있는 후보 외 ${rest.length}곳</summary>${rest.map(line).join('')}</details>`:'')+(nT.length?`<details><summary class="mut">번호 모름 ${nT.length}곳 — 전화할 수 없는 호실 (번호모름을 누르면 30일 동안 빠져요)</summary>${nT.map(line).join('')}</details>`:'')}
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-lm]');if(!b)return;e.preventDefault();e.stopPropagation();const id=+b.dataset.id,nos=b.dataset.nos.split(','),v=b.dataset.lm;b.disabled=true;
  try{if(v==='a'||v==='n'){const l=ROWS.find(r=>r.id===id),ex={...(l.extra||{})},ab={...(ex['광고부재']||{})};const t=kday(Date.now()+(v==='n'?23*864e5:0));for(const k of Object.keys(ab))if(Date.parse(ab[k])<Date.now()-30*864e5)delete ab[k];ab[nos[0]]=t;ex['광고부재']=ab;await api('/api/listings',{method:'POST',body:JSON.stringify({id,category:l.category,extra:ex})});l.extra=ex;toast(v==='n'?'번호 모름으로 기록 — 이 호실은 30일 뒤 다시 나와요':'부재로 기록 — 이 호실은 7일 뒤 다시 나와요')}else{await adMark(id,nos,v);if(v==='1'&&b.dataset.pr)await adPriceApply(id,b.dataset.pr,b.dataset.tr)}$('#t-mg').hidden?renderCall():renderMg()}catch(err){b.disabled=false;alert('저장 실패: '+err.message)}},true);
@@ -3218,31 +3219,44 @@ async function renderSise(){
  $('#sise').innerHTML=rows.length?`<table><thead><tr><th>단지</th><th class="n">전용㎡(평)</th><th class="n">매매</th><th class="n">전세</th><th class="n">월세 보증/월</th></tr></thead><tbody>${rows.map(g=>`<tr style="cursor:default"><td>${esc(g.dj)}</td><td class="n">${g.a}㎡ (${(g.a/3.3058).toFixed(1)}평)</td>${cell(g.t.매매,'매매')}${cell(g.t.전세,'전세')}${cell(g.t.월세,'월세')}</tr>`).join('')}</tbody></table>`:'<div class="empty">최근 6개월 신고가 없어요</div>'}
 let MKCAT=new Set(),MKSORT={k:'manki',d:1};
 // ---- 12/19 광고·만기 통합: 전화 목록·네이버 광고대조·만기알림을 한 표로 (기존 세 탭은 그대로) ----
-let MGF='all',MGCAT='',MGDEAL='',MGDJ='',MGHIDE=false;const MGOPEN=new Set(['s1']),MGC=new WeakMap();
+let MGF='all',MGHIDE=false,MGFAKE=false;
+// 12/19 문자·연락은 같은 모양, 답을 받았거나 직접 통화한 곳은 '답O' (기록의 '답장·매물 받음·안 내놓음' 또는 직접 누른 것)
+function ctBadge(r){const e=r.extra||{},c=e['광고연락'],sm=String(r.log_sms||'').slice(0,10),pill=(t,d,bg,fg)=>`<span title="${t} ${esc(d)}" style="font-size:11.5px;padding:1px 6px;border-radius:8px;background:${bg};color:${fg};white-space:nowrap;margin-right:3px">${t==='답O'?'답O':'✓ '+t} ${esc(String(d).slice(5,10).replace('-','/'))}</span>`;
+ let h='';const s6=sm&&Date.now()-new Date(sm)<=183*864e5?sm:'';if(c&&c.c!=='문자'&&!(s6>c.at))h+=pill('연락',c.at,'#e6f4ea','#1a7f37');else if(s6||c)h+=pill('문자',s6||c.at,'#e6f4ea','#1a7f37');
+ const a=mgAns(r);if(a)h+=pill('답O',a,'#e3edfb','#1a56b0');return h}
+function mgAns(r){const m=(r.extra||{})['광고답'];if(m)return m;const l=callLast(r);if(!l||!['답장','매물 받음','안 내놓음'].includes(l.res)||Date.now()-l.d>183*864e5)return'';return l.d.getFullYear()+'-'+String(l.d.getMonth()+1).padStart(2,'0')+'-'+String(l.d.getDate()).padStart(2,'0')}
+const ansBtn=r=>`<button type="button" class="b" data-mgans="${r.id}" style="font-size:12px;padding:2px 8px" title="답장을 받았거나 직접 통화한 곳">${(r.extra||{})['광고답']?'↩ 답O 취소':'답O'}</button>`;
+async function mgAnsToggle(b){const id=+b.dataset.mgans,l=ROWS.find(x=>x.id===id),ex={...(l.extra||{})};if(ex['광고답'])delete ex['광고답'];else ex['광고답']=rcToday();const ext=Object.keys(ex).length?ex:null;b.disabled=true;try{await api('/api/listings',{method:'POST',body:JSON.stringify({id,category:l.category,extra:ext})});l.extra=ext;document.querySelectorAll(`[data-ct="${id}"]`).forEach(x=>x.innerHTML=ctBadge(l));document.querySelectorAll(`[data-mgans="${id}"]`).forEach(x=>x.textContent=(l.extra||{})['광고답']?'↩ 답O 취소':'답O')}catch(e){alert('저장 실패: '+e.message)}b.disabled=false}
+// 필터 칸은 매물장 것을 그대로 옮겨 와서 씀 (선택한 조건도 매물장과 같이 유지)
+function mgBar(on){const box=$('#mg-filters'),L=$('#t-list');if(on===(box.childElementCount>0))return false;if(on){const end=$('#f-avail').closest('.bar'),mv=[];for(const c of L.children){if(c===end)break;if(c.id!=='take')mv.push(c)}box.append(...mv)}else $('#f-avail').closest('.bar').before(...box.children);return true}
+function mgAllowed(){const k=F.kind,s=$('#f-skel'),was=s.checked;F.kind=new Set();s.checked=false;try{return new Set(filtered().map(r=>r.id))}finally{F.kind=k;s.checked=was}}
+{const o=renderList;renderList=function(){const v=o.apply(this,arguments);if($('#t-mg').hidden)mgBar(false);else setTimeout(renderMg);return v}}
+document.addEventListener('click',e=>{const b=e.target.closest('#tabs button[data-t]');if(b&&b.dataset.t!=='mg')mgBar(false);const a=e.target.closest('[data-mgans]');if(a){e.preventDefault();e.stopPropagation();mgAnsToggle(a)}},true);const MGOPEN=new Set(['s1']),MGC=new WeakMap();
 function mgData(){const due=new Map();for(const it of callItems())if(it.tag==='만기'||it.tag==='만기지남')due.set(it.r.id,it.dd);
  const byId=new Map(ROWS.map(r=>[r.id,r])),ad=new Map(),direct=new Set(),G=new Map();let noc=0;const etc={};
  const put=(id,tag,x)=>{const r=byId.get(id);if(!r||(r.extra||{})['전화제외'])return;if(!ad.has(id))ad.set(id,[]);ad.get(id).push({tag,x})};
  for(const x of (RECON?.rows||[])){if(rcDone(x))continue;
   if(x.cat==='광고누락'||x.cat==='가격다름'){if(x.id){put(x.id,x.cat,x);direct.add(x.id)}}
-  else if(x.cat==='타사광고(집주인O)'||x.cat==='허위의심(집주인X)'){const tag=x.cat.startsWith('타사')?'타사광고':'허위의심';for(const id of x.cand_ids||[])put(id,tag,x);
+  else if(x.cat==='타사광고(집주인O)'||(x.cat==='허위의심(집주인X)'&&MGFAKE)){const tag=x.cat.startsWith('타사')?'타사광고':'허위의심';for(const id of x.cand_ids||[])put(id,tag,x);
    let ids=(x.cand_ids||[]).length?x.cand_ids:MGC.get(x);if(!ids){ids=(x.band_ids||[]).length?lmhCands(x).map(r=>r.id):[];MGC.set(x,ids)}const c=ids.map(i=>byId.get(i)).filter(Boolean);if(!c.length){noc++;continue}
    const k=[x.category||'오피스텔',x.danji,x.dong,x.ad_floor,x.typ,x.kind].join('|');if(!G.has(k))G.set(k,{k,category:x.category||'오피스텔',danji:x.danji,dong:x.dong,floor:x.ad_floor,typ:x.typ,kind:x.kind,ads:[],c:new Map()});
    const g=G.get(k);g.ads.push({x,tag});for(const r of c)g.c.set(r.id,r)}
-  else if(x.cat!=='일치')etc[x.cat]=(etc[x.cat]||0)+1}
+  else if(x.cat!=='일치'&&x.cat!=='허위의심(집주인X)')etc[x.cat]=(etc[x.cat]||0)+1}
  const unit=id=>({r:byId.get(id),ad:ad.get(id)||[],d:due.has(id)?due.get(id):null});
  const both=[...due.keys()].filter(id=>ad.has(id)).map(unit),mk=[...due.keys()].filter(id=>!ad.has(id)).map(unit),adu=[...direct].filter(id=>!due.has(id)&&ad.has(id)).map(unit);
  return {both,mk,adu,grp:[...G.values()],noc,etc}}
 const mgPrice=s=>{const [a,b]=String(s||'').split('/'),m=a.match(/(?:(\d+)억)?\s*([\d,]*)/);return (+(m&&m[1]||0))*10000+(+String(m&&m[2]||'').replace(/,/g,''))+(+String(b||'').replace(/[^\d]/g,''))/1e5};
 const mgRange=ads=>{const p=ads.flatMap(a=>String(a.x.ad_price||'').split('~').map(s=>s.trim())).filter(Boolean).sort((a,b)=>mgPrice(a)-mgPrice(b));return !p.length?'':p[0]===p[p.length-1]?p[0]:p[0]+' ~ '+p[p.length-1]};
 async function renderMg(){const el=$('#mg');if(!RECON){if(!el.firstChild)el.innerHTML='<p class="mut">불러오는 중…</p>';try{RECON=await api('/api/recon')}catch(e){el.innerHTML='<p class="mut">광고 자료를 불러오지 못했어요 — 새로고침해 주세요</p>';return}}
- ROWS.forEach(derive);const D=mgData();
- const okU=u=>{const r=u.r;return (!MGCAT||(r.category||'오피스텔')===MGCAT)&&(!MGDJ||r.danji===MGDJ)&&(!MGDEAL||kinds(r.deal).includes(MGDEAL)||u.ad.some(a=>a.x.kind===MGDEAL))&&(!MGHIDE||!(r.extra||{})['광고연락'])};
- const okG=g=>(!MGCAT||g.category===MGCAT)&&(!MGDJ||g.danji===MGDJ)&&(!MGDEAL||g.kind===MGDEAL);
+ if(mgBar(true))renderList();
+ ROWS.forEach(derive);const D=mgData(),allow=mgAllowed();
+ const okU=u=>{const r=u.r;return allow.has(r.id)&&(!F.kind.size||kinds(r.deal).some(k=>F.kind.has(k))||u.ad.some(a=>F.kind.has(a.x.kind)))&&(!MGHIDE||!(r.extra||{})['광고연락'])};
+ const okG=g=>{if((CAT!=='전체'&&g.category!==CAT)||(F.danji.size&&!F.danji.has(g.danji))||(F.kind.size&&!F.kind.has(g.kind)))return false;for(const id of g.c.keys())if(!allow.has(id))g.c.delete(id);return g.c.size>0};
  const both=D.both.filter(okU).sort((a,b)=>a.d-b.d),mk=D.mk.filter(okU),adu=D.adu.filter(okU),grp=D.grp.filter(okG);
  const tags=u=>[...new Set(u.ad.map(a=>a.tag))].map(t=>`<span class="tag t-${t}">${t}</span>`).join(' ')||'<span class="mut">-</span>';
  const price=u=>{const a=u.ad.find(a=>a.x.id===u.r.id)||u.ad[0];if(!a)return '<span class="mut">-</span>';const x=a.x;return `${esc(x.kind||'')} ${x.ledger_price?esc(x.ledger_price):'<span class="mut">장부없음</span>'} → ${x.ad_price?esc(x.ad_price):'<span class="mut">내 광고 없음</span>'}${u.ad.length>1?` <span class="mut">외 ${u.ad.length-1}</span>`:''}`};
  const due=u=>u.d==null?`<span class="mut">${esc(String(u.r.manki||'').slice(2,10).replace(/-/g,'.')||'-')}</span>`:`<b style="color:${u.d<0?'#c0392b':u.d<=30?'#c0610a':'inherit'}">${u.d<0?'지남 '+(-u.d)+'일':'D-'+u.d}</b> <span class="mut">${esc(String(u.r.manki||'').slice(2,10).replace(/-/g,'.'))}</span>`;
- const uRow=u=>{const r=u.r,c=(r.extra||{})['광고연락'],tel=(String(r.owner_tel||'').match(/0\d{1,2}[\d\- ]{7,10}\d/)||[''])[0];return `<tr data-mgid="${r.id}" style="cursor:pointer"><td><b>${esc([r.danji,dongT(r.dong),hoT(r.ho)].filter(Boolean).join(' ')||r.title||'매물')}</b></td><td>${tags(u)}${c?` <span style="font-size:11.5px;padding:1px 6px;border-radius:8px;background:#e6f4ea;color:#1a7f37;white-space:nowrap">📞 연락 ${esc(String(c.at).slice(5).replace('-','/'))}</span>`:' '+smsMark(r)}</td><td>${price(u)}</td><td style="white-space:nowrap">${due(u)}</td><td>${esc(r.owner||'')}${tel?`<br><a href="tel:${tel.replace(/\D/g,'')}" style="white-space:nowrap">${esc(tel)}</a>`:''}</td><td style="white-space:nowrap"><button type="button" class="b" data-mgct="${r.id}" style="font-size:12px;padding:2px 8px">${c?'↩ 연락취소':'📞 연락함'}</button></td></tr>`};
+ const uRow=u=>{const r=u.r,c=(r.extra||{})['광고연락'],tel=(String(r.owner_tel||'').match(/0\d{1,2}[\d\- ]{7,10}\d/)||[''])[0];return `<tr data-mgid="${r.id}" style="cursor:pointer"><td><b>${esc([r.danji,dongT(r.dong),hoT(r.ho)].filter(Boolean).join(' ')||r.title||'매물')}</b></td><td>${tags(u)}<span data-ct="${r.id}">${ctBadge(r)}</span></td><td>${price(u)}</td><td style="white-space:nowrap">${due(u)}</td><td>${esc(r.owner||'')}${tel?`<br><a href="tel:${tel.replace(/\D/g,'')}" style="white-space:nowrap">${esc(tel)}</a>`:''}</td><td style="white-space:nowrap"><button type="button" class="b" data-mgct="${r.id}" style="font-size:12px;padding:2px 8px">${c?'↩ 연락취소':'📞 연락함'}</button> ${ansBtn(r)}</td></tr>`};
  const gRow=g=>{const open=MGOPEN.has(g.k),c=[...g.c.values()].sort((a,b)=>String(a.manki||'9999').localeCompare(String(b.manki||'9999'))),tg=[...new Set(g.ads.map(a=>a.tag))];
   const head=`<tr data-mgg="${esc(g.k)}" style="cursor:pointer"><td><b>${esc([g.danji,dongT(g.dong)].filter(Boolean).join(' '))}</b> <span class="mut">${esc(String(g.floor||'').replace(/층?$/,''))}층 ${esc(g.typ||'')}</span></td><td>${tg.map(t=>`<span class="tag t-${t}">${t}</span>`).join(' ')}</td><td>${esc(g.kind||'')} ${esc(mgRange(g.ads))} <span class="mut">· 광고 ${g.ads.length}건</span></td><td class="mut">-</td><td class="mut">${esc(g.category)}</td><td style="white-space:nowrap"><button type="button" class="b${open?' p':''}" style="font-size:12px;padding:2px 8px">후보 ${c.length}곳 ${open?'▾':'▸'}</button></td></tr>`;
   if(!open)return head;const nos=[...new Set(g.ads.flatMap(a=>a.x.nos||[]).map(String))];
@@ -3254,15 +3268,13 @@ async function renderMg(){const el=$('#mg');if(!RECON){if(!el.firstChild)el.inne
   return [...m.entries()].sort((a,b)=>(b[1].u.length+b[1].g.length)-(a[1].u.length+a[1].g.length)).map(([k,v])=>{const key=s+'|'+k,open=MGOPEN.has(key);return `<tr class="rc-sub" data-mgs="${esc(key)}" style="cursor:pointer"><td colspan="6" style="padding-left:22px"><span>${open?'▼':'▶'}</span> <b>${esc(k)}</b> <span class="mut">· ${v.u.length+v.g.length}건</span></td></tr>`+(open?v.u.sort((a,b)=>(a.d??999)-(b.d??999)||String(a.r.ho).localeCompare(String(b.r.ho),'ko',{numeric:true})).map(uRow).join('')+v.g.sort((a,b)=>b.ads.length-a.ads.length).map(gRow).join(''):'')}).join('')};
  const nB=both.length,nA=adu.length+grp.length,nM=mk.length;
  const chip=(f,t)=>`<span class="chip ${MGF===f?'on':''}" data-mgf="${f}" style="cursor:pointer">${t}</span>`;
- const sel=(id,cur,opts,all)=>`<select id="${id}" style="width:auto"><option value="">${all}</option>${opts.map(o=>`<option ${o===cur?'selected':''}>${esc(o)}</option>`).join('')}</select>`;
- const djs=[...new Set(D.both.concat(D.mk,D.adu).map(u=>u.r.danji).concat(D.grp.map(g=>g.danji)).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'ko'));
  const show=f=>MGF==='all'||MGF===f;let body='';
  if(show('both'))body+=sec('s1','① 광고+만기 겹침',nB+'곳','먼저 전화')+(MGOPEN.has('s1')?both.map(uRow).join(''):'');
  if(show('ad'))body+=sec('s2','② 광고만',nA+'건','타사광고·허위의심·광고누락·가격다름')+(MGOPEN.has('s2')?byDj('s2',adu,grp):'');
  if(show('mk'))body+=sec('s3','③ 만기만',nM+'곳','만기 임박·지남')+(MGOPEN.has('s3')?byDj('s3',mk,[]):'');
  const etc=Object.entries(D.etc).map(([k,v])=>k+' '+v).concat(D.noc?['후보 없는 타사·허위 광고 '+D.noc]:[]).join(' · ');
  el.innerHTML=`<div class="chips" style="margin:2px 0 8px">${chip('all','전체 '+(nB+nA+nM))}${chip('both','광고+만기 겹침 '+nB)}${chip('ad','광고만 '+nA)}${chip('mk','만기만 '+nM)}</div>
- <div class="bar" style="margin:0 0 8px">${sel('mg-cat',MGCAT,CATS,'분류 전체')}${sel('mg-deal',MGDEAL,['매매','전세','월세'],'거래 전체')}${sel('mg-dj',MGDJ,djs,'단지 전체')}<label style="font-size:12.5px;cursor:pointer"><input type="checkbox" id="mg-hide" ${MGHIDE?'checked':''}> 연락함 숨기기</label></div>
+ <div class="bar" style="margin:0 0 8px"><label style="font-size:12.5px;cursor:pointer"><input type="checkbox" id="mg-hide" ${MGHIDE?'checked':''}> 연락함 숨기기</label><label style="font-size:12.5px;cursor:pointer;margin-left:10px"><input type="checkbox" id="mg-fake" ${MGFAKE?'checked':''}> 허위의심 보기</label></div>
  <table style="width:100%"><thead><tr><th>단지·호실</th><th>광고 상태</th><th>가격 (장부 → 광고)</th><th>만기</th><th>임대인</th><th></th></tr></thead><tbody>${body}</tbody></table>
  ${etc?`<div class="mut" style="margin-top:10px">전화 대상이 아닌 광고 정리: ${esc(etc)} <button type="button" class="b" id="mg-recon">광고대조에서 보기</button></div>`:''}`;
  el.querySelectorAll('[data-mgf]').forEach(b=>b.onclick=()=>{MGF=b.dataset.mgf;if(MGF!=='all')MGOPEN.add({both:'s1',ad:'s2',mk:'s3'}[MGF]);renderMg()});
@@ -3273,7 +3285,8 @@ async function renderMg(){const el=$('#mg');if(!RECON){if(!el.firstChild)el.inne
  // 광고가 여러 건인 묶음: [맞음]은 고른 광고 번호에만 연결
  el.querySelectorAll('tr.mg-det').forEach(tr=>{const g=grp.find(x=>x.k===tr.dataset.k);const set=i=>{const x=g.ads[i].x;tr.querySelectorAll('[data-lm="1"]').forEach(b=>{b.dataset.nos=(x.nos||[]).join(',');if(x.ad_pr){b.dataset.pr=x.ad_pr.map(v=>v??'').join(',');b.dataset.tr=x.kind||''}else delete b.dataset.pr})};set(0);
   tr.querySelectorAll('[data-mgad]').forEach(c=>c.onchange=()=>set(+c.dataset.mgad));tr.querySelectorAll('[data-open]').forEach(a=>a.onclick=e=>{e.preventDefault();openDrawer(+a.dataset.open)})});
- $('#mg-cat').onchange=e=>{MGCAT=e.target.value;renderMg()};$('#mg-deal').onchange=e=>{MGDEAL=e.target.value;renderMg()};$('#mg-dj').onchange=e=>{MGDJ=e.target.value;renderMg()};$('#mg-hide').onchange=e=>{MGHIDE=e.target.checked;renderMg()};
+ el.querySelectorAll('tr.mg-det .lmc').forEach(d=>{const id=+d.querySelector('[data-open]').dataset.open,r=ROWS.find(x=>x.id===id);if(r)d.lastElementChild.insertAdjacentHTML('beforeend',' '+ansBtn(r))});
+ $('#mg-hide').onchange=e=>{MGHIDE=e.target.checked;renderMg()};$('#mg-fake').onchange=e=>{MGFAKE=e.target.checked;renderMg()};
  {const b=$('#mg-recon');if(b)b.onclick=()=>document.querySelector('#tabs button[data-t="recon"]').click()}}
 function renderManki(){ROWS.forEach(derive);const b=r=>{if(r.category==='휴지통')return null;const d=mkd(r.manki,r);if(d==null)return null;if(d<0){if(['만기 퇴실','중도퇴실 완료'].includes((r.extra||{})['중도퇴실']))return null;return d>=-180?'만기지남':null}if(d<=mkLead(r))return'연락할 때';if(d<=92)return'3개월내';if(d<=184)return'6개월내';return null};
  const MC=['오피스텔','아파트','상가','오피스','주택·빌딩·토지'];const cc={};ROWS.forEach(r=>{if(b(r)){const c=r.category||'오피스텔';cc[c]=(cc[c]||0)+1}});
