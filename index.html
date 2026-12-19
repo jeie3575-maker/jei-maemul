@@ -967,7 +967,7 @@ async function api(u, o = {}) {
   }
 }
 </script>
-<style>#tabs button[data-t=io],#tg{display:none}</style><meta name="jei-build" content="1797650405"></head><body>
+<style>#tabs button[data-t=io],#tg{display:none}</style><meta name="jei-build" content="1797650703"></head><body>
 <style>
 /* 11/27 디자인 5번(주황) — 아래는 주간모드, 야간모드는 맨 끝 theme 스크립트가 이 색들을 어둡게 바꿔 줌 */
 :root{--navy:#231916;--gold:#E4742C;--gold2:#B4541A;--acc:#B4541A;--bg:#f8f5f3;--line:#e9e0da}
@@ -4536,6 +4536,7 @@ async function add(id,quiet,ta){const r=L(id);if(!r)return false;await load();if
  const by=await me(),q0={listing_id:id,method:ta?'전자홍보':(xp?xp.method:auto(r)),feature:w.feature,descr:w.descr,...(epiR(r)?{seller_nm:EPI_NM,name_ok:true}:{})},mi=missing(txt(q0),q0.method).filter(x=>x!=='층 노출 선택'),d0=txt(q0),conf={};
  // 이름·번호는 있는데 확인 체크만 빠진 경우: 여기서 바로 확인받고 올림
  // 12/17 타호실: 임대인 소유 확인(이름·번호 확인됨)이면 확인창 없이 바로 올림. 추정값만 있으면 미리 채워 확인, 공란이면 입력
+ if(ta&&ROWS.some(x=>x.category!=='휴지통'&&x.danji===r.danji&&String(x.dong||'')===td&&String(x.ho||'')===th&&(x.extra||{})['광고번호'])){toastS('이 호실은 뱅크에 광고 중이에요 (광고번호 있음)');return false}
  const adU=ta?ROWS.find(x=>x.id!==r.id&&x.category!=='휴지통'&&x.category===r.category&&x.danji===r.danji&&String(x.dong||'')===td&&String(x.ho||'')===th):null;
  if(ta&&!epiR(r)){// 12/17 타호실: 의뢰인=광고에 쓰는 호실(타호실)의 소유자. 실제 매물 호실 임대인이면 안 됨
   let n1=adU?(ownerOne(adU.owner)||nameGuess(adU)):'',g1=adU?telGuess(adU.owner_tel):{tel:'',co:''},t1=g1.tel,c1=g1.co;
@@ -4904,7 +4905,7 @@ function taPick(id){const o=L(id);if(!o)return;let d=document.getElementById('aq
  if(!d){d=document.createElement('dialog');d.id='aq-tad';document.body.appendChild(d)}
  const py=+o.pyeong||0,same=r=>String(r.dong||'')===String(o.dong||'')&&String(r.ho||'')===String(o.ho||'');
  // 12/19 올리기 목록·등록 완료 호실(타호실·본 매물 모두)과, 같은 호실의 다른 줄이 '가능'인 호실은 뺌
- const uk=r=>[r.danji,r.dong||'',r.ho||''].join('|'),used=new Set([...Q.filter(q=>L(q.listing_id)).map(q=>taKey(L(q.listing_id),q)),...ROWS.filter(r=>r.category!=='휴지통'&&isAvail(r.title)).map(uk)]),seen=new Set();
+ const uk=r=>[r.danji,r.dong||'',r.ho||''].join('|'),used=new Set([...Q.filter(q=>L(q.listing_id)).map(q=>taKey(L(q.listing_id),q)),...ROWS.filter(r=>r.category!=='휴지통'&&(isAvail(r.title)||(r.extra||{})['광고번호'])).map(uk)]),seen=new Set();
  const list=ROWS.filter(r=>{const k=uk(r);if(r.id===o.id||r.category==='휴지통'||r.danji!==o.danji||!r.ho||isAvail(r.title)||same(r)||used.has(k)||seen.has(k))return false;seen.add(k);return true}).map(r=>({r,gap:Math.abs((+r.pyeong||0)-py),t:r.typ===o.typ?0:1})).sort((a,b)=>a.gap-b.gap||a.t-b.t||(flOf(a.r)??0)-(flOf(b.r)??0)).slice(0,30);
  d.innerHTML=`<div style="font-weight:700;margin-bottom:6px">타호실광고 · 원본 ${E(unitName(o))}${E(sizeTxt(o)?' ('+sizeTxt(o)+')':'')}</div>
  <div class="mut" style="font-size:12.5px;margin-bottom:8px">같은 단지에서 '가능'이 아니고 아직 광고하지 않은 호실이에요(평수 비슷한 순). 의뢰인은 고른 호실의 소유자예요 — 오른쪽 소유자를 확인하세요.</div>
