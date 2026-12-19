@@ -971,7 +971,7 @@ async function api(u, o = {}) {
   }
 }
 </script>
-<style>#tabs button[data-t=io],#tg{display:none}</style><meta name="jei-build" content="1797672879"></head><body>
+<style>#tabs button[data-t=io],#tg{display:none}</style><meta name="jei-build" content="1797673399"></head><body>
 <style>
 /* 11/27 디자인 5번(주황) — 아래는 주간모드, 야간모드는 맨 끝 theme 스크립트가 이 색들을 어둡게 바꿔 줌 */
 :root{--navy:#231916;--gold:#E4742C;--gold2:#B4541A;--acc:#B4541A;--bg:#f8f5f3;--line:#e9e0da}
@@ -1022,7 +1022,7 @@ main input:not([type=checkbox]):not([type=radio]),main select,main textarea{max-
 
 }</style>
 <header><b id="home-t" style="cursor:pointer" title="메인(매물장)으로">제이부동산 매물장</b><input id="pl-top" placeholder="이름·전화·단지·메모 통합조회" title="이름·전화번호·단지·메모 등 아무거나 + Enter: 매물장·손님상담일지·문자·협력업체 전체 검색"><nav id="tabs">
-<button data-t="sise">시세</button><button data-t="today" class="on">오늘</button><button data-t="list">매물장</button><button data-t="call">전화 목록</button><button data-t="mg">광고·만기 통합</button><button data-t="cs">손님상담일지</button><button data-t="fee">수수료</button><button data-t="adq">광고</button><button data-t="cal">달력</button><button data-t="work">내 근무</button><button data-t="brief">정책·뉴스</button><button data-t="blog" hidden>블로그·방문</button><button data-t="recon">네이버 광고 대조</button><button data-t="manki">만기 알림</button><button data-t="io">백업</button></nav>
+<button data-t="sise">시세</button><button data-t="today" class="on">오늘</button><button data-t="list">매물장</button><button data-t="call">전화 목록</button><button data-t="mg">매물작업장</button><button data-t="cs">손님상담일지</button><button data-t="fee">수수료</button><button data-t="adq">광고</button><button data-t="cal">달력</button><button data-t="work">내 근무</button><button data-t="brief">정책·뉴스</button><button data-t="blog" hidden>블로그·방문</button><button data-t="recon">네이버 광고 대조</button><button data-t="manki">만기 알림</button><button data-t="io">백업</button></nav>
 <span class="sp"></span><small id="info"></small><button class="fsb" id="fs-" title="글씨 작게">가−</button><button class="fsb" id="fs0" title="글씨 크기 원래대로">원본보기</button><button class="fsb" id="fs+" title="글씨 크게">가+</button><button id="refresh" title="최신 내용 다시 불러오기">새로고침</button><button type="button" id="theme-b" title="주간·야간 화면 바꾸기"></button><span id="who-b" hidden></span></header>
 <main>
 <section id="t-today"></section>
@@ -2135,7 +2135,7 @@ async function memOpen(){
 // ---- 11/17 상단 메뉴 묶음: 매물장 · 상담일지 · 매물관리▾ · 정보실▾ ----
 (function(){const nav=document.getElementById('tabs');if(!nav)return;
  const B=t=>nav.querySelector(`button[data-t="${t}"]`),cloud=!!window.SB_URL;
- const G=[{n:'매물관리',items:[['@box','문자함'],['@vd','협력업체'],['mg','광고·만기 통합']]},{n:'정보실',items:[['brief','정책·뉴스'],['@ref','업무 참고자료실'],['sise','시세'],['io','백업']]},{n:'설정',items:[['@man','매물장 사용설명서'],['@rc','광고 대조 확인 설정'],['@sms','문자 문구 관리'],['@qr','홈페이지 QR'],['@home','폰 홈 화면에 추가']]}];
+ const G=[{n:'매물관리',items:[['@box','문자함'],['@vd','협력업체'],['mg','매물작업장']]},{n:'정보실',items:[['brief','정책·뉴스'],['@ref','업무 참고자료실'],['sise','시세'],['io','백업']]},{n:'설정',items:[['@man','매물장 사용설명서'],['@rc','광고 대조 확인 설정'],['@sms','문자 문구 관리'],['@qr','홈페이지 QR'],['@home','폰 홈 화면에 추가']]}];
  const OLD=[['call','전화 목록'],['recon','네이버 광고 대조'],['manki','만기 알림']];// 12/19 옛 화면: 설정 안에 접어 둠(2027-06 사용 여부 보고 삭제 결정)
  const HID=[['@dir','라인별 방향표']];// 숨긴 메뉴: 실장(내 컴퓨터·내 계정)에게만 설정에 보임
  const grp=new Set();[...G,{items:OLD}].forEach(g=>g.items.forEach(([t])=>{if(!t.startsWith('@')){grp.add(t);const b=B(t);if(b)b.dataset.g='1'}}));
