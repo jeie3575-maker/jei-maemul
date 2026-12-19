@@ -969,7 +969,7 @@ async function api(u, o = {}) {
   }
 }
 </script>
-<style>#tabs button[data-t=io],#tg{display:none}</style><meta name="jei-build" content="1797651397"></head><body>
+<style>#tabs button[data-t=io],#tg{display:none}</style><meta name="jei-build" content="1797657887"></head><body>
 <style>
 /* 11/27 디자인 5번(주황) — 아래는 주간모드, 야간모드는 맨 끝 theme 스크립트가 이 색들을 어둡게 바꿔 줌 */
 :root{--navy:#231916;--gold:#E4742C;--gold2:#B4541A;--acc:#B4541A;--bg:#f8f5f3;--line:#e9e0da}
@@ -1087,7 +1087,7 @@ html body #drawer .hd #d-close{border:0;background:none;color:inherit;font-size:
 #drawer .d-links button.del{margin-left:auto;color:#c93636}
 #drawer .d-links:not(:has(button:not([hidden]))){display:none}
 </style>
-<div id="drawer"><div class="hd"><b id="d-title"></b><span id="d-sum" class="mut" style="flex:1;min-width:0;font-size:12px;text-align:left;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"></span><button class="b" id="d-save">저장</button><button class="b" id="d-close" title="닫기(자동 저장)" aria-label="닫기(자동 저장)">✕</button><div class="d-links"><button type="button" class="lk" id="d-cp" title="손님 페이지에 넣을 매물로 담아 둡니다">손님 담기</button><button type="button" class="lk" id="d-promo" title="노션 단지 소개 양식으로 홍보글(블로그·네이버·카톡) 자동 작성">홍보글</button><button type="button" class="lk" id="d-mk" title="이 매물 임차인·임대인에게 문자 (만기 안내 기본 문구, 내용은 고쳐서 보낼 수 있어요)">문자</button><button type="button" class="lk" id="d-adq" hidden title="광고 올리기 (작성 대기로 보냄)">광고 올리기</button><button type="button" class="lk" id="d-adq2" hidden title="원본과 다른 호실로 광고 (실제 의뢰·거래 가능한 호실만)">타호실광고</button><span></span><button type="button" class="lk" id="d-bld" title="건축물대장 · 전유·공용면적 · 확인·설명서 초안">📚 공부</button><button type="button" class="lk" id="d-own" title="소유자·소유권이전 확인 (정부24 무료)">소유자</button><span></span><button type="button" class="lk" id="d-copy" title="복사해서 새로 작성">복사</button><button type="button" class="lk del" id="d-del" title="휴지통으로 옮기기">삭제</button></div></div><div class="bd" id="d-body"></div></div>
+<div id="drawer"><div class="hd"><b id="d-title"></b><span id="d-sms" style="flex:none;margin-right:8px;font-size:13px"></span><span id="d-sum" class="mut" style="flex:1;min-width:0;font-size:12px;text-align:left;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"></span><button class="b" id="d-save">저장</button><button class="b" id="d-close" title="닫기(자동 저장)" aria-label="닫기(자동 저장)">✕</button><div class="d-links"><button type="button" class="lk" id="d-cp" title="손님 페이지에 넣을 매물로 담아 둡니다">손님 담기</button><button type="button" class="lk" id="d-promo" title="노션 단지 소개 양식으로 홍보글(블로그·네이버·카톡) 자동 작성">홍보글</button><button type="button" class="lk" id="d-mk" title="이 매물 임차인·임대인에게 문자 (만기 안내 기본 문구, 내용은 고쳐서 보낼 수 있어요)">문자</button><button type="button" class="lk" id="d-adq" hidden title="광고 올리기 (작성 대기로 보냄)">광고 올리기</button><button type="button" class="lk" id="d-adq2" hidden title="원본과 다른 호실로 광고 (실제 의뢰·거래 가능한 호실만)">타호실광고</button><span></span><button type="button" class="lk" id="d-bld" title="건축물대장 · 전유·공용면적 · 확인·설명서 초안">📚 공부</button><button type="button" class="lk" id="d-own" title="소유자·소유권이전 확인 (정부24 무료)">소유자</button><span></span><button type="button" class="lk" id="d-copy" title="복사해서 새로 작성">복사</button><button type="button" class="lk del" id="d-del" title="휴지통으로 옮기기">삭제</button></div></div><div class="bd" id="d-body"></div></div>
 <div id="toast"></div>
 <div id="gate" style="position:fixed;inset:0;background:#f6f7f9;z-index:50;display:flex;align-items:center;justify-content:center">
  <div class="box" style="text-align:center"><h3>🏡 제이부동산 매물장</h3><p id="gate-msg" class="mut">접속 확인 중…</p></div></div>
@@ -2580,7 +2580,7 @@ const coHtml=v=>{const L=telList(v);return L.some(x=>x.co)?'통신사 '+L.map(x=
 document.addEventListener('input',e=>{const t=e.target;if(t.dataset&&t.dataset.k==='owner_tel'){const c=t.closest('label')?.querySelector('.telco');if(c)c.innerHTML=coHtml(t.value)}});
 const WIDE={owner_tel:'w3',tenant_tel:'w3',ad_type:'w2',memo:'w4',owner_units:'w2',deal:'w2',ad:'w4',usage:'w2',status:'w2',direction:'w2',title:'w2',coagent:'w2'};
 async function openDrawer(id,tpl){if(FORM0!==null&&$('#drawer').classList.contains('on')&&JSON.stringify(collectForm())!==FORM0){try{await saveForm(false)}catch(e){}}CUR=id?{...ROWS.find(r=>r.id===id)}:(tpl?{...tpl}:{danji:'',deal:'',category:CAT});
- $('#d-sum').textContent=id?dSummary(CUR):'';$('#d-title').textContent=id?unitName(CUR):(tpl?'새 매물 (복사본 — 호수 등을 고치고 저장하세요)':'새 매물');$('#d-del').hidden=!id;$('#d-copy').hidden=!id;$('#d-cp').hidden=!id;$('#d-promo').hidden=!id;$('#d-mk').hidden=!id;$('#d-bld').hidden=!id;$('#d-own').hidden=!id;cpBtn();
+ $('#d-sum').textContent=id?dSummary(CUR):'';$('#d-title').textContent=id?unitName(CUR):(tpl?'새 매물 (복사본 — 호수 등을 고치고 저장하세요)':'새 매물');$('#d-del').hidden=!id;dSms();$('#d-copy').hidden=!id;$('#d-cp').hidden=!id;$('#d-promo').hidden=!id;$('#d-mk').hidden=!id;$('#d-bld').hidden=!id;$('#d-own').hidden=!id;cpBtn();
  const fm=Object.fromEntries(META.fields.map(f=>[f[0],f]));const cat=CUR.category||(CAT==='전체'?'오피스텔':CAT);
  derive(CUR);const avNow=CUR._avail&&CUR._avail!=='표시없음'?CUR._avail:'';const E=CUR.extra||{};
  const hide=k=>k==='usage'&&['아파트','상가','오피스'].includes(cat);  // 용도는 아파트·상가·오피스에선 안 씀(값은 보존)
@@ -2719,7 +2719,8 @@ document.addEventListener('click',async e=>{const b=e.target.closest?.('.hist-un
   const d={id};todo.forEach(k=>d[k]=obj(D[k][0]));await api('/api/listings',{method:'POST',body:JSON.stringify(d)});
   ROWS=await api('/api/listings');renderList();FORM0=null;await openDrawer(id);toast('이전 값으로 되돌렸어요')}
  catch(err){alert('되돌리기 실패: '+err.message)}finally{b.disabled=false}});
-function renderSub(u){_renderSub(u);if(['상가','오피스'].includes(CUR?.category)){const d=document.createElement('div');d.id='d-stores';d.innerHTML='<p class="mut">입점 업체 불러오는 중…</p>';const sub=$('#d-sub');const h=[...sub.querySelectorAll('h3')].find(x=>x.textContent.startsWith('네이버'));sub.insertBefore(d,h||null);renderStores()}}
+function dSms(){const r=CUR&&CUR.id&&ROWS.find(x=>x.id===CUR.id);$('#d-sms').innerHTML=r?smsMark(r):''}
+function renderSub(u){_renderSub(u);dSms();if(['상가','오피스'].includes(CUR?.category)){const d=document.createElement('div');d.id='d-stores';d.innerHTML='<p class="mut">입점 업체 불러오는 중…</p>';const sub=$('#d-sub');const h=[...sub.querySelectorAll('h3')].find(x=>x.textContent.startsWith('네이버'));sub.insertBefore(d,h||null);renderStores()}}
 const isAdLog=l=>/^광고/.test(l.author||'')||String(l.text||'').startsWith('[광고');
 window.__logTab='cs';
 function logItemHtml(l){return `<div style="border-left:3px solid ${l.source==='notion'?'#c9d1e0':'var(--acc)'};padding:4px 10px;margin:6px 0;white-space:pre-wrap"><div class="mut" style="font-size:12px" data-logtext="${esc(l.text)}">${esc(l.at)} · ${esc(l.author||'')} ${l.source==='notion'?'· 노션 ':''}· <a href="#" data-edit="${l.id}">수정</a> · <a href="#" data-del="${l.id}">삭제</a></div>${esc(l.text)}</div>`}
