@@ -971,7 +971,7 @@ async function api(u, o = {}) {
   }
 }
 </script>
-<style>#tabs button[data-t=io],#tg{display:none}</style><meta name="jei-build" content="1797668969"></head><body>
+<style>#tabs button[data-t=io],#tg{display:none}</style><meta name="jei-build" content="1797669162"></head><body>
 <style>
 /* 11/27 디자인 5번(주황) — 아래는 주간모드, 야간모드는 맨 끝 theme 스크립트가 이 색들을 어둡게 바꿔 줌 */
 :root{--navy:#231916;--gold:#E4742C;--gold2:#B4541A;--acc:#B4541A;--bg:#f8f5f3;--line:#e9e0da}
@@ -1158,7 +1158,7 @@ const ROOMS=['단층','복층','원룸','1.5룸','분리형','방1거실1','투�
 const ROOMRE={'단층':/단층/,'복층':/복층/,'원룸':/원룸|(^|[^\d.])1룸/,'1.5룸':/1\.5룸/,'분리형':/분리형/,'방1거실1':/방1거실1/,'투룸':/투룸|(^|[^\d.])2룸/,'쓰리룸 이상':/쓰리룸|(^|[^\d.])[3-9]룸/};
 const roomHas=(r,o)=>ROOMRE[o].test(String((r.extra||{})['구조']||''));
 const OUT_F=['cur_deposit','cur_rent','manki','tenant','tenant_tel'],OUT_EX=['중도퇴실','퇴실일','퇴실협의','퇴거일','만기정확'],OUT_ST=['입주','전세완','월세완','반전세','단기','계약완'];
-const EX_HIDE=[...new Set(['이전거래유형',...Object.values(EXCOL).flat(),'중도퇴실','퇴실일','퇴실협의','임대인메모','전속','전속만료','우리계약','우리관리','소유자(대장)','소유변동일','소유확인일','챙김확인','광고확인','광고연락','광고답','전화제외','광고내려감','광고근거','광고거절','광고번호','광고가','대장평','면적메모','네이버면적','광고확정','광고제외','광고부재','주소','구조'])];const EARLY=['만기 퇴실','중도퇴실 예정','중도퇴실 완료','계약 연장'];// 분류 전용 칸(EXCOL)은 그 분류에서만 숨기고, 다른 분류에서는 추가정보에 보이게
+const EX_HIDE=[...new Set(['이전거래유형',...Object.values(EXCOL).flat(),'중도퇴실','퇴실일','퇴실협의','임대인메모','전속','전속만료','우리계약','우리관리','소유자(대장)','소유변동일','소유확인일','챙김확인','광고확인','광고연락','광고답','주력매물','전화제외','광고내려감','광고근거','광고거절','광고번호','광고가','대장평','면적메모','네이버면적','광고확정','광고제외','광고부재','주소','구조'])];const EARLY=['만기 퇴실','중도퇴실 예정','중도퇴실 완료','계약 연장'];// 분류 전용 칸(EXCOL)은 그 분류에서만 숨기고, 다른 분류에서는 추가정보에 보이게
 const exHid=(k,c)=>EX_HIDE.includes(k)&&((EXCOL[c]||[]).includes(k)||!Object.values(EXCOL).flat().includes(k));const exShown=(e,c)=>Object.entries(e||{}).filter(([a])=>!exHid(a,c));
 const AVAIL=['가능','공동','공동가능','연락안됨','보류','급매','전속','계약완료','급매가능','공실','퇴거예정','가능?','가계약','홀딩','모집보류','계약','표시없음'];const AVW=['가능','가능?','공동','연락안됨','보류','확인중'];
 // 가능 판정 한 곳: '가능'(단 '가능?' 제외) 또는 '공동' 포함. '공동가능'·'급매가능'도 가능. 연락안됨·보류·가능?는 가능 아님
@@ -2621,6 +2621,7 @@ async function openDrawer(id,tpl){if(FORM0!==null&&$('#drawer').classList.contai
  $('#d-body').innerHTML=`<div style="margin-bottom:8px"><button class="b" type="button" id="d-hide" style="font-size:12px;padding:2px 8px">빈 칸 숨기기</button></div><div class="avbox" style="background:#f6f8fa;border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin-bottom:12px">
   <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><b>가능여부</b><span class="chips" id="av-chips">${avList.map(a=>`<span class="chip ${avOn.includes(a)?'on':''}" data-a="${esc(a)}">${esc(a)}${AVW.includes(a)?'':' (예전 값)'}</span>`).join('')}</span>
   <label style="display:inline-flex;align-items:center;gap:4px;font-weight:600;color:#c0392b"><input type="checkbox" id="av-urgent" ${/급매/.test(CUR.deal||'')?'checked':''}> 급매</label>
+  ${id?`<label style="display:inline-flex;align-items:center;gap:4px;font-weight:600;color:#EB6100" title="광고탭 '주력만' 필터에 나와요"><input type="checkbox" id="pop-chk" ${E['주력매물']?'checked':''}> 주력매물</label>`:''}
   <label style="display:inline-flex;align-items:center;gap:4px;font-weight:600;color:#1f3a8a"><input type="checkbox" id="js-chk" ${E['전속']?'checked':''}> 전속</label><input type="hidden" class="exk-in" data-key="전속" id="js-val" value="${E['전속']?'Y':''}"><span class="mut" id="js-dl" ${E['전속']?'':'hidden'}>전속 만료일</span><input type="date" class="exk-in" data-key="전속만료" id="js-date" value="${esc(E['전속만료']||'')}" ${E['전속']?'':'hidden'}>
   <span class="mut">확인일</span>${dtBox('id="av-date"',CUR._chk||'','','width:auto')}<button class="b" id="av-today" type="button" title="지금도 가능한 것을 확인했으면 확인일을 오늘로">✔ 오늘 확인</button><button class="b" id="av-clear" type="button">지우기</button></div>
   <div class="mut" style="font-size:12px;margin-top:4px">여러 개 고를 수 있어요 · 저장될 값: <b id="av-show">${esc(CUR.title||'(없음)')}</b></div>
@@ -2766,8 +2767,9 @@ window.addEventListener('beforeunload',e=>{if(FORM0!==null&&$('#drawer').classLi
 function collectForm(){const d={id:CUR.id,category:CUR.category||(CAT==='전체'?'오피스텔':CAT)};$('#d-body').querySelectorAll('[data-k]').forEach(e=>{d[e.dataset.k]=e.classList.contains('ms')?[...(e.dataset.keep?e.dataset.keep.split(', '):[]),...[...e.querySelectorAll('.chip.on')].map(c=>c.textContent)].filter(Boolean).join(', '):(e.classList.contains('dt-in')?(()=>{const n=dtNorm(e.value);return (n===''||/^\d{4}-\d\d-\d\d$/.test(n))?n:(CUR[e.dataset.k]??'')})():e.value)});
  const ex={};$('#d-body').querySelectorAll('.ex-row').forEach(r=>{const k=r.querySelector('.ex-k').value.trim(),v=r.querySelector('.ex-v').value.trim();if(k&&v)ex[k]=isNaN(+v)||v===''?v:+v});for(const k of EX_HIDE){if(!exHid(k,CUR.category||(CAT==='전체'?'오피스텔':CAT)))continue;const cur=(CUR.extra||{})[k];if(cur!=null&&cur!=='')ex[k]=cur}$('#d-body').querySelectorAll('.exk-in').forEach(inp=>{const k=inp.dataset.key;let v=inp.value.trim();if(inp.classList.contains('dt-in')){v=dtNorm(v);if(v&&!/^\d{4}-\d\d-\d\d$/.test(v))v=String(((CUR&&CUR.extra)||{})[k]||'')}if(v)ex[k]=isNaN(+v)?v:+v;else delete ex[k]});if(/가능/.test(d.title||'')){const have=new Set(String(d.deal||'').split(', ').filter(Boolean)),add=[];const OF=window.__DOFF||new Set();if(!have.size&&+d.sale&&!OF.has('매매')&&!['매매','급매','지분매매'].some(x=>have.has(x)))add.push('매매');if(!have.size&&+d.jeonse&&!OF.has('전세')&&!have.has('임대전세'))add.push('임대전세');if(!have.size&&(+d.deposit||+d.rent)&&!OF.has('월세')&&!['임대월세','반전세','단기'].some(x=>have.has(x)))add.push('임대월세');if(add.length)d.deal=[...have,...add].join(', ')}
  // 12/19 창을 연 뒤 버튼·문자 발송으로 바뀐 표시는 창의 옛 값으로 덮어쓰지 않음
- if(CUR.id){const f=ROWS.find(x=>x.id===CUR.id);if(f)for(const k of ['광고연락','광고답','광고확인','전화제외']){const v=(f.extra||{})[k];if(v!=null&&v!=='')ex[k]=v;else delete ex[k]}}
+ if(CUR.id){const f=ROWS.find(x=>x.id===CUR.id);if(f)for(const k of ['광고연락','광고답','광고확인','전화제외','주력매물']){const v=(f.extra||{})[k];if(v!=null&&v!=='')ex[k]=v;else delete ex[k]}}
  d.extra=Object.keys(ex).length?ex:null;return d}
+document.addEventListener('change',async e=>{const c=e.target;if(c.id!=='pop-chk'||!CUR||!CUR.id)return;const r=ROWS.find(x=>x.id===CUR.id);if(!r)return;c.disabled=true;try{const ex={...(r.extra||{})};if(c.checked)ex['주력매물']='O';else delete ex['주력매물'];const ext=Object.keys(ex).length?ex:null;await api('/api/listings',{method:'POST',body:JSON.stringify({id:r.id,category:r.category,extra:ext})});r.extra=ext;CUR.extra=ext;toast(c.checked?'주력매물로 표시했어요':'주력매물 표시를 뺐어요')}catch(err){c.checked=!c.checked;alert('저장 실패: '+err.message)}c.disabled=false});
 let FORM0=null;const markForm=()=>{FORM0=JSON.stringify(collectForm())};
 // ---- 새 매물·동호수 바뀐 매물 저장 때 빈칸(주소·타입·평) 자동 채우기 + 적힌 값이 안 맞으면 칸 아래 표시 — 건축물대장 + 같은 건물 매물 기준, 적힌 값은 안 건드림
 async function refVals(d){const A=await bldAll(),r={...d,extra:d.extra||{}},own=['래미안','센트럴파크','아스테리움','에테르','에피소드','써밋','호반','파크타워','시티파크','DK'];let{key,r:u}=bldPick(A,r);if(key&&bldKey(d.danji,d.dong)===key&&!own.includes(d.danji))key=null;// 이름이 비슷한 다른 건물(예: 그랜드센트럴)은 연결 안 함
