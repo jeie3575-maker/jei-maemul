@@ -971,7 +971,7 @@ async function api(u, o = {}) {
   }
 }
 </script>
-<style>#tabs button[data-t=io],#tg{display:none}</style><meta name="jei-build" content="1797668807"></head><body>
+<style>#tabs button[data-t=io],#tg{display:none}</style><meta name="jei-build" content="1797668969"></head><body>
 <style>
 /* 11/27 디자인 5번(주황) — 아래는 주간모드, 야간모드는 맨 끝 theme 스크립트가 이 색들을 어둡게 바꿔 줌 */
 :root{--navy:#231916;--gold:#E4742C;--gold2:#B4541A;--acc:#B4541A;--bg:#f8f5f3;--line:#e9e0da}
@@ -2971,6 +2971,8 @@ const qaCall=sel=>[...document.querySelectorAll('#call '+sel+',#td-call-host '+s
 // 11/27 전화 목록: 10건씩 보여 주고 '10건 더보기'
 const CALLPG={},CALLOPEN=new Set();let CALLKEY='';
 const cpg=(k,a)=>{const n=CALLPG[k]||10;return {list:a.slice(0,n),more:a.length>n?`<div style="margin:10px 0"><button type="button" class="b" data-more="${k}">10건 더보기 (${n}/${a.length})</button></div>`:''}};
+// 12/19 화면을 다시 그려도 펼친 후보 목록은 그대로
+const CANDOPEN=new Set();document.addEventListener('toggle',e=>{const k=e.target.dataset?.cd;if(k)e.target.open?CANDOPEN.add(k):CANDOPEN.delete(k)},true);
 const cdet=(k,sum,body)=>`<details data-d="${k}" style="margin-top:16px" ${CALLOPEN.has(k)?'open':''}><summary>${sum}</summary>${body}</details>`;
 // 저·중·고 광고 → 우리 장부 후보 호실: 우리 광고가 이미 붙은 호실·거래 종류가 다른 호실·'아님'·최근 부재는 뺌. 만기 임박·연락처 있는 호실을 위로
 function lmhCands(x){const ours=new Set((RECON?.rows||[]).filter(y=>y.id&&y.ad_link&&!['타사광고(집주인O)','허위의심(집주인X)'].includes(y.cat)).map(y=>y.id));const nos=(x.nos||[]).map(String),td=Date.now();
@@ -2979,7 +2981,7 @@ function lmhCands(x){const ours=new Set((RECON?.rows||[]).filter(y=>y.id&&y.ad_l
 function lmhCell(x,bd){const PR=x.ad_pr?` data-pr="${x.ad_pr.map(v=>v??'').join(',')}" data-tr="${esc(x.kind||'')}"`:'';if(!bd.length)return '<span class="mut">후보 없음 (전부 우리 광고가 있거나 아님으로 기록됨)</span>';const nos=(x.nos||[]).join(',');
  const line=r=>{const tel=(String(r.owner_tel||'').match(/01[016789][\d\- ]{7,10}|0\d{1,2}[\- ]?\d{3,4}[\- ]?\d{4}/)||[''])[0].trim();const mk=r.manki?String(r.manki).slice(2,7).replace('-','.'):'';
   return `<div class="lmc" style="display:grid;grid-template-columns:72px 64px 150px 84px auto;gap:6px;align-items:center;margin:2px 0"><a href="#" data-open="${r.id}"><b>${esc(hoT(r.ho))}</b></a><span class="mut">${r.owner&&!/^[-\s?]*$/.test(r.owner)?esc(r.owner.slice(0,6)):''}</span>${tel?`<a href="tel:${tel.replace(/\D/g,'')}" style="white-space:nowrap">📞 ${esc(tel)}</a>`:'<span class="mut">번호없음</span>'}<span class="mut" style="white-space:nowrap">${mk?'만기 '+mk:''}</span><span style="white-space:nowrap"><button class="b" data-lm="1" data-id="${r.id}" data-nos="${nos}"${PR}>맞음</button> <button class="b" data-lm="0" data-id="${r.id}" data-nos="${nos}">아님</button> <button class="b" data-lm="${tel?'a':'n'}" data-id="${r.id}" data-nos="${nos}" title="${tel?'7일 뒤 다시 나와요':'30일 동안 후보에서 빠져요'}">${tel?'부재':'번호모름'}</button> <span data-ct="${r.id}">${ctBadge(r)}</span></span></div>`};
- const hasT=r=>/01[016789][\d\- ]{7,10}|0\d{1,2}[\- ]?\d{3,4}[\- ]?\d{4}/.test(String(r.owner_tel||'')),wT=bd.filter(hasT),nT=bd.filter(r=>!hasT(r)),top=wT.slice(0,5),rest=wT.slice(5);return (wT.length?'':'<div class="mut" style="font-size:12px">전화할 수 있는 후보가 없어요</div>')+top.map(line).join('')+(rest.length?`<details><summary class="mut">번호 있는 후보 외 ${rest.length}곳</summary>${rest.map(line).join('')}</details>`:'')+(nT.length?`<details><summary class="mut">번호 모름 ${nT.length}곳 — 전화할 수 없는 호실 (번호모름을 누르면 30일 동안 빠져요)</summary>${nT.map(line).join('')}</details>`:'')}
+ const hasT=r=>/01[016789][\d\- ]{7,10}|0\d{1,2}[\- ]?\d{3,4}[\- ]?\d{4}/.test(String(r.owner_tel||'')),wT=bd.filter(hasT),nT=bd.filter(r=>!hasT(r)),top=wT.slice(0,5),rest=wT.slice(5);return (wT.length?'':'<div class="mut" style="font-size:12px">전화할 수 있는 후보가 없어요</div>')+top.map(line).join('')+(rest.length?`<details data-cd="w${rest[0].id}" ${CANDOPEN.has('w'+rest[0].id)?'open':''}><summary class="mut">번호 있는 후보 외 ${rest.length}곳</summary>${rest.map(line).join('')}</details>`:'')+(nT.length?`<details data-cd="n${nT[0].id}" ${CANDOPEN.has('n'+nT[0].id)?'open':''}><summary class="mut">번호 모름 ${nT.length}곳 — 전화할 수 없는 호실 (번호모름을 누르면 30일 동안 빠져요)</summary>${nT.map(line).join('')}</details>`:'')}
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-lm]');if(!b)return;e.preventDefault();e.stopPropagation();const id=+b.dataset.id,nos=b.dataset.nos.split(','),v=b.dataset.lm;b.disabled=true;
  try{if(v==='a'||v==='n'){const l=ROWS.find(r=>r.id===id),ex={...(l.extra||{})},ab={...(ex['광고부재']||{})};const t=kday(Date.now()+(v==='n'?23*864e5:0));for(const k of Object.keys(ab))if(Date.parse(ab[k])<Date.now()-30*864e5)delete ab[k];ab[nos[0]]=t;ex['광고부재']=ab;await api('/api/listings',{method:'POST',body:JSON.stringify({id,category:l.category,extra:ex})});l.extra=ex;toast(v==='n'?'번호 모름으로 기록 — 이 호실은 30일 뒤 다시 나와요':'부재로 기록 — 이 호실은 7일 뒤 다시 나와요')}else{await adMark(id,nos,v);if(v==='1'&&b.dataset.pr)await adPriceApply(id,b.dataset.pr,b.dataset.tr)}$('#t-mg').hidden?renderCall():renderMg()}catch(err){b.disabled=false;alert('저장 실패: '+err.message)}},true);
 async function renderCall(){if(!RECON){$('#call').innerHTML='<p class="mut">불러오는 중…</p>';try{RECON=await api('/api/recon')}catch(e){RECON={rows:[]}}}
