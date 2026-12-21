@@ -971,7 +971,7 @@ async function api(u, o = {}) {
   }
 }
 </script>
-<style>#tabs button[data-t=io],#tg{display:none}</style><meta name="jei-build" content="1797820262"></head><body>
+<style>#tabs button[data-t=io],#tg{display:none}</style><meta name="jei-build" content="1797820688"></head><body>
 <style>
 /* 11/27 디자인 5번(주황) — 아래는 주간모드, 야간모드는 맨 끝 theme 스크립트가 이 색들을 어둡게 바꿔 줌 */
 :root{--navy:#231916;--gold:#E4742C;--gold2:#B4541A;--acc:#B4541A;--bg:#f8f5f3;--line:#e9e0da}
@@ -1647,11 +1647,11 @@ function takeItems(){const it=[],now=new Date(),td=new Date(now.getFullYear(),no
  const lsD=(()=>{try{return JSON.parse(localStorage.takeDone||'[]')}catch(e){return []}})(),done=(r,k)=>((r.extra||{})['챙김확인']||[]).includes(k),recent=r=>{derive(r);return isAvail(r.title)&&r._chk&&(td-new Date(r._chk))/864e5<=7};
  const ev=[];ROWS.forEach(r=>{const src=String((r.extra||{})['챙길것']||'')+'\n'+String(r.memo||'');src.split(/\n/).forEach(ln=>{const m=/^\s*(\d{1,2})[\/.](\d{1,2})\s*(.*)$/.exec(ln);if(!m)return;const d=dd(new Date(now.getFullYear(),+m[1]-1,+m[2]));if(d!=null&&d>=-1&&d<=14&&!done(r,'ev:'+m[1]+'/'+m[2]+m[3].trim().slice(0,12)))ev.push({r,d,t:m[3].trim().slice(0,24),key:'ev:'+m[1]+'/'+m[2]+m[3].trim().slice(0,12)})})});
  ev.sort((a,b)=>a.d-b.d).slice(0,6).forEach(x=>it.push({i:'📝',t:`${x.t||'챙길 것'} · ${cpUnit(x.r)}`,d:x.d<=0?'오늘':'D-'+x.d,hot:x.d<=3,go:'row:'+x.r.id,rid:x.r.id,key:x.key}));
- const C=(window.__csAt||Object.keys(CST).length)?condsFromCSL():{};const _stf={};(CSL||[]).forEach(x=>{if(x.kind==='staff'&&!(x.phone in _stf))_stf[x.phone]=x.text});Object.values(C).forEach(c=>{if(CSMY&&_stf[c.phone]!==CSMY)return;const st=(CST[c.phone]||{}).stage||'상담중';if(st==='계약완료'||st==='상담종료')return;const days=Math.floor((now-new Date(c.last))/864e5);if(st==='상담중'&&days>=14){const k='old:'+c.phone+':'+String(c.last).slice(0,10);if(!lsD.includes(k))it.push({i:'📞',t:`연락 오래 못 함 · ${c.name||fmtPh(c.phone)}`,d:days+'일',go:'cs:'+c.phone,key:k})};
+ const C=(window.__csAt||Object.keys(CST).length)?condsFromCSL():{};const _stf={};(CSL||[]).forEach(x=>{if(x.kind==='staff'&&!(x.phone in _stf))_stf[x.phone]=x.text});Object.values(C).forEach(c=>{const mine=!CSMY||_stf[c.phone]===CSMY;const st=(CST[c.phone]||{}).stage||'상담중';if(st==='계약완료'||st==='상담종료')return;const days=Math.floor((now-new Date(c.last))/864e5);if(st==='상담중'&&days>=14&&mine){const k='old:'+c.phone+':'+String(c.last).slice(0,10);if(!lsD.includes(k))it.push({i:'📞',t:`연락 오래 못 함 · ${c.name||fmtPh(c.phone)}`,d:days+'일',go:'cs:'+c.phone,key:k})};
   let dv={};for(const x of c.L)if(x.kind==='deal'){try{dv=JSON.parse(x.text)}catch(e){}break}
   [['dd','계약금 입금'],['cd','계약서 작성'],['bal','잔금']].forEach(([kk,l])=>{if(!dv[kk])return;const d=dd(dv[kk]);const k='dl:'+c.phone+':'+kk+dv[kk];if(d!=null&&d>=0&&d<=7&&!lsD.includes(k))it.push({i:'📑',t:`${l} · ${c.name||fmtPh(c.phone)}`,d:d?'D-'+d:'오늘',hot:d<=2,go:'cs:'+c.phone,key:k})})});
  return it}
-function renderTake(){const sec=document.getElementById('t-list');if(!sec||!ROWS||!ROWS.length)return;let box=document.getElementById('take');if(!box){box=document.createElement('div');box.id='take';sec.insertBefore(box,sec.firstChild);
+function renderTake(){const sec=document.getElementById('t-list');if(!sec||!ROWS||!ROWS.length)return;if(!CSMY&&!window.__csMyP){window.__csMyP=1;(async()=>{try{const u=(await sb.auth.getUser()).data.user;CSMY=/daepyo/i.test((u&&u.email)||'')?'대표':'박윤진 실장'}catch(_){}try{await ensureCS()}catch(_){}renderTake()})();return}let box=document.getElementById('take');if(!box){box=document.createElement('div');box.id='take';sec.insertBefore(box,sec.firstChild);
   box.onclick=async e=>{const x=e.target.closest('.tx');if(x){e.stopPropagation();const k=x.dataset.x,rid=+x.dataset.r;try{if(rid){const r=ROWS.find(y=>y.id===rid);const ex={...(r.extra||{})};ex['챙김확인']=[...(ex['챙김확인']||[]),k].slice(-6);await api('/api/listings',{method:'POST',body:JSON.stringify({id:rid,category:r.category,extra:ex})});r.extra=ex}else{const a=JSON.parse(localStorage.takeDone||'[]');a.push(k);localStorage.takeDone=JSON.stringify(a.slice(-300))}toast('확인 처리했어요 (일정이 바뀌면 다시 떠요)');renderTake()}catch(err){alert('처리 실패: '+err.message)}return}const a=e.target.closest('[data-go]');if(!a)return;const [k,v]=a.dataset.go.split(/:(.+)/);if(k==='row')openDrawer(+v);else if(k==='tab')document.querySelector(`#tabs [data-t="${v}"]`).click();else if(k==='cs'){CSP=v;document.querySelector('#tabs [data-t="cs"]').click()}};
   box.addEventListener('toggle',e=>{try{localStorage.takeOpen=e.target.open?'1':'0'}catch(_){}},true)}
  const its=takeItems();let op=true;try{op=localStorage.takeOpen!=='0'}catch(_){}
@@ -2261,10 +2261,10 @@ async function cpPick(){if(!CUR||!CUR.id)return;const lid=CUR.id,unitTxt=cpUnit(
 // 화면·문자에 보이는 이름은 '시티파크 103동 1405호'. 숫자로 끝나는 동·숫자 호수에만 붙임(타워동·1단지·지하1·4층 등은 그대로). 저장값은 안 바꿈
 // 매물 상세: 타호실광고 번호(광고 건에만 저장, 원본 매물번호와 분리). 12/12
 async function taNosLoad(cur){const box=document.getElementById('ta-nos');if(!box||!cur||!cur.id||typeof sb==='undefined')return;
- try{const r=await sb.from('ad_queue').select('id,ad_dong,ad_ho,ad_bank_no,status,canceled_at,method').eq('listing_id',cur.id).not('ad_ho','is',null).order('created_at');
+ try{const r=await sb.from('ad_queue').select('id,ad_dong,ad_ho,ad_bank_no,ad_naver_no,status,canceled_at,method').eq('listing_id',cur.id).not('ad_ho','is',null).order('created_at');
   if(r.error||!(r.data||[]).length||document.getElementById('ta-nos')!==box)return;
-  box.innerHTML=r.data.map(q=>`<label class="w4" style="display:block;margin-top:6px"><b style="color:#B4541A">타호실광고 ${esc(unitName({danji:cur.danji,dong:q.ad_dong,ho:q.ad_ho}))}</b> <span class="mut">${esc(q.canceled_at?'보관':q.status)} · ${esc(q.method)} · 광고용 매물번호(부동산뱅크)</span><input data-taq="${q.id}" value="${esc(q.ad_bank_no||'')}" placeholder="등록 후 뱅크 매물번호 예: 147266179(2664633479)"></label>`).join('');
-  box.querySelectorAll('[data-taq]').forEach(i=>i.onchange=async()=>{const v=i.value.trim(),u=await sb.from('ad_queue').update({ad_bank_no:v||null}).eq('id',i.dataset.taq);toast(u.error?'저장하지 못했어요: '+u.error.message:'광고용 매물번호를 저장했어요')})}catch(e){console.warn('타호실 번호',e)}}
+  box.innerHTML=r.data.map(q=>`<label class="w4" style="display:block;margin-top:6px"><b style="color:#B4541A">타호실광고 ${esc(unitName({danji:cur.danji,dong:q.ad_dong,ho:q.ad_ho}))}</b> <span class="mut">${esc(q.canceled_at?'보관':q.status)} · ${esc(q.method)} · 광고용 매물번호(부동산뱅크)</span><input data-taq="${q.id}" value="${esc((q.ad_bank_no||'')+(q.ad_bank_no&&q.ad_naver_no&&!String(q.ad_bank_no).includes('(')?'('+q.ad_naver_no+')':''))}" placeholder="등록 후 뱅크 매물번호 예: 147266179(2664633479)"></label>`).join('');
+  box.querySelectorAll('[data-taq]').forEach(i=>i.onchange=async()=>{const v=i.value.trim(),m=/^(\d+)\s*\(\s*(\d+)\s*\)$/.exec(v),u=await sb.from('ad_queue').update(m?{ad_bank_no:m[1],ad_naver_no:m[2]}:{ad_bank_no:v||null}).eq('id',i.dataset.taq);toast(u.error?'저장하지 못했어요: '+u.error.message:'광고용 매물번호를 저장했어요')})}catch(e){console.warn('타호실 번호',e)}}
 function dongT(v){v=String(v??'').trim();return /^(.*[^\d\s-]\s+)?\d{1,4}$/.test(v)?v+'동':v}
 function hoT(v){v=String(v??'').trim();return /^B?\d{1,5}(-\d{1,4})?$/.test(v)?v+'호':v}
 function unitName(r){return [r.danji,dongT(r.dong),hoT(r.ho)].filter(Boolean).join(' ')}
