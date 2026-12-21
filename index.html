@@ -971,7 +971,7 @@ async function api(u, o = {}) {
   }
 }
 </script>
-<style>#tabs button[data-t=io],#tg{display:none}</style><meta name="jei-build" content="1797673399"></head><body>
+<style>#tabs button[data-t=io],#tg{display:none}</style><meta name="jei-build" content="1797820262"></head><body>
 <style>
 /* 11/27 디자인 5번(주황) — 아래는 주간모드, 야간모드는 맨 끝 theme 스크립트가 이 색들을 어둡게 바꿔 줌 */
 :root{--navy:#231916;--gold:#E4742C;--gold2:#B4541A;--acc:#B4541A;--bg:#f8f5f3;--line:#e9e0da}
@@ -1732,7 +1732,7 @@ async function coLogOpen(phone,name){const el=simpleModal('🤝 '+(name||'부동
   B.querySelector('#co-add').onclick=async e=>{const t=B.querySelector('#co-in').value.trim();if(!t)return;e.target.disabled=true;try{await api('/api/consult_add',{method:'POST',body:JSON.stringify({phone,name:name||null,text:t})});CSL=await api('/api/consult_list');await draw()}catch(x){alert('저장 실패: '+x.message);e.target.disabled=false}}};
  await draw()}
 function vdFmt(t){const d=String(t||'').replace(/\D/g,'');let a,r;if(d.startsWith('02')){a='02';r=d.slice(2)}else if(d.startsWith('0')&&d.length>=10){a=d.slice(0,3);r=d.slice(3)}else return t;return r.length===7?a+' '+r.slice(0,3)+' '+r.slice(3):r.length===8?a+' '+r.slice(0,4)+' '+r.slice(4):t}
-const VD_CATS=['평면도','분양대행사','인테리어','철거','이사·청소','대출상담사','법무·세무','변호사·행정사','교육·강좌','관리실','부동산','기타'];
+const VD_CATS=['평면도','분양대행사','인테리어','철거','이사·청소','대출상담사','법무·세무','변호사·행정사','교육·강좌','관리실','부동산','보증보험','기타'];
 async function vendorOpen(){let V=[];const load=async()=>{try{V=(await api('/api/vendor_list'))||[]}catch(e){alert('불러오지 못했어요: '+e.message)}};await load();let cat='전체',edit=null;
  const el=simpleModal('🏢 협력업체',`<div id="vd-b"></div>`),B0=el.querySelector('#vd-b');
  const save=async v=>{await api('/api/vendor_set',{method:'POST',body:JSON.stringify({v})});await load()};
