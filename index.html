@@ -974,7 +974,7 @@ async function api(u, o = {}) {
   }
 }
 </script>
-<style>#tabs button[data-t=io],#tg{display:none}</style><meta name="jei-build" content="1797846193"></head><body>
+<style>#tabs button[data-t=io],#tg{display:none}</style><meta name="jei-build" content="1797907595"></head><body>
 <style>
 /* 11/27 디자인 5번(주황) — 아래는 주간모드, 야간모드는 맨 끝 theme 스크립트가 이 색들을 어둡게 바꿔 줌 */
 :root{--navy:#231916;--gold:#E4742C;--gold2:#B4541A;--acc:#B4541A;--bg:#f8f5f3;--line:#e9e0da}
@@ -2436,7 +2436,7 @@ ${phone?'':`<div class="csec"><h4>👤 손님 정보·조건</h4><div style="dis
  const sg=$('#cs-stage');if(sg){sg.onchange=()=>{$('#cs-stl').hidden=!csCt(sg.value)};const sq=$('#cs-stq');sq.oninput=()=>{const ws=sq.value.trim().split(/\s+/);if(sq.value.trim().length<2)return;$('#cs-stq-dl').innerHTML=ROWS.filter(r=>ws.every(x=>cpUnit(r).includes(x))).slice(0,30).map(r=>`<option value="${esc(cpUnit(r))}">`).join('')}}
  el.querySelectorAll('[data-csfrom]').forEach(b=>b.onclick=()=>{const q=$('#cs-first'),t='유입: '+b.dataset.csfrom;q.value=q.value.replace(/\s*\/?\s*유입: [^/]*$/,'').trim();q.value=q.value?q.value+' / '+t:t;q.focus()});
  const fq=$('#cs-first');fq.oninput=()=>{const ws=fq.value.trim().split(/\s+/);if(fq.value.trim().length<2)return;$('#cs-first-dl').innerHTML=ROWS.filter(r=>ws.every(x=>cpUnit(r).includes(x))).slice(0,30).map(r=>`<option value="${esc(cpUnit(r))}">`).join('')};
- const aq=$('#cs-add-q');aq.oninput=()=>{const w=aq.value.trim();const r=ROWS.find(r=>cpUnit(r)===w);if(r){if(!CSB.includes(r.id))CSB.push(r.id);aq.value='';drawB();return}
+ const aq=$('#cs-add-q');const aqAdd=()=>{const w=aq.value.trim();const r=/\d/.test(w)&&ROWS.find(r=>cpUnit(r)===w);if(r){if(!CSB.includes(r.id))CSB.push(r.id);aq.value='';drawB();return true}};aq.onchange=aqAdd;/*12/22 글자 치는 도중(예: 써밋)엔 담지 않음 — 목록에서 고르거나 엔터·칸 벗어날 때만*/aq.oninput=ev=>{if(ev&&ev.inputType&&!/ReplacementText|Paste|Drop/.test(ev.inputType)){}else if(aqAdd())return;const w=aq.value.trim();
   if(w.length<2)return;const ws=w.split(/\s+/);ROWS.forEach(derive);$('#cs-add-dl').innerHTML=ROWS.filter(r=>isAvail(r.title)&&ws.every(x=>cpUnit(r).includes(x))).slice(0,30).map(r=>`<option value="${esc(cpUnit(r))}" label="${esc(askPrice(r))}">${esc(askPrice(r))}</option>`).join('')};
  el.querySelectorAll('[data-csopen]').forEach(a=>a.onclick=e=>{e.preventDefault();openDrawer(+a.dataset.csopen)});
  const csAfterDel=async ph=>{if(!ph){delete CSDRAFT[el.dataset.csk];el.dataset.csk=''}try{CSL=await api('/api/consult_list');drawCSList()}catch(_){}drawCSDetail(ph)};
