@@ -974,7 +974,7 @@ async function api(u, o = {}) {
   }
 }
 </script>
-<style>#tabs button[data-t=io],#tg{display:none}</style><meta name="jei-build" content="1797907595"></head><body>
+<style>#tabs button[data-t=io],#tg{display:none}</style><meta name="jei-build" content="1797932365"></head><body>
 <style>
 /* 11/27 디자인 5번(주황) — 아래는 주간모드, 야간모드는 맨 끝 theme 스크립트가 이 색들을 어둡게 바꿔 줌 */
 :root{--navy:#231916;--gold:#E4742C;--gold2:#B4541A;--acc:#B4541A;--bg:#f8f5f3;--line:#e9e0da}
@@ -5073,21 +5073,21 @@ async function dropQ(ids,only){const fl=(SLOT.counts||{}).fill||{},keep=[],del=[
 // 타호실광고 고르기: 같은 단지에서 면적 비슷한 '가능' 호실 목록 → 사람이 확인 체크 후 올림
 function taPick(id){const o=L(id);if(!o)return;let d=document.getElementById('aq-tad');
  if(!d){d=document.createElement('dialog');d.id='aq-tad';document.body.appendChild(d)}
- const py=+o.pyeong||0,same=r=>String(r.dong||'')===String(o.dong||'')&&String(r.ho||'')===String(o.ho||'');
+ const sameDongOnly=/래미안/.test(o.danji||''),py=+o.pyeong||0,same=r=>String(r.dong||'')===String(o.dong||'')&&String(r.ho||'')===String(o.ho||'');
  // 12/19 올리기 목록·등록 완료 호실(타호실·본 매물 모두)과, 같은 호실의 다른 줄이 '가능'인 호실은 뺌
  const uk=r=>[r.danji,r.dong||'',r.ho||''].join('|'),used=new Set([...Q.filter(q=>L(q.listing_id)).map(q=>taKey(L(q.listing_id),q)),...ROWS.filter(r=>r.category!=='휴지통'&&(isAvail(r.title)||(r.extra||{})['광고번호'])).map(uk)]),seen=new Set();
- const list=ROWS.filter(r=>{const k=uk(r);if(r.id===o.id||r.category==='휴지통'||r.danji!==o.danji||!r.ho||isAvail(r.title)||same(r)||used.has(k)||seen.has(k))return false;seen.add(k);return true}).map(r=>({r,gap:Math.abs((+r.pyeong||0)-py),t:r.typ===o.typ?0:1})).sort((a,b)=>a.gap-b.gap||a.t-b.t||(flOf(a.r)??0)-(flOf(b.r)??0)).slice(0,30);
+ const list=ROWS.filter(r=>{const k=uk(r);if(r.id===o.id||r.category==='휴지통'||r.danji!==o.danji||!r.ho||isAvail(r.title)||same(r)||used.has(k)||seen.has(k))return false;if(sameDongOnly&&String(r.dong||'')!==String(o.dong||''))return false;seen.add(k);return true}).map(r=>({r,gap:Math.abs((+r.pyeong||0)-py),t:r.typ===o.typ?0:1})).sort((a,b)=>a.gap-b.gap||a.t-b.t||(flOf(a.r)??0)-(flOf(b.r)??0)).slice(0,30);
  const ks=fillKinds(o),kp=k=>k==='매매'?man(o.sale):k==='전세'?man(o.jeonse):man(o.deposit||0)+'/'+man(o.rent||0);
  d.innerHTML=`<div style="font-weight:700;margin-bottom:6px">타호실광고 · 원본 ${E(unitName(o))}${E(sizeTxt(o)?' ('+sizeTxt(o)+')':'')}</div>
  ${ks.length?`<div style="margin-bottom:8px;padding:6px 10px;background:#FFF4E6;border:1px solid #F5C99B;border-radius:8px"><b>광고할 거래유형</b> ${ks.map(k=>`<label style="margin-left:12px;white-space:nowrap"><input type="radio" name="tak" value="${k}"${ks.length===1?' checked':''}> ${k} ${E(kp(k))}</label>`).join('')}</div>`:''}
- <div class="mut" style="font-size:12.5px;margin-bottom:8px">같은 단지에서 '가능'이 아니고 아직 광고하지 않은 호실이에요(평수 비슷한 순). 의뢰인은 고른 호실의 소유자예요 — 오른쪽 소유자를 확인하세요.</div>
+ <div class="mut" style="font-size:12.5px;margin-bottom:8px">같은 단지${sameDongOnly?'·<b>같은 동</b>':''}에서 '가능'이 아니고 아직 광고하지 않은 호실이에요(평수 비슷한 순). 의뢰인은 고른 호실의 소유자예요 — 오른쪽 소유자를 확인하세요.</div>
  <div style="max-height:46vh;overflow:auto;border:1px solid #dfe3ea;border-radius:8px;padding:4px 8px">${list.length?list.map((x,i)=>`<label style="display:block;padding:3px 0"><input type="radio" name="tap" value="${i}"> <b>${E(unitName(x.r))}</b> <span class="mut">${E(sizeTxt(x.r))} · ${E(x.r.deal||'')} ${E(askPrice(x.r)||'')}</span> <span style="font-size:12px;color:#B4541A">소유자 ${E(ownerOne(x.r.owner)||'미기재')} ${E(telGuess(x.r.owner_tel).tel||'')}</span></label>`).join(''):'<div class="mut">고를 수 있는 호실이 없어요. 아래에 직접 입력하세요.</div>'}</div>
  <div style="margin-top:8px">직접 입력: 동 <input id="ta-d" size="5" value="${E(o.dong||'')}"> 호 <input id="ta-h" size="6"></div>
  <div style="margin-top:10px;display:flex;gap:6px;justify-content:flex-end"><button class="b" id="ta-x">닫기</button><button class="b p" id="ta-go">타호실로 올리기</button></div>`;
  d.querySelector('#ta-x').onclick=()=>d.close();
  d.querySelector('#ta-go').onclick=async()=>{const pk=d.querySelector('input[name=tap]:checked'),h=d.querySelector('#ta-h').value.trim().replace(/호$/,'');
   let dong,ho;if(h){dong=d.querySelector('#ta-d').value.trim().replace(/동$/,'');ho=h}else if(pk){const r=list[+pk.value].r;dong=String(r.dong||'');ho=String(r.ho||'')}else return toastS('호실을 고르거나 입력해 주세요');
-  if(dong===String(o.dong||'')&&ho===String(o.ho||''))return toastS('원본과 같은 호실이에요. [올리기]를 눌러 주세요');
+  if(dong===String(o.dong||'')&&ho===String(o.ho||''))return toastS('원본과 같은 호실이에요. [올리기]를 눌러 주세요');if(sameDongOnly&&dong!==String(o.dong||''))return toastS('래미안은 원본과 같은 동('+(o.dong||'')+'동) 호실만 타호실로 올릴 수 있어요');
   const kind=(d.querySelector('input[name=tak]:checked')||{}).value||'';
   if(ks.length&&!kind)return toastS('광고할 거래유형('+ks.join(' / ')+')을 골라 주세요');
   d.querySelector('#ta-go').disabled=true;
