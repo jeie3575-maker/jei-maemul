@@ -974,7 +974,7 @@ async function api(u, o = {}) {
   }
 }
 </script>
-<style>#tabs button[data-t=io],#tg{display:none}</style><meta name="jei-build" content="1798036959"></head><body>
+<style>#tabs button[data-t=io],#tg{display:none}</style><meta name="jei-build" content="1798037390"></head><body>
 <style>
 /* 11/27 디자인 5번(주황) — 아래는 주간모드, 야간모드는 맨 끝 theme 스크립트가 이 색들을 어둡게 바꿔 줌 */
 :root{--navy:#231916;--gold:#E4742C;--gold2:#B4541A;--acc:#B4541A;--bg:#f8f5f3;--line:#e9e0da}
@@ -4925,16 +4925,30 @@ function paintMiss(){T.querySelectorAll('.aqed').forEach(ed=>{const id=ed.closes
 // [뱅크 작성]: 요청을 남기면 사무실 맥(tools/bank_fill.py)이 입력해서 임시저장까지 함
 const fillKinds=r=>{const d=String(r.deal||'');return [/매매(?!완료)|급매/.test(d)&&+r.sale&&'매매',/임대전세/.test(d)&&+r.jeonse&&'전세',/임대월세|반전세|단기/.test(d)&&+r.rent&&'월세'].filter(Boolean)};
 let FILLT=null;
-function fillCell(q,r){const f=((SLOT.counts||{}).fill||{})[q.id];if(q.status==='서명 대기'){if(!(f&&f.s==='done'))return '';const pp=((SLOT.counts||{}).prep||{})[q.id],pb=pp&&pp.s==='req'&&Date.now()-new Date(pp.at||0)<10*6e4;return `<em class="ok">임시저장 ${E(f.no||'')}</em> <button class="b aq-prep" title="뱅크 임시저장 수정 화면에 소유자명·번호를 미리 채워 둬요(저장·전송·등록은 안 눌러요)">${pb?'준비 중…':'등록 준비'}</button>${pp&&pp.s==='done'?` <em class="ok" style="font-size:11.5px">채워 뒀어요(크롬 탭)</em>`:pp&&pp.s==='err'?` <em class="st">${E(pp.msg||'')}</em>`:''} <span class="mut" style="font-size:11.5px">${E(f.msg||'')}</span>`}if(q.status!=='입력 대기')return '';const busy=f&&(f.s==='req'||f.s==='run'),old=busy&&Date.now()-new Date(f.at)>5*6e4;
+function fillCell(q,r){const f=((SLOT.counts||{}).fill||{})[q.id];if(q.status==='서명 대기'){if(!(f&&f.s==='done'))return '';const pp=((SLOT.counts||{}).prep||{})[q.id],pb=pp&&pp.s==='req'&&Date.now()-new Date(pp.at||0)<10*6e4;return `<em class="ok">임시저장 ${E(f.no||'')}</em> ${(()=>{const r=L(q.listing_id)||{},nmv=String(isTa(q)?(q.seller_nm||''):(ownerOne((r.extra||{})['소유자(대장)']||r.owner)||q.seller_nm||'')).replace(/\s+여$/,'').trim(),tl=dg(q.seller_tel),cp=(l,v)=>v?`<button class="b aq-cp" data-v="${E(v)}" title="누르면 복사돼요">${l} ${E(v)}</button>`:'';return `<span style="display:inline-flex;gap:4px;flex-wrap:wrap">${cp('이름',nmv)}${q.method!=='전자홍보'?cp('번호',tl):''}${q.method!=='전자홍보'?cp('통신사',q.seller_co||''):''}</span> `})()}<button class="b aq-prep" title="뱅크 임시저장 수정 화면에 소유자명·번호를 미리 채워 둬요(저장·전송·등록은 안 눌러요)">${pb?'준비 중…':'등록 준비'}</button>${pp&&pp.s==='done'?` <em class="ok" style="font-size:11.5px">채워 뒀어요(크롬 탭)</em>`:pp&&pp.s==='err'?` <em class="st">${E(pp.msg||'')}</em>`:''} <span class="mut" style="font-size:11.5px">${E(f.msg||'')}</span>`}if(q.status!=='입력 대기')return '';const busy=f&&(f.s==='req'||f.s==='run'),old=busy&&Date.now()-new Date(f.at)>5*6e4;
  if(busy&&!FILLT)FILLT=setTimeout(async()=>{FILLT=null;if(T.hidden||F!=='서명 대기')return;if(T.contains(document.activeElement?.closest?.('input,textarea,select')||null)){body();return}await load();draw()},15000);
  const k=fillKinds(r),btn=busy&&!old?'':k.length?k.map(x=>`<button class="b p aq-fill" data-kind="${x}">뱅크 작성${k.length>1?'('+x+')':''}</button>`).join(''):'<em class="wn">거래·금액 확인</em>';
  const st=!f?'':busy?`<em class="wn">${old?'5분 넘게 대기 · 사무실 맥이 켜져 있는지 확인':f.s==='run'?'작성 중…':'요청함 · 곧 시작'}</em>`:f.s==='done'?`<em class="ok">임시저장 ${E(f.no||'')}</em> <span class="mut" style="font-size:11.5px">${E(f.msg||'')}</span>`:`<em class="st">작성 실패: ${E(f.msg||'')}</em>`;
  return btn+st}
 async function fillReq(qid,kind,quiet){await load();const c=SLOT.counts||{},fill={...(c.fill||{}),[qid]:{s:'req',kind,at:new Date().toISOString()}};const r=await sb.from('ad_slot').update({counts:{...c,fill}}).eq('id',1).select('id');
  if(r.error||!r.data?.length)toastS('요청하지 못했어요: '+(r.error?.message||'권한 확인'));else{SLOT.counts={...c,fill};if(!quiet)toastS('뱅크 작성을 요청했어요. 1~3분 뒤 임시저장 결과가 여기에 떠요')}if(!quiet)draw()}
+
+// 12/23 값 불일치 자동 점검 + 확인 필요만 보기: 글(특징·설명)이 장부 값과 다르면 줄 맨 위에 경고, 빠진 칸이 없으면 '확인 끝'
+const adMis=(q,d)=>{const r=L(q.listing_id)||{},out=[];if(isTa(q)||!r.id)return out;const f=String(d.feature||''),t=String(d.descr||''),n=x=>+String(x||0).replace(/,/g,'');
+ const fp=/실\s*(\d+)/.exec(f),dp=/실\s*(\d+)/.exec(t),jp=/전용\s*(\d+)\s*평/.exec(t),py=+r.pyeong;
+ if(fp&&dp&&fp[1]!==dp[1])out.push(`평수: 특징은 실${fp[1]}, 설명은 실${dp[1]}`);
+ if(py){const a=fp&&n(fp[1]),b=jp&&n(jp[1]);if(a&&Math.abs(a-py)>1)out.push(`평수: 특징 실${a} ↔ 장부 ${py}평`);if(b&&Math.abs(b-py)>1)out.push(`평수: 설명 전용 ${b}평 ↔ 장부 ${py}평`)}
+ const pl=/💰\s*([^📐🌈✨🏢\n]*)/.exec(t),map={보증금:'deposit',월세:'rent',전세:'jeonse',매매:'sale'};
+ if(pl){for(const m of pl[1].matchAll(/(보증금|월세|전세|매매)\s*(?:(\d[\d,]*)\s*억)?\s*(?:(\d[\d,]*)\s*만)?/g)){if(!m[2]&&!m[3])continue;const v=n(m[2])*10000+n(m[3]),lg=+r[map[m[1]]];if(lg&&lg!==v)out.push(`${m[1]}: 설명 ${man(v)}만 ↔ 장부 ${man(lg)}만`)}}
+ const u=String(r.usage||'');if(/주거/.test(u)&&/사업자/.test(f+(t.split('\n')[0]||'')))out.push('용도: 장부는 주거(전입 가능)인데 글에 사업자 표기');
+ if(/사업자/.test(u)&&/전입\s*가능/.test(f))out.push('용도: 장부는 사업자용인데 글에 전입 가능 표기');
+ return out};
+const adHead=(q,d)=>{if(q.status!=='승인 대기')return '';const w=adMis(q,d),m=missing(d,q.method).filter(x=>x!=='층 노출 선택');
+ const a=w.length?`<div class="aqwarn" style="background:#FFF3BF;border:1px solid #F2C94C;border-radius:8px;padding:6px 10px;margin-bottom:6px;font-size:12.5px"><b>⚠️ 글과 장부 값이 달라요</b> · ${w.map(E).join(' · ')}</div>`:'';
+ const b=m.length?`<div class="aqwarn" style="font-size:12.5px;color:#C92A2A;margin-bottom:6px"><b>확인 필요</b> · ${m.map(E).join(', ')}</div>`:(w.length?'':`<div class="aqwarn" style="font-size:12.5px;color:#2B8A3E;margin-bottom:6px"><b>✅ 확인 끝</b> · 글·이름·번호가 장부와 맞아요. 승인만 누르세요</div>`);return a+b};
 const edOpen=q=>OPEN.has(q.id)?OPEN.get(q.id):q.status==='승인 대기';
 function editor(q){const d=txt(q),r=L(q.listing_id)||{},ta=isTa(q),rn=ta?unitName(r):'',own=ta?`실제 매물 ${E(rn)} `:'매물장 ';
- return `<div class="aqed">${ta?`<div style="background:#FFF4E6;border:1px solid #F5C99B;border-radius:8px;padding:6px 10px;margin-bottom:6px;font-size:12.5px;color:#B4541A">타호실 광고 · 광고 호실 <b>${E(unitName(adUnitOf(r,q)))}</b> / 임대인 확인은 <b>${E(rn)}</b> 기준이에요. 아래 의뢰인·번호는 ${E(rn)} 임대인${r.owner?'':' (매물장에 비어 있어요 — 직접 입력하고 확인 체크)'}</div>`:''}<div class="aqnm"><label>의뢰인명 <input data-k="seller_nm" value="${E(d.seller_nm)}" maxlength="30"></label><label class="ck"><input type="checkbox" data-k="name_ok" ${d.name_ok?'checked':''}> 이름 확인함</label><small>${own}임대인: ${E(r.owner||'없음')}</small></div>
+ return `<div class="aqed">${adHead(q,d)}${ta?`<div style="background:#FFF4E6;border:1px solid #F5C99B;border-radius:8px;padding:6px 10px;margin-bottom:6px;font-size:12.5px;color:#B4541A">타호실 광고 · 광고 호실 <b>${E(unitName(adUnitOf(r,q)))}</b> / 임대인 확인은 <b>${E(rn)}</b> 기준이에요. 아래 의뢰인·번호는 ${E(rn)} 임대인${r.owner?'':' (매물장에 비어 있어요 — 직접 입력하고 확인 체크)'}</div>`:''}<div class="aqnm"><label>의뢰인명 <input data-k="seller_nm" value="${E(d.seller_nm)}" maxlength="30"></label><label class="ck"><input type="checkbox" data-k="name_ok" ${d.name_ok?'checked':''}> 이름 확인함</label><small>${own}임대인: ${E(r.owner||'없음')}</small></div>
  ${q.method==='전자홍보'?'':`<div class="aqnm"><label>휴대폰 <input data-k="seller_tel" value="${E(d.seller_tel)}" maxlength="20" inputmode="tel"></label><label>통신사 <select data-k="seller_co"><option value="">선택</option>${COS.map(c=>`<option ${c===d.seller_co?'selected':''}>${c}</option>`).join('')}</select></label><label class="ck"><input type="checkbox" data-k="tel_ok" ${d.tel_ok?'checked':''}> 번호·통신사 확인함</label><small>${own}번호: ${E(r.owner_tel||'없음')}</small></div>`}
  <div class="aqnm"><label>층 노출 <select data-k="floor_show">${[['','선택'],['true','노출'],['false','비노출']].map(([v,n])=>`<option value="${v}" ${String(d.floor_show??'')===v?'selected':''}>${n}</option>`).join('')}</select></label><small>매물장 동 ${E(r.dong||'없음')} · 호 ${E(r.ho||'없음')}</small></div>
  <label>매물특징 <i data-c="feature">${d.feature.length}/38</i><input data-k="feature" value="${E(d.feature)}" maxlength="38"></label>
@@ -5166,6 +5180,7 @@ T.addEventListener('click',async e=>{const t=e.target,f=t.closest('[data-f]'),th
   derive(r);const n=prev?prev.n+1:0,w=compose(r,x,n);GEN.set(id,{n,f:w.feature,d:w.descr});DR.set(id,{...txt(q),...w});OPEN.set(id,true);body();toastS('글을 채웠어요. 읽어 보고 [글 저장]을 눌러 주세요')}
  else if(t.classList.contains('aq-ref')){const q=Q.find(x=>x.id===id),a=REF.get(id)?.mine[+t.dataset.i];if(!q||!a)return;DR.set(id,{...txt(q),feature:a.text.slice(0,38)});body();toastS(a.text.length>38?'38자까지만 넣었어요. 다듬어 주세요':'매물특징에 넣었어요')}
  else if(t.classList.contains('aq-save')){const q=Q.find(x=>x.id===id);if(!q)return;t.disabled=true;await saveTxt(q,q.status==='입력 대기'?{status:'승인 대기'}:{});toastS('글을 저장했어요')}
+ else if(t.classList.contains('aq-cp')){try{await navigator.clipboard.writeText(t.dataset.v);toastS('복사했어요: '+t.dataset.v)}catch(_){toastS('복사하지 못했어요')}}
  else if(t.classList.contains('aq-prep')){t.disabled=true;await load();const c=SLOT.counts||{},prep={...(c.prep||{}),[id]:{s:'req',at:new Date().toISOString()}};const r2=await sb.from('ad_slot').update({counts:{...c,prep}}).eq('id',1).select('id');if(r2.error||!r2.data?.length)toastS('요청하지 못했어요');else{SLOT.counts={...c,prep};toastS('등록 준비를 요청했어요. 1분쯤 뒤 사무실 맥 크롬에 수정 화면이 열려요');draw()}}
  else if(t.classList.contains('aq-fill')){t.disabled=true;await fillReq(id,t.dataset.kind)}
  else if(t.classList.contains('aq-next')){const q=Q.find(x=>x.id===id);if(!q)return;
