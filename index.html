@@ -974,7 +974,7 @@ async function api(u, o = {}) {
   }
 }
 </script>
-<style>#tabs button[data-t=io],#tg{display:none}</style><meta name="jei-build" content="1798036874"></head><body>
+<style>#tabs button[data-t=io],#tg{display:none}</style><meta name="jei-build" content="1798036959"></head><body>
 <style>
 /* 11/27 디자인 5번(주황) — 아래는 주간모드, 야간모드는 맨 끝 theme 스크립트가 이 색들을 어둡게 바꿔 줌 */
 :root{--navy:#231916;--gold:#E4742C;--gold2:#B4541A;--acc:#B4541A;--bg:#f8f5f3;--line:#e9e0da}
@@ -4912,7 +4912,10 @@ const NEXT={'승인 대기':'승인 완료','입력 대기':'뱅크 등록함','
 const DR=new Map(),OPEN=new Map();
 const nameGuess=r=>{const s=ownerOne(r.owner);return /^[가-힣]{2,4}$/.test(s)&&!/사장|사모|여사|대표|실장|부장|님$|씨$/.test(s)?s:''};
 const COS=['SK','KT','LG','알뜰'];
-const txt=q=>{if(DR.has(q.id))return DR.get(q.id);const r=L(q.listing_id)||{},g=telGuess(r.owner_tel),own=ownerOne((r.extra||{})['소유자(대장)']);return {seller_nm:q.seller_nm||(epiR(r)?EPI_NM:q.seller_nm??(own||nameGuess(r))),name_ok:!!q.name_ok||(epiR(r)&&(!q.seller_nm||q.seller_nm===EPI_NM))||(q.seller_nm==null&&!!own),seller_tel:q.seller_tel??g.tel,seller_co:q.seller_co??g.co,tel_ok:!!q.tel_ok||(q.seller_tel==null&&!!g.co),floor_show:q.floor_show??null,feature:q.feature||'',descr:q.descr||''}};
+const dg=v=>String(v||'').replace(/\D/g,'');
+// 12/23 이전 광고 기억: 같은 매물에서 이름 확인한 적 있고 이름이 같으면 자동 확인, 같은 번호는 통신사·번호 확인도 기억
+const prevAd=(q,fn)=>{for(const x of [...Q,...(typeof QA!=='undefined'?QA:[])])if(x.id!==q.id&&fn(x))return x;return null};
+const txt=q=>{if(DR.has(q.id))return DR.get(q.id);const r=L(q.listing_id)||{},g0=telGuess(r.owner_tel),own=ownerOne((r.extra||{})['소유자(대장)']);const pn=!isTa(q)&&q.seller_nm==null&&!own&&nameGuess(r)?prevAd(q,x=>x.listing_id===q.listing_id&&x.name_ok&&x.seller_nm===nameGuess(r)&&!x.ad_ho&&!x.ad_dong):null,gt=dg(q.seller_tel??g0.tel),pt=gt.length>=10?prevAd(q,x=>dg(x.seller_tel)===gt&&x.seller_co):null,g={...g0,co:g0.co||(pt&&pt.seller_co)||''};return {seller_nm:q.seller_nm||(epiR(r)?EPI_NM:q.seller_nm??(own||nameGuess(r))),name_ok:!!q.name_ok||(epiR(r)&&(!q.seller_nm||q.seller_nm===EPI_NM))||(q.seller_nm==null&&!!own)||!!pn,seller_tel:q.seller_tel??g.tel,seller_co:q.seller_co??g.co,tel_ok:!!q.tel_ok||(q.seller_tel==null&&!!g.co),floor_show:q.floor_show??null,feature:q.feature||'',descr:q.descr||''}};
 const missing=(d,m)=>[!d.seller_nm.trim()&&'의뢰인명',!d.name_ok&&'이름 확인 체크',m!=='전자홍보'&&!d.seller_tel.trim()&&'휴대폰 번호',m==='모바일V2'&&!d.seller_co&&'통신사',m!=='전자홍보'&&!d.tel_ok&&'번호 확인 체크',d.floor_show==null&&'층 노출 선택',!d.feature.trim()&&'매물특징',!d.descr.trim()&&'상세설명'].filter(Boolean);
 // [승인 완료]를 눌렀는데 빠진 칸이 있으면 그 칸을 빨갛게. 채우면 바로 풀림
 const MISS=new Set(),MISSK={'의뢰인명':'seller_nm','이름 확인 체크':'name_ok','휴대폰 번호':'seller_tel','통신사':'seller_co','번호 확인 체크':'tel_ok','층 노출 선택':'floor_show','매물특징':'feature','상세설명':'descr'};
