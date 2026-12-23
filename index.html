@@ -974,7 +974,7 @@ async function api(u, o = {}) {
   }
 }
 </script>
-<style>#tabs button[data-t=io],#tg{display:none}</style><meta name="jei-build" content="1798037390"></head><body>
+<style>#tabs button[data-t=io],#tg{display:none}</style><meta name="jei-build" content="1798037706"></head><body>
 <style>
 /* 11/27 디자인 5번(주황) — 아래는 주간모드, 야간모드는 맨 끝 theme 스크립트가 이 색들을 어둡게 바꿔 줌 */
 :root{--navy:#231916;--gold:#E4742C;--gold2:#B4541A;--acc:#B4541A;--bg:#f8f5f3;--line:#e9e0da}
@@ -4985,7 +4985,7 @@ function adWords(f,r){let w=String(f||'').split(/\s+/).filter(t=>t&&!DIRW.test(t
  let o='';for(const t of w){const n=o?o+' '+t:t;if(n.length<=38)o=n}return o}
 const adBody=(d,r)=>{let v=String(d||'').replace(/ ?· ?정?(?:남동|남서|동남|동북|서남|서북|북동|북서|남|북|동|서)향(?![가-힣])/g,'').replace(/(^|[ \/,(])정?(?:남동|남서|동남|동북|서남|서북|북동|북서|남|북|동|서)향(?=[ \/,)\n]|$)/gm,'$1');
  if(epiR(r)){v=v.replace(/\/?\s*준공\s*후\s*첫\s*입주/g,'');if([4,5].includes(epiFl(r)))v=v.replace(/\s*\/\s*테라스/g,'')}return v};
-function likeFeature(r,s){const epi=epiR(r),py=Math.floor(+r.pyeong||0),cat=catOf(r);
+function likeFeature(r,s){const epi=epiR(r),py=Math.ceil(+r.pyeong||0),cat=catOf(r);
  const base=/전호실보유|전매물보유|전입0|반려동물|단기|신축|역세권|용산|신용산|대로변|최고입지|입지최고|대단지|호텔식|커뮤니티|관리잘된|공원인근|통합재건축|호재|추천매물|사업자/;
  const type=/양창형|판상|드레스룸|투룸|분리형|방\d|화\d|[팬펜]트리|풀옵|통창|복층|단층|자주식|기계식|헬스장|인기타입|수납/;
  const w=[];let sized=false;
@@ -5009,7 +5009,7 @@ function compose(r,x,n){if(!n){const e0=r.extra||{};if(e0['광고특징']&&e0['�
  const kinds=[],price=[];if(/매매(?!완료)|급매/.test(d)&&+r.sale){kinds.push('매매');price.push('매매가 '+man(r.sale))}
  if(/임대전세/.test(d)&&+r.jeonse){kinds.push('전세');price.push('전세 '+man(r.jeonse))}
  if((!d||/임대월세|반전세|단기/.test(d))&&+r.rent){kinds.push('월세');price.push((+r.deposit?'보증금 '+man(r.deposit)+' / ':'')+'월세 '+man(adRent(r)))}
- const py=Math.floor(+r.pyeong||0);
+ const py=Math.ceil(+r.pyeong||0);
  const size=!py?'':cat==='아파트'?String(py):cat==='오피스텔'?'실'+py:'전용'+py;
  const hit=(re,l)=>l.filter(t=>re.test(t)).length,use=re=>hit(re,x.mineTexts)>0||hit(re,x.texts)>=2;
  const own=String(ex['구조']||'').split(',').map(s=>s.trim()).filter(Boolean);
