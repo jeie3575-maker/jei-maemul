@@ -974,7 +974,7 @@ async function api(u, o = {}) {
   }
 }
 </script>
-<style>#tabs button[data-t=io],#tg{display:none}</style><meta name="jei-build" content="1798018215"></head><body>
+<style>#tabs button[data-t=io],#tg{display:none}</style><meta name="jei-build" content="1798036874"></head><body>
 <style>
 /* 11/27 디자인 5번(주황) — 아래는 주간모드, 야간모드는 맨 끝 theme 스크립트가 이 색들을 어둡게 바꿔 줌 */
 :root{--navy:#231916;--gold:#E4742C;--gold2:#B4541A;--acc:#B4541A;--bg:#f8f5f3;--line:#e9e0da}
@@ -4922,7 +4922,7 @@ function paintMiss(){T.querySelectorAll('.aqed').forEach(ed=>{const id=ed.closes
 // [뱅크 작성]: 요청을 남기면 사무실 맥(tools/bank_fill.py)이 입력해서 임시저장까지 함
 const fillKinds=r=>{const d=String(r.deal||'');return [/매매(?!완료)|급매/.test(d)&&+r.sale&&'매매',/임대전세/.test(d)&&+r.jeonse&&'전세',/임대월세|반전세|단기/.test(d)&&+r.rent&&'월세'].filter(Boolean)};
 let FILLT=null;
-function fillCell(q,r){const f=((SLOT.counts||{}).fill||{})[q.id];if(q.status==='서명 대기')return f&&f.s==='done'?`<em class="ok">임시저장 ${E(f.no||'')}</em> <span class="mut" style="font-size:11.5px">${E(f.msg||'')}</span>`:'';if(q.status!=='입력 대기')return '';const busy=f&&(f.s==='req'||f.s==='run'),old=busy&&Date.now()-new Date(f.at)>5*6e4;
+function fillCell(q,r){const f=((SLOT.counts||{}).fill||{})[q.id];if(q.status==='서명 대기'){if(!(f&&f.s==='done'))return '';const pp=((SLOT.counts||{}).prep||{})[q.id],pb=pp&&pp.s==='req'&&Date.now()-new Date(pp.at||0)<10*6e4;return `<em class="ok">임시저장 ${E(f.no||'')}</em> <button class="b aq-prep" title="뱅크 임시저장 수정 화면에 소유자명·번호를 미리 채워 둬요(저장·전송·등록은 안 눌러요)">${pb?'준비 중…':'등록 준비'}</button>${pp&&pp.s==='done'?` <em class="ok" style="font-size:11.5px">채워 뒀어요(크롬 탭)</em>`:pp&&pp.s==='err'?` <em class="st">${E(pp.msg||'')}</em>`:''} <span class="mut" style="font-size:11.5px">${E(f.msg||'')}</span>`}if(q.status!=='입력 대기')return '';const busy=f&&(f.s==='req'||f.s==='run'),old=busy&&Date.now()-new Date(f.at)>5*6e4;
  if(busy&&!FILLT)FILLT=setTimeout(async()=>{FILLT=null;if(T.hidden||F!=='서명 대기')return;if(T.contains(document.activeElement?.closest?.('input,textarea,select')||null)){body();return}await load();draw()},15000);
  const k=fillKinds(r),btn=busy&&!old?'':k.length?k.map(x=>`<button class="b p aq-fill" data-kind="${x}">뱅크 작성${k.length>1?'('+x+')':''}</button>`).join(''):'<em class="wn">거래·금액 확인</em>';
  const st=!f?'':busy?`<em class="wn">${old?'5분 넘게 대기 · 사무실 맥이 켜져 있는지 확인':f.s==='run'?'작성 중…':'요청함 · 곧 시작'}</em>`:f.s==='done'?`<em class="ok">임시저장 ${E(f.no||'')}</em> <span class="mut" style="font-size:11.5px">${E(f.msg||'')}</span>`:`<em class="st">작성 실패: ${E(f.msg||'')}</em>`;
@@ -5163,6 +5163,7 @@ T.addEventListener('click',async e=>{const t=e.target,f=t.closest('[data-f]'),th
   derive(r);const n=prev?prev.n+1:0,w=compose(r,x,n);GEN.set(id,{n,f:w.feature,d:w.descr});DR.set(id,{...txt(q),...w});OPEN.set(id,true);body();toastS('글을 채웠어요. 읽어 보고 [글 저장]을 눌러 주세요')}
  else if(t.classList.contains('aq-ref')){const q=Q.find(x=>x.id===id),a=REF.get(id)?.mine[+t.dataset.i];if(!q||!a)return;DR.set(id,{...txt(q),feature:a.text.slice(0,38)});body();toastS(a.text.length>38?'38자까지만 넣었어요. 다듬어 주세요':'매물특징에 넣었어요')}
  else if(t.classList.contains('aq-save')){const q=Q.find(x=>x.id===id);if(!q)return;t.disabled=true;await saveTxt(q,q.status==='입력 대기'?{status:'승인 대기'}:{});toastS('글을 저장했어요')}
+ else if(t.classList.contains('aq-prep')){t.disabled=true;await load();const c=SLOT.counts||{},prep={...(c.prep||{}),[id]:{s:'req',at:new Date().toISOString()}};const r2=await sb.from('ad_slot').update({counts:{...c,prep}}).eq('id',1).select('id');if(r2.error||!r2.data?.length)toastS('요청하지 못했어요');else{SLOT.counts={...c,prep};toastS('등록 준비를 요청했어요. 1분쯤 뒤 사무실 맥 크롬에 수정 화면이 열려요');draw()}}
  else if(t.classList.contains('aq-fill')){t.disabled=true;await fillReq(id,t.dataset.kind)}
  else if(t.classList.contains('aq-next')){const q=Q.find(x=>x.id===id);if(!q)return;
   if(q.status==='승인 대기'){const m=missing(txt(q),q.method);if(m.length){MISS.add(id);OPEN.set(id,true);body();T.querySelector('.aqmsg')&&T.querySelector(`[data-id="${id}"] .aqmsg`)?.scrollIntoView({block:'center',behavior:'smooth'});return toastS('먼저 채워 주세요: '+m.join(', '))}MISS.delete(id);t.disabled=true;await saveTxt(q,{status:'입력 대기'})}
