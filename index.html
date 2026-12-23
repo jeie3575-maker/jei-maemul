@@ -974,7 +974,7 @@ async function api(u, o = {}) {
   }
 }
 </script>
-<style>#tabs button[data-t=io],#tg{display:none}</style><meta name="jei-build" content="1798012597"></head><body>
+<style>#tabs button[data-t=io],#tg{display:none}</style><meta name="jei-build" content="1798012681"></head><body>
 <style>
 /* 11/27 디자인 5번(주황) — 아래는 주간모드, 야간모드는 맨 끝 theme 스크립트가 이 색들을 어둡게 바꿔 줌 */
 :root{--navy:#231916;--gold:#E4742C;--gold2:#B4541A;--acc:#B4541A;--bg:#f8f5f3;--line:#e9e0da}
@@ -4091,7 +4091,7 @@ function mtable(bars){const A=R.filter(r=>!r.del&&vis(r)),m=Array.from({length:1
  const nM=YR<+cur.slice(0,4)?12:YR>+cur.slice(0,4)?0:+cur.slice(5,7);   // 평균 = 지난 달까지 + 이번 달
  const av=(f,n=nM)=>n?Math.round(Array.from({length:nM},(_,i)=>f(i)).reduce((a,v)=>a+v,0)/n):0,W=v=>v?WON(v)+'원':'-';
  const aN=av(i=>m[i].n*10)/10,aP=av(i=>m[i].p),aC=av(costM),nO=OX.slice(0,nM).filter(v=>v).length,aO=nO?av(i=>OX[i],nO):0,aNet=av(i=>m[i].p-costM(i)-OX[i]);
- const avg=nM?addLb(`<tr class="tt av"><td>평균</td><td>${aN}</td><td>${W(av(i=>m[i].c))}</td><td>${W(aP)}</td>${hasLY?`<td>${W(av(i=>LY[i]))}</td>`:''}<td>-</td><td>${W(av(i=>U[i]))}</td><td>${W(aC)}</td>${hasOX?`<td>${W(aO)}</td>`:''}<td class="${aNet<0?'neg':''}">${W(aNet)}</td></tr>`):'';
+ const avg=nM?addLb(`<tr class="tt avr"><td>평균</td><td>${aN}</td><td>${W(av(i=>m[i].c))}</td><td>${W(aP)}</td>${hasLY?`<td>${W(av(i=>LY[i]))}</td>`:''}<td>-</td><td>${W(av(i=>U[i]))}</td><td>${W(aC)}</td>${hasOX?`<td>${W(aO)}</td>`:''}<td class="${aNet<0?'neg':''}">${W(aNet)}</td></tr>`):'';
  let mo=false;try{mo=false}catch(e){}
  return `<details class="mt"${mo?' open':''} ontoggle="try{localStorage.feeMtO=this.open?'1':'0'}catch(e){}"><summary>📅 ${YR}년 월별 돈 흐름 (계약 · 입금 · 못 받은 돈 · 월급 · 남은 돈) — 눌러서 펼치기/접기</summary><div class="bars" style="height:90px">${bars}</div><div class="mut" style="font-size:12px;margin:-4px 0 8px"><span style="color:#2f9e44">■</span> 입금 완료 <span style="color:#f08c00">■</span> 못 받은 돈 (계약월 기준, 만원)</div><div class="sw"><table class="pt mt2"><tr>${hdr}</tr>${body}${tot}${avg}</table></div><div class="mut" style="font-size:12px;margin:6px 0 0">· 계약 수수료 = 그 달 계약서 쓴 계약의 수수료 총액(입력된 임대·임차 수수료 + 부가세, 입력이 없는 계약은 법정 상한 추정). 들어온 돈 = 그 달 통장에 실제로 들어온 수수료.<br>· 못 받은 돈 = 그 달 계약 중 아직 수수료를 안 받은 것. 나간 월급 = 그 달 지급한 세전 월급 + 현금 지급 + 은우 지급(부가세 포함).<br>${hasOX?'운영비 = 간편장부의 임차료·관리비·광고 등(인건비 제외, 대표·실장만 보여요). ':''}누적 입금 = 1월부터 그 달까지 들어온 돈.${hasLY?' ▲▼ = 작년 같은 달보다 많이/적게 들어온 금액.':''}<br>· 평균 = 1월~이번 달 합을 달 수로 나눈 값(운영비는 입력된 달만).<br>· 직원별 월급 내역은 💵 월급표 탭에서 봐요.</div></details>`}
 // ---- 📈 순매출 (대표·실장만, 간편장부 '제이' 줄: biz_book) ----
