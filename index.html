@@ -974,7 +974,7 @@ async function api(u, o = {}) {
   }
 }
 </script>
-<style>#tabs button[data-t=io],#tg{display:none}</style><meta name="jei-build" content="1798098808"></head><body>
+<style>#tabs button[data-t=io],#tg{display:none}</style><meta name="jei-build" content="1798099061"></head><body>
 <style>
 /* 11/27 디자인 5번(주황) — 아래는 주간모드, 야간모드는 맨 끝 theme 스크립트가 이 색들을 어둡게 바꿔 줌 */
 :root{--navy:#231916;--gold:#E4742C;--gold2:#B4541A;--acc:#B4541A;--bg:#f8f5f3;--line:#e9e0da}
@@ -5059,6 +5059,21 @@ function tools(){const {all=0,cats=[],n={},g={},a={},aall=0}=CATN,o=(v,t,cur)=>`
  const keep=CT!=='전체'&&!GRP[CT]&&!cats.includes(CT)?[CT]:[];
  return `<select id="aq-ct" aria-label="분류">${o('전체','분류 전체 '+all,CT)}${Object.keys(GRP).map(i=>o(i,GRP[i][0]+' '+(g[i]||0),CT)).join('')}<optgroup label="하나씩">${[...cats,...keep].map(c=>o(c,c+' '+(n[c]||0),CT)).join('')}</optgroup></select><select id="aq-at" aria-label="광고타입">${o('전체','광고타입 전체 '+aall,AT)}${M.map(m=>o(m,m+' '+(a[m]||0),AT)).join('')}</select>`+(F!=='후보'?'':`<select id="aq-ord" aria-label="정렬">${o('rec','추천순',ORD)}${o('day','확인일순',ORD)}</select><label><input type="checkbox" id="aq-group" ${GROUP?'checked':''}> 비슷한 매물 묶기</label><label><input type="checkbox" id="aq-bank" ${BANK?'checked':''}> 뱅크 표시도</label><span class="sp" style="flex:1"></span><span class="mut">선택 <b id="aq-n">${SEL.size}</b></span><button class="b" id="aq-holdsel">선택 대기로</button><button class="b p" id="aq-up">선택 올리기</button><button class="b p" id="aq-upall" ${!BUSY&&!ALL.length?'disabled':''}>${BUSY?busyTxt():'전부 올리기 ('+ALL.length+'건)'}</button>`)}
 const goalNeed=x=>x.n1>0&&x.n1<=2?x.n1:x.n3;
+if(!window.__gpl){window.__gpl=1;document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[data-gplid]');if(!a)return;e.preventDefault();e.stopPropagation();document.querySelector('#tabs button[data-t="list"]')?.click();setTimeout(()=>{if(typeof openDrawer==='function')openDrawer(+a.dataset.gplid)},150)},true)}
+// 12/24 추천안: 중개사센터+네이버 수집+매물장 → 올릴 것 / 다시 올릴 것 / 내릴 것 / 누락 / 종료 달력
+function goalPlan(G,ups){const P=G.plan;if(!P)return '<div class="gpl-n">중개사센터 목록이 아직 없거나 4일 넘게 지났어요(화·목 수집 때 자동으로 읽어요). 로그인이 풀렸으면 디버그 크롬에서 단체 ID로 다시 로그인해 주세요.</div>';
+ const KC=k=>k==='사무실'?'오피스':k,okc=x=>inCT(KC(x.kind)),ln=x=>x.lid?`<a href="#" data-gplid="${x.lid}">${E(x.unit||'매물')}</a>`:'<span class="gmu">매물장 연결 없음</span>';
+ const it=x=>`<div class="gpi"><div><b>${E(x.t)}</b> · ${E(x.deal)} ${E(x.price||'')}</div><div class="gmu">${E(x.why)}${x.views!=null?' · 조회 '+x.views:''} · 네이버 ${E(x.no)} · ${ln(x)}</div></div>`;
+ const ag=(P.again||[]).filter(okc),dn=(P.down||[]).filter(okc),ms=(P.miss||[]).filter(okc);
+ const up=ups.slice(0,10).map(x=>`<div class="gpi"><div><b>${E(x.nm)}</b> ${x.cat} · ${x.deal} <b>${x.need}건</b>${x.core?' ★':''}</div><div class="gmu">우리 ${x.me}${x.plan?'+'+x.plan:''} · 3위 ${x.r3} <button class="b p gg" data-dj="${E(x.dj||x.nm)}" data-deal="${x.deal}">진행</button></div></div>`).join('');
+ const td=new Date(),ds=Object.entries(P.ends||{}).filter(([d])=>(new Date(d)-td)/864e5<=16),mx=Math.max(1,...ds.map(e=>e[1]));
+ const cal=ds.map(([d,n])=>`<div class="gcd${n>=20?' hot':''}" title="${d} 노출 종료 ${n}건"><div class="gcb" style="height:${Math.round(n/mx*46)+4}px"></div><div>${d.slice(5).replace('-','/')}</div><b>${n}</b></div>`).join('');
+ const hot=ds.filter(e=>e[1]>=20);
+ const box=(h,c,n,body,emp)=>`<div class="gpb ${c}"><div class="gph">${h} <b>${n}</b></div>${body||`<div class="gmu">${emp}</div>`}</div>`;
+ return `<style>.gpw{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px;margin:10px 0}.gpb{border:1px solid var(--line);border-radius:12px;padding:10px 12px;max-height:340px;overflow:auto;background:#fff}.gpb.up{border-top:4px solid #EB6100}.gpb.ag{border-top:4px solid #2b7bd6}.gpb.dn{border-top:4px solid #888}.gpb.ms{border-top:4px solid #d33}.gph{font-weight:800;font-size:15px;margin-bottom:6px}.gpi{padding:6px 0;border-top:1px solid var(--line);font-size:13.5px;line-height:1.5}.gpi:first-of-type{border-top:0}.gpc{display:flex;gap:4px;align-items:flex-end;overflow-x:auto;padding:4px 0}.gcd{text-align:center;font-size:11px;min-width:34px}.gcb{background:#c9d8ee;border-radius:3px 3px 0 0;margin:0 6px}.gcd.hot .gcb{background:#EB6100}.gcd.hot b{color:#EB6100}.gpl-n{margin:8px 0;padding:8px 12px;border-radius:10px;background:#fff3ea;font-size:13.5px}</style>
+ <div class="gh" style="margin-top:10px">오늘 할 일 <small>중개사센터 ${E(P.at||'')} 기준 · 화·목 수집 뒤 자동 계산</small></div>
+ <div class="gpw">${box('올릴 것','up',ups.length,up,'이번 자리에서 더 올릴 칸이 없어요')}${box('다시 올릴 것','ag',ag.length,ag.map(it).join(''),'없어요')}${box('내릴 것·확인','dn',dn.length,dn.map(it).join(''),'없어요')}${box('⚠ 누락','ms',ms.length,ms.map(it).join(''),'내려갔는데 다시 안 올린 광고 없어요')}</div>
+ <div class="gsc" style="margin:4px 0 10px"><div class="gst">노출 종료 달력 (16일)</div><div class="gpc">${cal||'<span class="gmu">자료 없음</span>'}</div>${hot.length?`<div style="font-size:13px">주황 날짜에 20건 넘게 한꺼번에 끝나요 → 그 전 며칠에 나눠 다시 올리면 다음 달에도 한꺼번에 몰리지 않아요.</div>`:''}<div class="gmu">다시 올릴 것 = 노출 종료 7일 안 · 순위 하위 40%(올린 지 10일 넘음) / 내릴 것 = 거래완료 표시·검증 실패·14일 넘게 조회 0 / 누락 = 지난번 떠 있던 광고가 내려갔는데 같은 매물 광고가 없음</div></div>`}
 function goalRows(){const G=(SLOT.counts||{}).gap,X=(SLOT.counts||{}).gapx||{},n=SLOT.e_count,left=n==null?null:Math.max(0,100-n-reAdj());
  if(!G||!(G.cells||[]).length)return '<div class="mut" style="padding:14px">목표 현황이 아직 없어요. 네이버 수집 뒤 자동으로 채워져요.</div>';
  const MK=m=>m==='모바일V2'?'V2':m,csAll=G.cells.map(x=>({...x,need:goalNeed(x),ex:!!X[x.k]||x.lock,mk:x.mk||{}}));
@@ -5080,6 +5095,7 @@ function goalRows(){const G=(SLOT.counts||{}).gap,X=(SLOT.counts||{}).gapx||{},n
  <div class="aqs" style="gap:22px;flex-wrap:wrap"><span style="margin-right:24px">제외 안 한 칸 필요 합계 <b>${sum}</b>건</span><span>전자홍보 남은 자리 <b>${['오피스텔','아파트'].reduce((a,k)=>a+(leftOf(k)||0),0)}</b> <span class="gmu">(아파트 50 · 오피스텔 50 따로)</span></span></div>
  <div class="gsum">${['오피스텔','아파트'].filter(inCT).map(ct=>{const cc=csAll.filter(x=>x.cat===ct&&!x.ex),nd=cc.reduce((a,x)=>a+x.need,0),lf=leftOf(ct),tg=cc.filter(x=>x.need>0&&lf!=null&&cumOf[x.k]<=lf).reduce((a,x)=>a+x.need,0),mk=(G.mk||{})[ct]||{},bk=((SLOT.counts||{})[ct]||{});
   return `<div class="gsc"><div class="gst">${ct}</div><div>필요 <b>${nd}</b>건 · 이번 대상 <b>${tg}</b>건</div><div>전자홍보 남은 자리 <b>${lf??'?'}</b>/50 · 사용 중 ${bk.e??'?'} (뱅크)</div><div class="gmu">매물장 광고타입(가능 매물): 전자 <b>${mk['전자홍보']||0}</b> · 신 <b>${mk['신홍보']||0}</b> · V2 <b>${mk['V2']||0}</b></div></div>`}).join('')}</div>
+ ${goalPlan(G,ord.filter(x=>inCT(x.cat)&&(lf=>lf!=null&&cumOf[x.k]<=lf)(leftOf(x.cat))))}
  ${gl.map(g=>`<div class="gh">${E(g.a[0].nm)}${g.core?' ★':''} <small>${g.a[0].cat} · 필요 ${g.sum}건</small></div><div class="gtw"><table class="gtb"><colgroup>${[150,64,0,90,210,90,80,120].map(w=>`<col${w?` style="width:${w}px"`:''}>`).join('')}</colgroup><thead><tr><th></th><th>거래</th><th>1·2·3위 부동산 (수)</th><th>우리</th><th title="매물장 상세에 광고타입을 표시한 가능 매물">매물장 광고타입</th><th>필요</th><th>누적</th><th>상태</th></tr></thead><tbody>${g.a.map(cell).join('')}</tbody></table></div>`).join('')}`}
 function draw(){alloc();const n=SLOT.e_count,rows=ERR?'':F==='목표'?goalRows():F==='후보'?candRows():F==='재업로드'?reRows():queueRows();
  T.innerHTML=`<div class="aqs">${tally()}<span title="${n==null?'':E(new Date(SLOT.at).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'numeric',minute:'2-digit'}))+' '+E(SLOT.by_name||'')+' 기준'}">공동주택 전자홍보 ${n==null?'<b>미입력</b>':`남음 <b class="${n+reAdj()>=100?'aqfull':''}">${Math.max(0,100-n-reAdj())}</b><span class="mut">/100</span>`}</span><button class="b" id="aq-slot">고치기</button>${quota()}</div>
