@@ -974,7 +974,7 @@ async function api(u, o = {}) {
   }
 }
 </script>
-<style>#tabs button[data-t=io],#tg{display:none}</style><meta name="jei-build" content="1798102973"></head><body>
+<style>#tabs button[data-t=io],#tg{display:none}</style><meta name="jei-build" content="1798103190"></head><body>
 <style>
 /* 11/27 디자인 5번(주황) — 아래는 주간모드, 야간모드는 맨 끝 theme 스크립트가 이 색들을 어둡게 바꿔 줌 */
 :root{--navy:#231916;--gold:#E4742C;--gold2:#B4541A;--acc:#B4541A;--bg:#f8f5f3;--line:#e9e0da}
@@ -4762,8 +4762,8 @@ function afOpts(k){const base=afBase(k),m={};
  const nat=k==='dong';return Object.keys(m).sort((a,b)=>nat?String(a).localeCompare(String(b),'ko',{numeric:true}):m[b]-m[a]).map(v=>[v,m[v]])}
 // 12/24 후보 화면에도 목표: 단지×거래유형별 더 올릴 건수(목표 현황과 같은 자료, 그 뒤 올린 건 뺌) + 우리 후보 수. 누르면 그 단지·거래만
 function goalHit(nm,cat,r){if(catOf(r)!==cat)return false;const n=String(nm).replace(/\s+/g,''),d=String(r.danji||'');
- if(d==='기타'){const t=String(r.dong||'').replace(/[\s-]+/g,''),h=n.replace(/^용산/,'');return t.includes(/^소미/.test(h)?'소미':h.slice(0,3))}
- if(!d||(/리버파크/.test(n)&&!/리버파크/.test(d))||canon(d)!==canon(n))return false;
+ if(d==='기타'){const t=String(r.dong||'').replace(/[\s-]+/g,''),z=x=>x.replace(/^용산/,'').replace(/^한강로?(?=[^로])/,''),h=z(n);if(/소미/.test(t)||/^소미/.test(h))return /소미/.test(t)&&/^소미/.test(h);return z(t).includes(h.slice(0,4))}
+ if(!d||(/리버파크/.test(n)&&!/리버파크/.test(d))||(/래미안/.test(n)&&!/센트럴/.test(n))||(/신촌/.test(n)&&!/신촌/.test(String(r.dong||'')))||canon(d)!==canon(n))return false;
  const m=/시티파크([12])단지/.exec(n);return !m||String(r.dong||'').trim()[0]===m[1]}
 function pickCells(){const c=SLOT.counts||{},G=c.gap,X=c.gapx||{};if(!G||!(G.cells||[]).length)return null;
  const at=+new Date(G.at||0),nw={};let nn=0;
