@@ -975,7 +975,7 @@ async function api(u, o = {}) {
   }
 }
 </script>
-<style>#tabs button[data-t=io],#tg{display:none}</style><meta name="jei-build" content="1798188702"></head><body>
+<style>#tabs button[data-t=io],#tg{display:none}</style><meta name="jei-build" content="1798190188"></head><body>
 <style>
 /* 11/27 디자인 5번(주황) — 아래는 주간모드, 야간모드는 맨 끝 theme 스크립트가 이 색들을 어둡게 바꿔 줌 */
 :root{--navy:#231916;--gold:#E4742C;--gold2:#B4541A;--acc:#B4541A;--bg:#f8f5f3;--line:#e9e0da}
@@ -1584,15 +1584,19 @@ function studyBind(el,key,u){let landed=false;const land=async()=>{const box=el.
    const a=tb(1,'전유'),b=tb(2,'공용');box.className='';box.innerHTML=`<div style="font-size:14px;margin-bottom:6px"><b>전유+공용 ${(a.t+b.t).toFixed(2)}㎡ (${((a.t+b.t)/PY).toFixed(2)}평)</b></div><table class="bt"><tr><th>층</th><th>용도</th><th>면적</th></tr>${a.h}${b.h}</table>`}catch(e){loaded=false;box.textContent='불러오지 못했어요: '+e.message}};
  el.querySelectorAll('.st-ck').forEach(k=>k.onchange=()=>{const v=[...el.querySelectorAll('.st-ck:checked')].map(x=>x.value);try{localStorage.setItem('bldSel2',JSON.stringify(v))}catch(e){}el.querySelectorAll('section[data-st]').forEach(s=>s.hidden=!v.includes(s.dataset.st));load();land()});
  load()}
-// 12/25 소미리버파크(대장): 5~9층 오피스텔, 10~20층 아파트(원룸형=도시형생활주택) → 10층부터 주택 요율
-const somiHi=(t,ho)=>{if(!/소미/.test(t||''))return false;const h=String(ho||''),m=h.match(/(\d{1,2})\s*층/)||h.match(/(?:^|\D)(\d{1,2})\d{2}(?!\d)/);return !!m&&+m[1]>=10};
+// 12/25 도시형생활주택(도생) 층, 건축물대장 확인. 분류는 오피스텔 그대로 두고 '도생' 표시와 중개보수(주택 요율)만 층으로 판단. tools/ad_gap.py DSR 과 같은 표(같이 고치기)
+const DSR=[[/^(?!.*신촌).*에피소드/,6,99],[/DK/i,17,99],[/소미/,10,99],[/리버파크뷰/,12,99],[/프라임\s*팰리스/,13,19],[/슈프림\s*더\s*하이움/,2,6],[/삼[성정]\s*아트\s*테라스/,2,9],[/센트럴\s*포레\D*102/,11,14],[/센트럴\s*포레/,12,14]];
+const dsFl=h=>{h=String(h||'');if(BS_RE.test(h))return null;let m=/(\d{1,2})\s*층/.exec(h);if(m)return +m[1];m=/(\d{3,4})\s*호/.exec(h)||/(?:^|\D)(\d{3,4})(?!\d)/.exec(h.replace(/\d+\s*동|\d+-\d+/g,' '));return m?+m[1].slice(0,-2):null};
+const dsT=(t,ho)=>{const f=dsFl(ho),x=f==null?null:DSR.find(x=>x[0].test(t||''));return !!x&&f>=x[1]&&f<=x[2]};
+const homeT=(t,ho)=>dsT(t,ho)||(/프라임\s*팰리스/.test(t||'')&&dsFl(ho)===20);   // 프라임팰리스 20층은 대장 용도가 아파트
+const homeR=r=>!!r&&!/^(상가|오피스)$/.test(r.category||'')&&homeT((r.danji||'')+' '+(r.dong||''),r.ho);
 function feeCalc(r,u){const kd=kinds(r.deal);let src=kd.includes('매매')?'매매':'임대',amt=0,txt='';
  if(src==='매매')amt=+r.sale||0;else{const dep=+(r.deposit||r.jeonse)||0,rent=+r.rent||0;amt=kd.includes('월세')||(rent&&!kd.includes('전세'))?(()=>{let a=dep+rent*100;if(a<5000)a=dep+rent*70;return a})():(+r.jeonse||dep)}
  if(!amt)return '거래금액이 비어 있어 계산하지 못했어요.';
- const sm=somiHi((r.danji||'')+(r.dong||''),r.ho),own=(sm||r.category==='아파트'||/도시형/.test((u&&(u.etc||u.purps))||'')||/도시형/.test(r.category||''))?'주택':((u&&/오피스텔/.test(u.etc||u.purps||''))||(r.category==='오피스텔'))?'오피스텔':'기타';
+ const sm=homeR(r),own=(sm||r.category==='아파트'||/도시형/.test((u&&(u.etc||u.purps))||'')||/도시형/.test(r.category||''))?'주택':((u&&/오피스텔/.test(u.etc||u.purps||''))||(r.category==='오피스텔'))?'오피스텔':'기타';
  const T={'매매':[[5000,.6,25],[20000,.5,80],[90000,.4,0],[120000,.5,0],[150000,.6,0],[1e12,.7,0]],'임대':[[5000,.5,20],[10000,.4,30],[60000,.3,0],[120000,.4,0],[150000,.5,0],[1e12,.6,0]]};
  let rate,cap=0,note='';
- if(own==='주택'){const row=T[src].find(x=>amt<x[0]);rate=row[1];cap=row[2];if(sm)note=' (소미 10~20층은 주택 요율)'}
+ if(own==='주택'){const row=T[src].find(x=>amt<x[0]);rate=row[1];cap=row[2];if(sm)note=' (도시형생활주택 층이라 주택 요율)'}
  else if(own==='오피스텔'){const ar=u?u.area:(r.pyeong?r.pyeong*PY:99);if(ar<=85){rate=src==='매매'?.5:.4;note=' (전용 85㎡ 이하 + 전용 부엌·화장실 갖춘 오피스텔 기준)'}else{rate=.9;note=' (상한 0.9% 이내 협의)'}}
  else{rate=.9;note=' (상한 0.9% 이내 협의)'}
  let fee=Math.round(amt*rate/100);if(cap&&fee>cap)fee=cap;
@@ -3891,7 +3895,7 @@ const cap1=(cat,deal,amt,big)=>{const a=parseAmt(amt);if(!a)return 0;const sale=
  if(cat==='오피스텔')return Math.round(a*(big?.9:(sale?.5:.4))/100);return Math.round(a*.9/100)};
 const coOne=r=>!!String(r.split_to||'').trim();   // 공동중개(다른 부동산과) = 우리 손님 쪽 한쪽만 받음
 const bigOf=r=>{if(!r||r.cat!=='오피스텔')return false;if(r.big!=null)return !!r.big;let l=null;try{l=ROWS.find(x=>x.id===+r.listing_id)}catch(_){}if(!l)return false;let a=+(l.extra||{})['주거전용면적(㎡)']||0;if(!a){const m=String(l.typ||'').match(/^\s*[\d.]+[A-Za-z]*\s*\/\s*([\d.]+)/);if(m)a=+m[1]}return a>85};
-const catF=r=>{if(!r)return r;let t=(r.title||'')+(r.danji||'')+(r.dong||''),ho=r.ho||r.title||'';if(r.listing_id)try{const l=ROWS.find(x=>x.id===+r.listing_id);if(l){t+=(l.danji||'')+(l.dong||'');ho=l.ho||ho}}catch(_){}return somiHi(t,ho)?'도시형생활주택':r.cat};   // 12/25 소미 10층부터 주택 요율
+const catF=r=>{if(!r||/^(상가|오피스)$/.test(r.cat||''))return r&&r.cat;let l=null;if(r.listing_id)try{l=ROWS.find(x=>x.id===+r.listing_id)}catch(_){}return (l&&homeR(l))||homeT([r.title,r.danji,r.dong].filter(Boolean).join(' '),r.ho||r.title)?'도시형생활주택':r.cat};   // 12/25 도생 층은 주택 요율(DSR)
 const est=r=>cap1(catF(r),r.deal,r.amt,bigOf(r))*(coOne(r)?1:2);
 const hasDue=r=>r.fee_due!=null&&r.fee_due!=='';
 const due=r=>hasDue(r)?+r.fee_due:est(r);
@@ -4184,7 +4188,7 @@ function editor(r){document.getElementById('evm')?.remove();const o=!!r;r=r||{cd
  document.body.appendChild(el);const $=i=>el.querySelector('#'+i),num=i=>{const t=$(i).value.replace(/[,\s]/g,'');return t===''?null:(isNaN(+t)?null:+t)};
  $('x-x').onclick=()=>el.remove();
  const gv=(i)=>{const t=$(i).value.replace(/[,\s]/g,'');return t===''?null:(isNaN(+t)?null:+t)};
- const calc=()=>{const tmp={cat:$('x-ct').value,deal:$('x-dl').value,amt:$('x-am').value,listing_id:orig.listing_id};const cap=capW(tmp);let tf=0,tv=0,any=false;
+ const calc=()=>{const tmp={cat:$('x-ct').value,deal:$('x-dl').value,amt:$('x-am').value,listing_id:orig.listing_id,title:$('x-ti').value,...($('x-ti').value===(orig.title||'')?{danji:orig.danji,dong:orig.dong,ho:orig.ho}:{})};const cap=capW(tmp);let tf=0,tv=0,any=false;
   ['l','t'].forEach(k=>{const f=gv('x-'+k+'f'),vv=gv('x-'+k+'v');$('x-'+k+'v').placeholder=f!=null?'비우면 10% '+WON(Math.round(f*.1)):'비우면 10%';if(f!=null){any=true;const vat=vv==null?Math.round(f*.1):vv;tf+=f;tv+=vat;$('x-'+k+'t').textContent=WON(f+vat)}else $('x-'+k+'t').textContent='-'});
   if(auto){const b=hasDue(orig)&&tmp.amt===(orig.amt||'')&&tmp.deal===orig.deal&&tmp.cat===orig.cat?Math.round(+orig.fee_due*10000/2):cap;$('x-lf').value=($('x-st')&&$('x-st').value.trim())?'':(b||'');$('x-tf').value=b||'';tf=0;tv=0;any=false;['l','t'].forEach(k=>{const f=gv('x-'+k+'f');if(f!=null){any=true;const vv=gv('x-'+k+'v'),vat=vv==null?Math.round(f*.1):vv;tf+=f;tv+=vat;$('x-'+k+'t').textContent=WON(f+vat);$('x-'+k+'v').placeholder='비우면 10% '+WON(Math.round(f*.1))}else $('x-'+k+'t').textContent='-'})}
   const ap=parseAmt(tmp.amt)*10000,rt=ap&&any?(tf/ap*100):0;
@@ -4441,7 +4445,7 @@ window.contractOpen=async function(phone,step,host){let T,L=[];try{T=(await api(
  let auto;const calc=()=>{const a=dv.amt?csAmt(dv.amt):{},dep=a.dep,money=n=>n!=null?'금'+n.toLocaleString()+'만원':'';
  auto={종류:(r&&r.category)||'오피스텔',물건:r?cpUnit(r):'',거래유형:((r&&r.category)||'오피스텔')+' '+(dv.tp==='매매'?'매매':'임대차'),계약금액:dep!=null?(dv.tp==='매매'?'매매대금 '+money(dep):'보증금 '+money(dep)+(a.rent!=null?' / 월세 '+money(a.rent):'')):(dv.amt||''),계약금:dep!=null?money(Math.round(dep/10)):'',계약일:dv.cd?kd(dv.cd)+(dv.cdt?' '+dv.cdt:''):'계약금 일부입금 후 일주일이내 시간협의',잔금일:dv.bal||'',잔금액:dep!=null?money(dep-Math.round(dep/10)):'',기간:'2',입금일:dv.dd||'',계약금일부:'',임대인계좌:'',건물명:(r&&r.danji)||'',등기기한:'',청소비:'350,000원',부가세:(()=>{const u=String((r&&r.usage)||'');return /상가|오피스$/.test((r&&r.category)||'')||(/사업자|업무/.test(u)&&!/주거|주택|X/.test(u))?'별도':'없음'})()}};calc();
  const legalFee=()=>{const a=dv.amt?csAmt(dv.amt):{},dep=a.dep;if(dep==null)return 0;const cat=(r&&r.category)||'오피스텔',u=String((r&&r.usage)||''),biz=/상가|오피스$/.test(cat)||(/사업자|업무/.test(u)&&!/주거|주택|X/.test(u)),sale=dv.tp==='매매';let base=dep;if(!sale){const rent=a.rent||0;base=dep+rent*100;if(base<5000)base=dep+rent*70}const w=base*10000;let f;
-  if(biz)f=w*.009;else if(/오피스텔/.test(cat))f=w*(sale?.005:.004);
+  if(biz)f=w*.009;else if(/오피스텔/.test(cat)&&!homeR(r))f=w*(sale?.005:.004);
   else if(sale){const t=[[5e7,.006,25e4],[2e8,.005,8e5],[9e8,.004],[12e8,.005],[15e8,.006],[1e99,.007]].find(x=>w<x[0]);f=w*t[1];if(t[2])f=Math.min(f,t[2])}
   else{const t=[[5e7,.005,2e5],[1e8,.004,3e5],[6e8,.003],[12e8,.004],[15e8,.005],[1e99,.006]].find(x=>w<x[0]);f=w*t[1];if(t[2])f=Math.min(f,t[2])}
   return Math.round(f/10)*10};
@@ -4769,10 +4773,11 @@ function afOpts(k){const base=afBase(k),m={};
  base.forEach(r=>{const v=k==='danji'?(r.danji||''):k==='typ'?typOf(r):nDongLbl(r);if(v)m[v]=(m[v]||0)+1});
  const nat=k==='dong';return Object.keys(m).sort((a,b)=>nat?String(a).localeCompare(String(b),'ko',{numeric:true}):m[b]-m[a]).map(v=>[v,m[v]])}
 // 12/24 후보 화면에도 목표: 단지×거래유형별 더 올릴 건수(목표 현황과 같은 자료, 그 뒤 올린 건 뺌) + 우리 후보 수. 누르면 그 단지·거래만
-// 12/25 도시형생활주택(도생) 시작 층, 건축물대장 확인: 소미 10층·에피소드 6층·DK 17층(대장은 연립주택). 네이버도 소미·에피소드는 도생을 따로 묶음(DK는 한데 묶음)
-const dsHi=r=>{const f=flOf(r),d=String(r.danji||'');if(f==null||r.category==='상가'||r.category==='오피스')return false;return d==='DK'?f>=17:d==='에피소드'?f>=6:d==='기타'&&/소미/.test(r.dong||'')?f>=10:false};
-const DSN={'에피소드':'4~5층 오피스텔','에피소드(도생)':'6~20층 도시형생활주택','소미리버파크':'5~9층 오피스텔','소미리버파크(도생)':'10~20층 도시형생활주택','DK밸리뷰용산':'17층부터 도생 · 네이버는 안 나눠서 순위는 합쳐서'};
-function goalHit(nm,cat,r){if(gCat(r)!==cat)return false;let n=String(nm).replace(/\s+/g,'');const d=String(r.danji||''),ds=/\(도생\)$/.test(n);if(ds)n=n.replace('(도생)','');if((n==='에피소드'||n==='소미리버파크')&&dsHi(r)!==ds)return false;
+// 12/25 도생 표시: 층 표는 위쪽 DSR. DSP = 네이버가 도생을 따로 묶어 목표 칸도 둘로 나눈 단지(DK·프라임팰리스는 한 칸). tools/ad_gap.py DS 와 같게
+const dsHi=r=>!/^(상가|오피스)$/.test(r.category||'')&&dsT((r.danji||'')+' '+(r.dong||''),r.ho);
+const DSP=['에피소드','소미리버파크','리버파크뷰','용산센트럴포레','슈프림더하이움'];
+const DSN={'에피소드':'4~5층 오피스텔','에피소드(도생)':'6~20층 도시형생활주택','소미리버파크':'5~9층 오피스텔','소미리버파크(도생)':'10~20층 도시형생활주택','DK밸리뷰용산':'17층부터 도생 · 네이버는 안 나눠서 순위는 합쳐서','리버파크뷰':'5~11층 오피스텔','리버파크뷰(도생)':'12~20층 도시형생활주택','용산센트럴포레':'101동 11층·102동 10층까지 오피스텔','용산센트럴포레(도생)':'101동 12층·102동 11층부터 도시형생활주택','슈프림더하이움':'7~12층 오피스텔','슈프림더하이움(도생)':'2~6층 도시형생활주택','프라임팰리스':'13~19층은 도생 · 네이버 수집은 오피스텔만'};
+function goalHit(nm,cat,r){if(gCat(r)!==cat)return false;let n=String(nm).replace(/\s+/g,'');const d=String(r.danji||''),ds=/\(도생\)$/.test(n);if(ds)n=n.replace('(도생)','');if(DSP.includes(n)&&dsHi(r)!==ds)return false;
  if(d==='한신아파트'&&r.category==='전자상가')return n==='전자타운';
  if(d==='우림'&&/^우림필유/.test(n))return true;
  if(d==='기타'){const t=String(r.dong||'').replace(/[\s-]+/g,''),z=x=>x.replace(/^용산/,'').replace(/^한강로?(?=[^로])/,''),h=z(n);if(/소미/.test(t)||/^소미/.test(h))return /소미/.test(t)&&/^소미/.test(h);if(/e편한/i.test(t)&&/e편한/i.test(h)&&/파크e/i.test(t)!==/파크e/i.test(h))return false;return z(t).includes(h.slice(0,4))}
@@ -5141,7 +5146,7 @@ function renewBox(){const P=renewPlan();if(!P)return '';const T=resTot()||0,f=eF
  <table class="gtb" style="min-width:0;max-width:560px;margin:6px 0"><thead><tr><th>날짜</th><th>전자홍보</th><th>신·V2</th><th></th></tr></thead><tbody>${rows}</tbody></table>
  <div class="gmu">앞당김 = 만료 전이라도 그날 기존 광고를 내리고 '복사'로 같은 지번에 다시 올림(지번 다르게 올리면 중복·거래완료 처리됨) · 숫자에 마우스를 대면 매물 이름${P.before.length?' · 주간 전에 끝나는 '+P.before.length+'건은 만료일에 다시 올리고 다음 달부터 주간에 맞춰요':''}${P.auto?' · 기간은 자동(공동주택 만료가 가장 많이 몰린 1주일)':''}</div></div>`}
 // 12/25: 매물장 광고타입 칸을 눌러 바꾸면 화·목 계산을 안 기다리고 바로 숫자가 바뀌게 화면에서 다시 셈(계산식은 tools/ad_gap.py 와 같음)
-const gCat=r=>/^(상가|오피스)$/.test(r.category||'')?catOf(r):/^(에피소드|DK)$/.test(r.danji||'')||(r.danji==='기타'&&/소미/.test(r.dong||''))?'오피스텔':r.danji==='한신아파트'&&r.category==='전자상가'?'아파트':catOf(r);
+const gCat=r=>/^(상가|오피스)$/.test(r.category||'')?catOf(r):/^(에피소드|DK)$/.test(r.danji||'')||(r.danji==='기타'&&/소미|리버파크뷰|센트럴포레|슈프림더하이움/.test(r.dong||''))?'오피스텔':r.danji==='한신아파트'&&r.category==='전자상가'?'아파트':catOf(r);
 const adSet=r=>String(r.ad_type||'').split(',').map(x=>x.trim()).filter(Boolean),GMT=['전자홍보','신홍보','V2'];
 let GMC=null;
 function gMine(){if(GMC&&GMC.R===ROWS&&Date.now()-GMC.t<3000)return GMC;const G=(SLOT.counts||{}).gap||{},av=ROWS.filter(r=>r.category&&r.category!=='휴지통'&&kinds(r.deal).length),by={},tot={};
