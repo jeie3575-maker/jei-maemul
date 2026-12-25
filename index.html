@@ -975,7 +975,7 @@ async function api(u, o = {}) {
   }
 }
 </script>
-<style>#tabs button[data-t=io],#tg{display:none}</style><meta name="jei-build" content="1798181401"></head><body>
+<style>#tabs button[data-t=io],#tg{display:none}</style><meta name="jei-build" content="1798181673"></head><body>
 <style>
 /* 11/27 디자인 5번(주황) — 아래는 주간모드, 야간모드는 맨 끝 theme 스크립트가 이 색들을 어둡게 바꿔 줌 */
 :root{--navy:#231916;--gold:#E4742C;--gold2:#B4541A;--acc:#B4541A;--bg:#f8f5f3;--line:#e9e0da}
@@ -5104,14 +5104,14 @@ function goalPlan(G,ups){const P=G.plan;if(!P)return '<div class="gpl-n">중개�
  const KC=k=>k==='사무실'?'오피스':k,okc=x=>inCT(KC(x.kind)),ln=x=>x.lid?`<a href="#" data-gplid="${x.lid}">${E(x.unit||'매물')}</a>`:'<span class="gmu">매물장 연결 없음</span>';
  const it=x=>`<div class="gpi"><div><b>${E(x.t)}</b> · ${E(x.deal)} ${E(x.price||'')}</div><div class="gmu">${E(x.why)}${x.views!=null&&!/조회/.test(x.why||'')?' · 조회 '+x.views:''} · 네이버 ${E(x.no)} · ${ln(x)}</div></div>`;
  const ag=(P.again||[]).filter(okc),dn=(P.down||[]).filter(okc),ms=(P.miss||[]).filter(okc);
- const up=ups.slice(0,10).map(x=>`<div class="gpi"><div><b>${E(x.nm)}</b> ${x.cat} · ${x.deal} <b>${x.need}건</b>${x.core?' ★':''}</div><div class="gmu">우리 ${gLive(x)}${gTodo(x)?' (올릴 것 '+gTodo(x)+')':''} · 3위 ${x.r3} <button class="b p gg" data-gk="${E(x.nm+'|'+x.cat)}" data-dj="${E(x.dj||x.nm)}" data-deal="${x.deal}">진행</button></div></div>`).join('');
+ const up=ups.slice(0,10).map(x=>`<div class="gpi"><div><b>${E(x.nm)}</b> ${x.cat} · ${x.deal} <b>${x.need}건 더 필요</b>${x.core?' ★':''}</div><div class="gmu">우리 ${gLive(x)}${gTodo(x)?' (올릴 것 '+gTodo(x)+')':''} · 3위 ${x.r3} <button class="b p gg" data-gk="${E(x.nm+'|'+x.cat)}" data-dj="${E(x.dj||x.nm)}" data-deal="${x.deal}">진행</button></div></div>`).join('');
  const td=new Date(),ds=Object.entries(P.ends||{}).filter(([d])=>(new Date(d)-td)/864e5<=16),mx=Math.max(1,...ds.map(e=>e[1]));
  const cal=ds.map(([d,n])=>`<div class="gcd${n>=20?' hot':''}" title="${d} 노출 종료 ${n}건"><div class="gcb" style="height:${Math.round(n/mx*46)+4}px"></div><div>${d.slice(5).replace('-','/')}</div><b>${n}</b></div>`).join('');
  const hot=ds.filter(e=>e[1]>=20);
  const box=(h,c,n,body,emp)=>`<div class="gpb ${c}"><div class="gph">${h} <b>${n}</b></div>${body||`<div class="gmu">${emp}</div>`}</div>`;
  return `<style>.gpw{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px;margin:10px 0}.gpb{border:1px solid var(--line);border-radius:12px;padding:10px 12px;max-height:340px;overflow:auto;background:#fff}.gpb.up{border-top:4px solid #EB6100}.gpb.ag{border-top:4px solid #2b7bd6}.gpb.dn{border-top:4px solid #888}.gpb.ms{border-top:4px solid #d33}.gph{font-weight:800;font-size:15px;margin-bottom:6px}.gpi{padding:6px 0;border-top:1px solid var(--line);font-size:13.5px;line-height:1.5}.gpi:first-of-type{border-top:0}.gpc{display:flex;gap:4px;align-items:flex-end;overflow-x:auto;padding:4px 0}.gcd{text-align:center;font-size:11px;min-width:34px}.gcb{background:#c9d8ee;border-radius:3px 3px 0 0;margin:0 6px}.gcd.hot .gcb{background:#EB6100}.gcd.hot b{color:#EB6100}.gpl-n{margin:8px 0;padding:8px 12px;border-radius:10px;background:#fff3ea;font-size:13.5px}</style>
  <div class="gh" style="margin-top:10px">오늘 할 일 <small>중개사센터 ${E(P.at||'')} 기준 · 화·목 수집 뒤 자동 계산</small></div>
- <div class="gpw">${box('올릴 것','up',ups.length+'칸'+(ups.length>10?' <span class="gmu">(먼저 할 10칸)</span>':''),up,'이번 자리에서 더 올릴 칸이 없어요')}${box('다시 올릴 것','ag',ag.length,ag.map(it).join(''),'없어요')}${box('내릴 것·확인','dn',dn.length,dn.map(it).join(''),'없어요')}${box('⚠ 누락','ms',ms.length,ms.map(it).join(''),'내려갔는데 다시 안 올린 광고 없어요')}</div>
+ <div class="gpw">${box('더 필요한 칸','up',ups.length+'칸'+(ups.length>10?' <span class="gmu">(먼저 할 10칸)</span>':''),up,'이번 자리에서 더 필요한 칸이 없어요')}${box('다시 올릴 것','ag',ag.length,ag.map(it).join(''),'없어요')}${box('내릴 것·확인','dn',dn.length,dn.map(it).join(''),'없어요')}${box('⚠ 누락','ms',ms.length,ms.map(it).join(''),'내려갔는데 다시 안 올린 광고 없어요')}</div>
  <div class="gsc" style="margin:4px 0 10px"><div class="gst">노출 종료 달력 (16일)</div><div class="gpc">${cal||'<span class="gmu">자료 없음</span>'}</div>${hot.length?`<div style="font-size:13px">주황 날짜에 20건 넘게 한꺼번에 끝나요 → 그 전 며칠에 나눠 다시 올리면 다음 달에도 한꺼번에 몰리지 않아요.</div>`:''}<div class="gmu">다시 올릴 것 = 노출 종료 7일 안 · 순위 하위 40%(올린 지 10일 넘음) / 내릴 것 = 거래완료 표시·검증 실패·14일 넘게 조회 0 / 누락 = 지난번 떠 있던 광고가 내려갔는데 같은 매물 광고가 없음</div></div>${renewBox()}`}
 // 12/24 갱신 주간(사용자 승인): 공동주택 광고를 한 달에 1주일 동안 나눠 다시 올림. 전자홍보 먼저(합계 100 규칙), 신·V2는 뒤
 function renewPlan(){const c=SLOT.counts||{},list=RL().filter(x=>x.g==='AT'||x.g==='OP');if(!list.length)return null;
