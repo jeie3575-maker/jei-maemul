@@ -978,7 +978,7 @@ async function api(u, o = {}) {
   }
 }
 </script>
-<style>#tabs button[data-t=io],#tg{display:none}</style><meta name="jei-build" content="1798264197"></head><body>
+<style>#tabs button[data-t=io],#tg{display:none}</style><meta name="jei-build" content="1798264706"></head><body>
 <style>
 /* 11/27 디자인 5번(주황) — 아래는 주간모드, 야간모드는 맨 끝 theme 스크립트가 이 색들을 어둡게 바꿔 줌 */
 :root{--navy:#231916;--gold:#E4742C;--gold2:#B4541A;--acc:#B4541A;--bg:#f8f5f3;--line:#e9e0da}
@@ -2376,8 +2376,11 @@ function msdBind(root,key,onChange){const w=[...root.querySelectorAll('.msd')].f
  p.querySelectorAll('input').forEach(c=>c.onchange=()=>{const all=[...p.querySelectorAll('input:checked')].map(x=>x.value);t.textContent=all.filter(x=>x!=='__all').join(', ')||w.dataset.ph;onChange(c.value,c.checked,all)})}
 const catList=s=>String(s||'').split(',').map(x=>x.trim()).filter(Boolean);
 const CSDRAFT={},CS_KEEP=['cs-name','cs-ph','cs-cat','cs-deal','cs-staff','cs-stage','cs-stq','cs-first','cs-move','cs-dep','cs-rent','cs-text','cs-note','cs-pw','cs-d-tp','cs-d-amt','cs-d-dd','cs-d-cd','cs-d-cdt','cs-d-mid','cs-d-bal','cs-d-balt','cs-d-exp','cs-d-co'];
-function csKeep(el){const k=el.dataset.csk;if(!k)return;for(const i of CS_KEEP){const e=el.querySelector('#'+i);if(!e||e.type==='hidden')continue;const d=e.options?(([...e.options].find(o=>o.defaultSelected)||e.options[0])||{}).value:e.defaultValue,m=CSDRAFT[k]||(CSDRAFT[k]={});if(e.value!==d)m[i]=e.value;else delete m[i]}}
-function csRestore(el){const m=CSDRAFT[el.dataset.csk]||{};for(const i in m){const e=el.querySelector('#'+i);if(!e||e.type==='hidden')continue;e.value=m[i];e.dispatchEvent(new Event('input',{bubbles:true}));if(e.options)e.dispatchEvent(new Event('change',{bubbles:true}))}}
+function csKeep(el){const k=el.dataset.csk;if(!k)return;for(const i of CS_KEEP){const e=el.querySelector('#'+i);if(!e||e.type==='hidden')continue;const d=e.options?(([...e.options].find(o=>o.defaultSelected)||e.options[0])||{}).value:e.defaultValue,m=CSDRAFT[k]||(CSDRAFT[k]={});if(e.value!==d)m[i]=e.value;else delete m[i]}
+ // 12/26 계약 체크리스트도 저장 안 한 것은 '바뀐 항목만' 기억 (다른 사람이 그새 저장한 항목은 안 덮음)
+ if(window.__csCkRead&&el.querySelector('#cs-chk')){const A=csCkKey(JSON.parse(window.__csCk0)),B=csCkKey(window.__csCkRead()),set=Object.keys(B).filter(x=>!A[x]||A[x].v!==B[x].v||A[x].d!==B[x].d).map(x=>[x,B[x]]),del=Object.keys(A).filter(x=>!B[x]),m=CSDRAFT[k]||(CSDRAFT[k]={});if(set.length||del.length)m.__ck={set,del};else delete m.__ck}}
+const csCkKey=a=>{const n={},o={};for(const x of a){const i=n[x.t]=(n[x.t]||0)+1;o[x.t+'#'+i]=x}return o};
+function csRestore(el){const m=CSDRAFT[el.dataset.csk]||{};if(m.__ck&&window.__csCkApply&&el.querySelector('#cs-chk'))window.__csCkApply(m.__ck);for(const i in m){const e=el.querySelector('#'+i);if(!e||e.type==='hidden')continue;e.value=m[i];e.dispatchEvent(new Event('input',{bubbles:true}));if(e.options)e.dispatchEvent(new Event('change',{bubbles:true}))}}
 let CSB=null;   // 지금 손님 화면에서 '보여줄 매물' (담기 바구니와 합침)
 async function drawCSDetail(phone,fromPop){CSP=phone;const el=$('#cs-detail');if(phone&&!fromPop&&!window.__inPop&&(history.state||{}).p!==phone){try{history.pushState({jv:'cs',p:phone,t:'cs'},'')}catch(_){}}let L=[],P=[];
  if(phone){try{[L,P]=await Promise.all([api('/api/consult_get?phone='+encodeURIComponent(phone)),api('/api/client_list')]);P=P.filter(p=>p.phone===phone)}catch(e){el.textContent='못 불러왔어요: '+e.message;return}}
@@ -2538,14 +2541,18 @@ function csCheckHtml(phone,L){const st=(CST[phone]||{}).stage||'상담중',a=csC
  return `<details ${st==='계약진행'?'open':''} style="margin:8px 0;padding:8px 10px;border:1px solid var(--line);border-radius:6px"><summary style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span><b>☑ 계약 체크리스트</b> <span class="mut">${n}/${a.length} 완료</span></span><span style="margin-left:auto;display:flex;gap:6px;align-items:center"><button class="b p" type="button" id="cs-ck-save" style="font-weight:800">저장</button>${SB}</span></summary>
   <div id="cs-chk" style="display:grid;gap:3px;margin-top:6px">${a.map((x,i)=>`<div style="display:flex;gap:6px;align-items:center"><label style="flex:0 0 250px;display:flex;gap:4px;align-items:center${x.d?';color:#2b8a3e':''}"><input type="checkbox" data-ckd="${i}" ${x.d?'checked':''}> <span data-ckt="${i}">${esc(x.t)}</span></label><input data-ckv="${i}" value="${esc(x.v)}" placeholder="날짜·금액·메모" style="flex:1;min-width:0">${CS_CHECK.includes(x.t)?'':`<button class="b" data-ckx="${i}" title="이 항목 빼기">✕</button>`}</div>`).join('')}</div>
   <div style="display:flex;gap:6px;margin-top:6px"><input id="cs-ck-new" placeholder="항목 추가 (예: 커튼레일설치, 보증보험 서류)" style="flex:1"><button class="b" id="cs-ck-add">추가</button></div><div style="display:flex;gap:8px;align-items:center;margin-top:8px"><span class="mut" style="font-size:12px">체크·내용은 위 [저장]으로 저장돼요</span></div></details>`}
-function csCheckBind(phone){const tb=$('#cs-tpl-btn');if(tb)tb.onclick=e=>{e.preventDefault();e.stopPropagation();smsTplOpen('손님 관리')};const sv=$('#cs-ck-save');if(sv)sv.onclick=e=>{e.preventDefault();e.stopPropagation();$('#cs-add').click()};const sb=$('#cs-sms-btn');if(sb)sb.onclick=e=>{e.preventDefault();e.stopPropagation();smsSendOpen(phone)};const box=$('#cs-chk');window.__csCkRead=null;if(!box)return;
+function csCheckBind(phone){const tb=$('#cs-tpl-btn');if(tb)tb.onclick=e=>{e.preventDefault();e.stopPropagation();smsTplOpen('손님 관리')};const sv=$('#cs-ck-save');if(sv)sv.onclick=e=>{e.preventDefault();e.stopPropagation();$('#cs-add').click()};const sb=$('#cs-sms-btn');if(sb)sb.onclick=e=>{e.preventDefault();e.stopPropagation();smsSendOpen(phone)};const box=$('#cs-chk');window.__csCkRead=window.__csCkApply=null;if(!box)return;
  const read=()=>[...box.querySelectorAll('[data-ckt]')].map(s=>{const i=s.dataset.ckt;return {t:s.textContent,v:box.querySelector(`[data-ckv="${i}"]`).value.trim(),d:box.querySelector(`[data-ckd="${i}"]`).checked}});
  window.__csCkRead=read;window.__csCk0=JSON.stringify(read());
  const rm=b=>b.onclick=()=>b.closest('div').remove();box.querySelectorAll('[data-ckx]').forEach(rm);
  box.addEventListener('change',e=>{const c=e.target.closest('[data-ckd]');if(c)c.closest('label').style.color=c.checked?'#2b8a3e':''});
- $('#cs-ck-add').onclick=()=>{const t=$('#cs-ck-new').value.trim();if(!t)return;const i='n'+Date.now();const d=document.createElement('div');d.style.cssText='display:flex;gap:6px;align-items:center';
+ let ckn=0;const addRow=t=>{const i='n'+Date.now()+'_'+(++ckn);const d=document.createElement('div');d.style.cssText='display:flex;gap:6px;align-items:center';
   d.innerHTML=`<label style="flex:0 0 250px;display:flex;gap:4px;align-items:center"><input type="checkbox" data-ckd="${i}"> <span data-ckt="${i}">${esc(t)}</span></label><input data-ckv="${i}" placeholder="날짜·금액·메모" style="flex:1;min-width:0"><button class="b" data-ckx="${i}" title="이 항목 빼기">✕</button>`;
-  box.appendChild(d);rm(d.querySelector('[data-ckx]'));$('#cs-ck-new').value=''}}
+  box.appendChild(d);rm(d.querySelector('[data-ckx]'))};
+ $('#cs-ck-add').onclick=()=>{const t=$('#cs-ck-new').value.trim();if(!t)return;addRow(t);$('#cs-ck-new').value=''};
+ window.__csCkApply=({set,del})=>{const at=k=>{const n={};return [...box.querySelectorAll('[data-ckt]')].find(s=>{const t=s.textContent;n[t]=(n[t]||0)+1;return t+'#'+n[t]===k})};
+  for(const [k,x] of set){let s=at(k);if(!s){addRow(x.t);s=[...box.querySelectorAll('[data-ckt]')].pop()}const i=s.dataset.ckt,c=box.querySelector(`[data-ckd="${i}"]`);box.querySelector(`[data-ckv="${i}"]`).value=x.v;c.checked=x.d;c.dispatchEvent(new Event('change',{bubbles:true}))}
+  for(const k of [...del].reverse()){const s=at(k);if(s)s.closest('label').parentElement.remove()}}}
 function csShown(L){const ids=[];for(const x of L)for(const i of (x.listing_ids||[]))if(!ids.includes(i))ids.push(i);return ids}
 function csStageHtml(phone,L){const c=CST[phone]||{},st=c.stage||'상담중',ids=csShown(L);
  const auto=csAuto(phone)?`<div class="note" style="background:#fff4e6;padding:6px 10px;border-radius:6px;margin:6px 0">🔔 보여 준 매물 <a href="#" data-csopen="${c.auto_listing_id}">${esc(cpUnit(ROWS.find(r=>r.id===c.auto_listing_id)))}</a>의 가능여부가 '계약'으로 바뀌었어요 (${esc(String(c.auto_at||'').slice(0,10))}). <button class="b" id="cs-seen">확인했어요</button></div>`:'';
@@ -4409,7 +4416,7 @@ window.renderToday=async function(){const T=document.getElementById('t-today');i
  const st={};let stn=0,skel=0;ROWS.forEach(r=>{if(r.category==='휴지통')return;if(r._skel)skel++;if(isAvail(r.title)&&(r._age==null||r._age>=14)){const c=r.category||'오피스텔';st[c]=(st[c]||0)+1;stn++}});
  const card=(cls,lab,n,sub,go)=>`<div class="tc ${cls}" data-go="${go}"><span class="mut">${lab}</span><b class="n">${n}</b><small>${sub}</small></div>`;
  const sec=(t,d)=>`<div style="margin:18px 0 8px;padding:8px 12px;border-left:5px solid #E4742C;background:#fff0e5;border-radius:8px"><b style="font-size:16px">${t}</b> <span class="mut" style="font-size:12.5px">${d}</span></div>`;
- T.innerHTML=`<div class="bar"><b>${today.replace(/-/g,'.')} 오늘 할 일 한눈에</b><span class="mut">카드를 누르면 해당 목록으로 가요</span><button type="button" class="b" data-jump="td-call-sec">📞 연락</button><button type="button" class="b" data-jump="td-ad-sec">📢 광고</button></div>
+ T.innerHTML=`<div class="bar"><b>${today.replace(/-/g,'.')} 오늘 할 일 한눈에</b><span class="mut">카드를 누르면 해당 목록으로 가요</span><button type="button" class="b" data-jump="td-call-sec">📞 연락</button><button type="button" class="b" data-jump="td-ad-sec">📢 광고</button><button type="button" class="b" id="td-ref" onclick="refOpen()" style="background:#EB6100;color:#fff;border-color:#EB6100;font-weight:700" title="받은 자료 요약 — 대출·세금·시장·공급·실무·블로그 6묶음">📚 업무 참고자료실</button></div>
   <div id="td-work">${sec('📋 계약 · 할 일','다가오는 계약 · 서류 · 오늘까지 할 일')}
   ${tdF.box('ct','📋 다가오는 계약 · 서류 (30일) <span id="td-ct-n"></span>','<div id="td-ct" class="tl"><span class="mut">불러오는 중…</span></div>')}
   ${tdF.box('tk','📝 오늘까지 할 일 <span id="td-tk-n"></span>','<div class="tl" id="td-tk"><span class="mut">불러오는 중…</span></div>')}</div>
