@@ -280,7 +280,13 @@ body.side2 #drawer,body.paneonly #drawer,body.side2 #drawer .bd,body.paneonly #d
 #promo .bdoc .bt th,#promo .bdoc .bt td{white-space:normal;overflow-wrap:anywhere}#promo .bdoc .bt th{min-width:5.5em}@media(max-width:900px){#promo .bdoc .bt,#promo .bdoc .bt tbody{display:block;width:100%}#promo .bdoc .bt tr{display:flex;flex-wrap:wrap}#promo .bdoc .bt th,#promo .bdoc .bt td{white-space:normal;box-sizing:border-box;min-width:0;overflow-wrap:anywhere}#promo .bdoc .bt th{width:32%;flex:0 0 32%}#promo .bdoc .bt td{flex:0 0 68%;width:68%}#promo .bdoc .bt td[colspan]{flex:0 0 68%}#promo .bdoc .bt tr th[colspan]{flex:1 1 100%;width:100%}#promo .bdoc .bt tr>td[colspan="4"]:first-child{flex:0 0 100%;width:100%}#promo .bdoc .bm{min-width:60px}}
 .ba{color:#1a4fd6;font-weight:700}.bm{display:inline-block;min-width:110px;background:#fff8c5;border-bottom:1.5px dashed #bc8f00;padding:0 4px;outline:0}.bm:empty::before{content:attr(data-ph);color:#8a6d00;font-size:12px}
 @media print{body>*:not(#promo){display:none!important}#promo{position:static!important;background:none!important;display:block!important}#promo .box{box-shadow:none!important;width:100%!important;max-height:none!important;border-radius:0}#promo .ph,#promo .noprint{display:none!important}#promo .bm{background:none!important;border-bottom:1px solid #999}#promo .bm:empty::before{content:'';}}
-</style><style>/*JEI_IMPROVE*/
+</style><style>/*12/26 시세 탭*/.ss-help{background:#fff7ef;border:1px solid #f1d6c2;border-radius:10px;padding:9px 12px;font-size:13px;line-height:1.9;margin:8px 0 12px}
+.ss-dj{border:1px solid var(--line,#e6ddd3);border-radius:12px;margin:0 0 14px;overflow:hidden;background:#fff}.ss-h{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 14px;background:#fdeadd;border-left:6px solid #EB6100}.ss-h>b{font-size:17px}.ss-sum{display:flex;flex-wrap:wrap;gap:4px;margin-left:auto}
+.ss-r{display:flex;gap:10px;padding:10px 14px;border-top:1px solid #f0e6dc}.ss-a{flex:0 0 74px;display:flex;flex-direction:column}.ss-a b{font-size:16px}.ss-g{flex:1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.ss-b{border:1px solid #efe4da;border-radius:9px;padding:7px 9px;min-width:0}.ss-none{opacity:.55;display:flex;flex-direction:column;justify-content:center}.ss-k{font-size:12px;color:#8a5a3a;font-weight:700}.ss-k small{font-weight:400}.ss-v{font-size:15px;margin:1px 0}.ss-v b{font-size:18px;color:#231916}
+.ss-c{display:inline-block;font-size:12px;font-weight:700;padding:1px 7px;border-radius:999px;margin:2px 4px 2px 0;white-space:nowrap}.ss-up{background:#fde8e6;color:#c62828}.ss-dn{background:#e3edfb;color:#1a56b0}.ss-0{background:#f1eeea;color:#6f665f}
+.ss-sp{vertical-align:middle}.ss-few{font-size:11px;color:#9a8a7e;margin-right:4px;white-space:nowrap}.ss-l{font-size:11.5px;margin-top:2px;overflow-wrap:anywhere}
+@media(max-width:760px){.ss-r{flex-direction:column;gap:6px}.ss-a{flex:none;flex-direction:row;gap:8px;align-items:baseline}.ss-g{grid-template-columns:1fr}.ss-b{display:grid;grid-template-columns:62px 1fr;column-gap:8px;align-items:center}.ss-b>*:not(.ss-k){grid-column:2}.ss-g>.ss-none{display:none!important}.ss-b .ss-k{grid-row:1/span 3}.ss-sum{margin-left:0;width:100%}}</style><style>/*JEI_IMPROVE*/
 .age1{color:#b8860b!important}.age2{color:#d2691e!important;font-weight:700}.age3{color:#c0392b!important;font-weight:800}
 .ok-btn{border:1px solid #2e8b57;color:#2e8b57;background:#fcf9f5;border-radius:6px;font-size:12px;padding:0 6px;cursor:pointer}.ok-btn:hover{background:#2e8b57;color:#fff}
 tr.skel td{color:#999!important}
@@ -978,7 +984,7 @@ async function api(u, o = {}) {
   }
 }
 </script>
-<style>#tabs button[data-t=io],#tg{display:none}</style><meta name="jei-build" content="1798264706"></head><body>
+<style>#tabs button[data-t=io],#tg{display:none}</style><meta name="jei-build" content="1798269496"></head><body>
 <style>
 /* 11/27 디자인 5번(주황) — 아래는 주간모드, 야간모드는 맨 끝 theme 스크립트가 이 색들을 어둡게 바꿔 줌 */
 :root{--navy:#231916;--gold:#E4742C;--gold2:#B4541A;--acc:#B4541A;--bg:#f8f5f3;--line:#e9e0da}
@@ -1030,10 +1036,11 @@ main input:not([type=checkbox]):not([type=radio]),main select,main textarea{max-
 
 }</style>
 <header><b id="home-t" style="cursor:pointer" title="메인(매물장)으로">제이부동산 매물장</b><input id="pl-top" placeholder="이름·전화·단지·메모 통합조회" title="이름·전화번호·단지·메모 등 아무거나 + Enter: 매물장·손님상담일지·문자·협력업체 전체 검색"><nav id="tabs">
-<button data-t="sise">시세</button><button data-t="today" class="on">오늘</button><button data-t="list">매물장</button><button data-t="call">전화 목록</button><button data-t="mg">매물작업장</button><button data-t="cs">손님상담일지</button><button data-t="fee">수수료</button><button data-t="adq">광고</button><button data-t="cal">달력</button><button data-t="work">내 근무</button><button data-t="brief">정책·뉴스</button><button data-t="blog" hidden>블로그·방문</button><button data-t="recon">네이버 광고 대조</button><button data-t="manki">만기 알림</button><button data-t="io">백업</button></nav>
+<button data-t="sise">시세</button><button data-t="today" class="on">오늘</button><button data-t="list">매물장</button><button data-t="call">전화 목록</button><button data-t="mg">매물작업장</button><button data-t="cs">손님상담일지</button><button data-t="fee">수수료</button><button data-t="adq">광고</button><button data-t="cal">달력</button><button data-t="work">내 근무</button><button data-t="brief">정책·뉴스</button><button data-t="ref">업무 참고자료실</button><button data-t="blog" hidden>블로그·방문</button><button data-t="recon">네이버 광고 대조</button><button data-t="manki">만기 알림</button><button data-t="io">백업</button></nav>
 <span class="sp"></span><small id="info"></small><button class="fsb" id="fs-" title="글씨 작게">가−</button><button class="fsb" id="fs0" title="글씨 크기 원래대로">원본보기</button><button class="fsb" id="fs+" title="글씨 크게">가+</button><button id="refresh" title="최신 내용 다시 불러오기">새로고침</button><button type="button" id="theme-b" title="주간·야간 화면 바꾸기"></button><span id="who-b" hidden></span></header>
 <main>
 <section id="t-today"></section>
+<section id="t-ref" hidden></section>
 <section id="t-list" hidden>
  <div class="bar" id="catbar"></div>
  <div class="bar"><select id="qf" title="검색 대상"><option value="">전체</option><option value="dong">동</option><option value="ho">호수</option><option value="typ">타입</option><option value="owner">임대인</option><option value="tel">연락처</option><option value="memo">메모</option></select><span style="position:relative;display:inline-block"><input id="q" placeholder="검색 (띄어쓰기=모두, 쉼표=각각)" title="띄어쓰기로 조건을 여러 개 쓰면 모두 맞는 것만 보여요. 동·층·타입은 끝에 붙여 쓰기" style="width:240px;padding-right:26px"><button type="button" id="q-x" title="검색 지우기" hidden style="position:absolute;right:2px;top:50%;transform:translateY(-50%);border:0;background:none;font-size:18px;line-height:1;cursor:pointer;color:#888;padding:2px 6px">×</button></span>
@@ -1208,7 +1215,7 @@ const mkLead=r=>({'아파트':123,'오피스텔':62})[r&&(r.category||'오피스
 const ddHtml=(s,r)=>{const d=mkd(s,r);if(d==null)return'';let t=d<0?'지남 '+(-d)+'일':'D-'+d;if(mkMon(s,r)&&d>=0){const n=new Date(),m=(+s.slice(0,4)-n.getFullYear())*12+(+s.slice(5,7)-1-n.getMonth());t=m<=0?'이번 달':m+'개월 남음'}return `<span class="dd ${d<0?'r':d<=mkLead(r)?'r':d<=92?'o':''}">${t}</span>`};
 
 document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{if(!window.__inPop&&!window.__noTabPush&&((history.state||{}).t!==b.dataset.t||(history.state||{}).jv!=='tab')){try{history.pushState({jv:'tab',t:b.dataset.t},'')}catch(_){}}window.__noTabPush=false;if(!window.__keepScroll)window.scrollTo(0,0);document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x===b));
- document.querySelectorAll('main>section').forEach(s=>s.hidden=s.id!=='t-'+b.dataset.t);({mg:renderMg,today:renderToday,recon:loadRecon,manki:renderManki,list:renderList,co:renderCo,rta:renderRta,call:renderCall,cs:renderCS,sise:renderSise})[b.dataset.t]?.()});
+ document.querySelectorAll('main>section').forEach(s=>s.hidden=s.id!=='t-'+b.dataset.t);({mg:renderMg,today:renderToday,recon:loadRecon,manki:renderManki,list:renderList,co:renderCo,rta:renderRta,call:renderCall,cs:renderCS,sise:renderSise,ref:refRender})[b.dataset.t]?.()});
 
 function chips(el,opts,set,cb,counts){el.innerHTML=opts.map(o=>`<span class="chip ${set.has(o)?'on':''}" data-v="${esc(o)}">${esc(o)}${counts?`<i>${counts[o]||0}</i>`:''}</span>`).join('');
  el.querySelectorAll('.chip').forEach(c=>c.onclick=()=>{const v=c.dataset.v;set.has(v)?set.delete(v):set.add(v);cb()})}
@@ -1854,11 +1861,17 @@ async function smsTplOpen(theme){let cur={},DT=null;try{const r=await api('/api/
  el.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{const k=b.dataset.d;val[k]=SMS_DEF[k];paint(k)});
  el.querySelectorAll('.st-save').forEach(s=>s.onclick=async()=>{const tpl={...cur};for(const k in val){if(FK.includes(k))continue;const v=val[k].trim();if(v&&v!==SMS_DEF[k])tpl[k]=v;else delete tpl[k]}s.disabled=true;
   try{await api('/api/sms_tpl_set',{method:'POST',body:JSON.stringify({tpl})});cur=tpl;if(FK.length){let ch=0;FK.forEach(k=>{const f=DT.fee[k.slice(4)],v=val[k].trim();if(v&&v!==f.msg){f.msg=v;SMS_DEF[k]=v;ch=1}});if(ch)await api('/api/doctpl_set',{method:'POST',body:JSON.stringify({tpl:DT})})}Object.assign(init,val);toast('저장했어요')}catch(e){alert('저장 실패: '+e.message)}s.disabled=false})}
-async function refOpen(){document.getElementById('refroom')?.remove();const el=document.createElement('div');el.id='refroom';el.style.cssText='position:fixed;inset:0;z-index:10000;background:#fcf9f5;display:flex;flex-direction:column';
- el.innerHTML='<div style="display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:3px solid #E4742C"><b style="flex:1">📚 업무 참고자료실</b><button type="button" class="b" id="ref-x">닫기</button></div><iframe title="업무 참고자료실" sandbox="" style="flex:1;border:0;width:100%"></iframe>';
- document.body.appendChild(el);const close=()=>{el.remove();removeEventListener('keydown',key,true)},key=e=>{if(e.key==='Escape'){close();e.stopPropagation()}};addEventListener('keydown',key,true);el.querySelector('#ref-x').onclick=close;
- const f=el.querySelector('iframe'),msg=m=>f.srcdoc=`<meta charset="utf-8"><p style="font:15px sans-serif;padding:20px">${m}</p>`;msg('불러오는 중…');
- try{const r=await api('/api/refroom');if(r.error)throw new Error(r.error);if(r.html)f.srcdoc=r.html;else msg('아직 자료가 없어요.')}catch(e){msg('불러오지 못했어요. 인터넷을 확인하고 다시 열어 주세요.')}}
+// 12/26 업무 참고자료실을 덮는 창 대신 다른 탭처럼(정보실 ▸ 업무 참고자료실). refOpen()은 그 탭으로 이동만
+function refOpen(){const b=document.querySelector('#tabs button[data-t="ref"]');if(b)b.click()}
+const REF_DK='<style>:root{color-scheme:dark}body{background:#1e1f22;color:#e4e0da}h1{color:#f0ece6}.sub,.src,.gl,small{color:#a89c92!important}details{background:#2a2b2e;border-color:#46413c}summary{color:#e8e3dd}details[open]>summary{background:#3a2a1f;color:#f2a066}h4{color:#f09a5a}th{background:#3a2a1f;color:#f0c09a}th,td{border-color:#46413c}.st td:first-child{background:#3a2a1f!important}.kp div{border-color:#46413c;background:#26272a}.kp b{color:#f29a5a}.kp span{color:#b9ada3}.warn{background:#3a2a1f}.code{background:#2f3033}details.grp{background:#25221f;border-color:#EB6100}summary.gs{color:#f2a066}.gu{color:#e0a070}details.grp[open]>summary.gs{background:#b84c06;color:#fff}details.grp[open]>summary.gs .gu,details.grp[open]>summary.gs small{color:#ffe3cf!important}.toc{background:#2a2b2e;border-color:#46413c}.toc a{background:#2a2420;color:#f2a066}.bd li>b,.bd p>b{color:#ffb27a;background:linear-gradient(transparent 62%,#5a3416 0)}a{color:#8fbfff}</style>';
+async function refRender(force){const S=document.getElementById('t-ref');if(!S)return;const dark=document.documentElement.classList.contains('dark');
+ if(!S.firstChild){S.innerHTML='<div class="bar"><b>📚 업무 참고자료실</b><span class="mut">제목을 누르면 펼쳐져요 · 주제별 묶음을 눌러 이동</span><span class="sp" style="flex:1"></span><button type="button" class="b" id="ref-rl" title="새 자료가 올라왔으면 다시 불러오기">다시 불러오기</button></div><iframe id="ref-f" title="업무 참고자료실" sandbox="" style="display:block;width:100%;border:1px solid var(--line,#e6ddd3);border-radius:10px;background:#fff;min-height:420px"></iframe>';S.querySelector('#ref-rl').onclick=()=>refRender(true)}
+ const f=S.querySelector('#ref-f'),fit=()=>{if(S.hidden)return;f.style.height=Math.max(420,innerHeight-f.getBoundingClientRect().top-12)+'px'};fit();if(!window.__refFit){window.__refFit=1;addEventListener('resize',()=>{const x=document.getElementById('ref-f');if(x&&!document.getElementById('t-ref').hidden)x.style.height=Math.max(420,innerHeight-x.getBoundingClientRect().top-12)+'px'})}
+ const msg=m=>f.srcdoc=`<meta charset="utf-8"><p style="font:15px sans-serif;padding:20px">${m}</p>`;
+ if(!force&&window.__refHtml!=null&&f.dataset.dk===String(dark)&&f.dataset.ok)return;
+ if(force||window.__refHtml==null){msg('불러오는 중…');try{const r=await api('/api/refroom');if(r.error)throw new Error(r.error);window.__refHtml=r.html||''}catch(e){msg('불러오지 못했어요. 인터넷을 확인하고 다시 불러오기를 눌러 주세요.');return}}
+ if(!window.__refHtml){msg('아직 자료가 없어요.');return}f.srcdoc=dark?window.__refHtml.replace('</head>','<style>'+REF_DK+'</style></head>'):window.__refHtml;f.dataset.dk=String(dark);f.dataset.ok='1';fit()}
+document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#theme-b'))setTimeout(()=>{const S=document.getElementById('t-ref');if(S&&!S.hidden)refRender()},60)},true);
 function qrOpen(){const url='https://jeie-realty.github.io';const el=simpleModal('🔳 호반제이 홈페이지 QR',`<div style="text-align:center"><div id="qr-box" style="display:inline-block;padding:12px;background:#fcf9f5;border:1px solid #c9d1de;border-radius:12px"></div><p><b>${url}</b></p><p class="mut" style="font-size:13px">명함·전단지·카톡 프로필에 넣을 수 있어요. 이미지로 저장하려면 QR을 길게 누르거나 우클릭하세요.</p></div>`);
  const draw=()=>{try{new QRCode(el.querySelector('#qr-box'),{text:url,width:220,height:220})}catch(e){el.querySelector('#qr-box').textContent='QR을 만들지 못했어요: '+e.message}};
  if(window.QRCode)draw();else{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js';s.onload=draw;s.onerror=()=>{el.querySelector('#qr-box').textContent='QR 라이브러리를 못 불러왔어요 (인터넷 확인)'};document.head.appendChild(s)}}
@@ -2160,7 +2173,7 @@ async function memOpen(){
 // ---- 11/17 상단 메뉴 묶음: 매물장 · 상담일지 · 매물관리▾ · 정보실▾ ----
 (function(){const nav=document.getElementById('tabs');if(!nav)return;
  const B=t=>nav.querySelector(`button[data-t="${t}"]`),cloud=!!window.SB_URL;
- const G=[{n:'매물관리',items:[['@box','문자함'],['@vd','협력업체'],['mg','매물작업장']]},{n:'정보실',items:[['brief','정책·뉴스'],['@ref','업무 참고자료실'],['sise','시세'],['io','백업']]},{n:'설정',items:[['@man','매물장 사용설명서'],['@rc','광고 대조 확인 설정'],['@sms','문자 문구 관리'],['@qr','홈페이지 QR'],['@home','폰 홈 화면에 추가']]}];
+ const G=[{n:'매물관리',items:[['@box','문자함'],['@vd','협력업체'],['mg','매물작업장']]},{n:'정보실',items:[['brief','정책·뉴스'],['ref','업무 참고자료실'],['sise','시세'],['io','백업']]},{n:'설정',items:[['@man','매물장 사용설명서'],['@rc','광고 대조 확인 설정'],['@sms','문자 문구 관리'],['@qr','홈페이지 QR'],['@home','폰 홈 화면에 추가']]}];
  const OLD=[['call','전화 목록'],['recon','네이버 광고 대조'],['manki','만기 알림']];// 12/19 옛 화면: 설정 안에 접어 둠(2027-06 사용 여부 보고 삭제 결정)
  const HID=[...OLD,['@dir','라인별 방향표']];// 숨긴 메뉴: 실장(내 컴퓨터·내 계정)에게만 설정에 보임
  const grp=new Set();[...G,{items:OLD}].forEach(g=>g.items.forEach(([t])=>{if(!t.startsWith('@')){grp.add(t);const b=B(t);if(b)b.dataset.g='1'}}));
@@ -2491,7 +2504,8 @@ ${phone?'':`<div class="csec"><h4>👤 손님 정보·조건</h4><div style="dis
      if(text)await api('/api/consult_add',{method:'POST',body:JSON.stringify({phone:ph,name:nm,text})});
      txt=`[호반제이부동산] ${r.title}\n${CP_SITE}${r.token}\n비밀번호: ${r.pw}\n(홈페이지 [내 매물 보기]에서 전화번호+비밀번호로도 열려요 · ${String(r.expires).slice(0,10)}까지)`}
    else if(text||Object.keys(F1).some(k=>k!=='note'&&k!=='nm'&&F1[k]!==(F0[k]||'')))await api('/api/consult_add',{method:'POST',body:JSON.stringify({phone:ph,name:nm,text,...f})});
-   if(phone&&nm!==(F0.nm||'')){try{await api('/api/consult_name_set',{method:'POST',body:JSON.stringify({phone:ph,name:nm})})}catch(e){alert('이름 저장 실패: '+e.message)}
+   if(phone&&nm!==(F0.nm||'')){try{await api('/api/consult_name_set',{method:'POST',body:JSON.stringify({phone:ph,name:nm})})}catch(e){let ok=false;try{if(typeof sb!=='undefined'){const who=((await sb.auth.getUser()).data.user||{}).email||null;const q=await sb.from('consult_logs').insert({phone:ph,client_name:nm||null,kind:'name',text:nm?'손님 이름: '+nm:'손님 이름 지움',by:who});ok=!q.error}}catch(_){}if(!ok)alert('이름 저장 실패: '+e.message)}
+     jeiNameSync.feeT(ph,F0.nm||'',nm);
      if(nm){try{await api('/api/client_rename',{method:'POST',body:JSON.stringify({phone:ph,name:nm})})}catch(_){}}}
    if(CSB.length){cpSet([]);cpBtn()}
    const ct=$('#cs-cat').value;if(ct&&ct!==csLast(L,'cat'))await api('/api/consult_cat_set',{method:'POST',body:JSON.stringify({phone:ph,cat:ct})});
@@ -2565,7 +2579,7 @@ function csStageHtml(phone,L){const c=CST[phone]||{},st=c.stage||'상담중',ids
   <div id="cs-pick" hidden style="margin-top:6px">어느 매물인가요? <select id="cs-pick-sel"><option value="">보여 준 매물에서 고르기</option>${ids.map(i=>`<option value="${i}">${esc(cpUnit(ROWS.find(r=>r.id===i)))}</option>`).join('')}</select>
    <input id="cs-pick-q" list="cs-pick-dl" placeholder="또는 단지 동 호 입력" style="width:200px"><datalist id="cs-pick-dl"></datalist> <button class="b p" id="cs-pick-ok">계약진행으로</button> <button class="b" id="cs-pick-x">취소</button></div>${auto}</div>`}
 // ---- 11/17 상담일지 최종 선택 매물 → 매물장 '우리 계약' 자동 반영 ----
-async function csFeeDone(phone,stage){if(stage!=='계약완료'||!window.jeiFee)return;try{const r=await jeiFee.done(phone);window.__feeT=0;if(r.ch)toast('수수료 장부도 정산완료로 바꿨어요');else if(r.none)toast('수수료 장부에 이 계약 줄이 아직 없어요 (계약일·금액 저장 후 다시 계약완료를 눌러 주세요)');else if(r.ok===false&&r.msg)alert('수수료 장부 정산완료는 못 바꿨어요: '+r.msg)}catch(_){}}
+async function csFeeDone(phone,stage){if(!window.jeiFee)return;if(/상담중|상담종료/.test(stage||'')){try{const r=await jeiFee.cancel(phone);if(r.hid)toast('계약이 취소돼서 수수료 장부 줄도 숨겼어요 (다시 계약진행으로 바꾸면 되살아나요)')}catch(_){}return}if(stage!=='계약완료')return;try{const r=await jeiFee.done(phone);window.__feeT=0;if(r.ch)toast('수수료 장부도 정산완료로 바꿨어요');else if(r.none)toast('수수료 장부에 이 계약 줄이 아직 없어요 (계약일·금액 저장 후 다시 계약완료를 눌러 주세요)');else if(r.ok===false&&r.msg)alert('수수료 장부 정산완료는 못 바꿨어요: '+r.msg)}catch(_){}}
 async function csOurSync(phone,stage,lid){if(!lid||!['계약진행','계약완료'].includes(stage))return;
  const g=i=>{const e=document.getElementById(i);return e?e.value:''},t=new Date(),td=t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0');
  try{
@@ -2886,8 +2900,19 @@ function chkShow(){clearTimeout(chkT);chkT=setTimeout(async()=>{const n=++chkN,b
 function chkFill(el,v){const old=el.value;el.parentElement.querySelectorAll('.chk-undo').forEach(e=>e.remove());const put=x=>{el.value=x;el.closest('label')?.classList.remove('emp');el.dispatchEvent(new Event('input',{bubbles:true}))};put(v);
  const s=document.createElement('small');s.className='chk-undo';s.style.cssText='font-weight:700';s.textContent=(old||'(빈칸)')+' → '+v+' 채웠어요';const b=document.createElement('button');b.type='button';b.className='b';b.style.cssText='margin-left:6px;font-size:12px;padding:2px 8px';b.textContent='원래대로';b.onclick=e=>{e.preventDefault();s.remove();put(old)};s.appendChild(b);el.insertAdjacentElement('afterend',s)}
 $('#d-body').addEventListener('input',chkShow);new MutationObserver(m=>{if(m.some(x=>x.target.id==='d-body'))chkShow()}).observe($('#d-body'),{childList:true});
-async function saveForm(reopen){const d=collectForm();if(JSON.stringify(d)===FORM0&&CUR.id){return null}
- toast('저장 중…');let af=[];try{const t={...d};af=await Promise.race([autoFill(t),new Promise(z=>setTimeout(()=>z(null),8000))]);if(af)Object.assign(d,t);else af=[]}catch(e){af=[]}let bad=[];try{bad=await Promise.race([chkVals(d),new Promise(z=>setTimeout(()=>z([]),4000))])}catch(e){}const r=await api('/api/listings',{method:'POST',body:JSON.stringify(d)});ROWS=await api('/api/listings');renderList();FORM0=JSON.stringify(d);toast((reopen?'저장했습니다':'바뀐 내용을 자동 저장했습니다')+(af.length?' · 자동 입력: '+af.join(', '):'')+(bad.length?' · ⚠ 확인할 값: '+bad.map(x=>x.label).join(', '):''));if(reopen)openDrawer(r.id);return r}
+// 이름 연동(12/26): 수수료 장부 ↔ 상담일지 손님 이름 ↔ 매물 소유자 — 옛 이름과 같거나 빈 곳만 바꿈
+window.jeiNameSync=(()=>{const NM=s=>(String(s||'').match(/[가-힣]{2,4}/)||[''])[0],OK=s=>/^[가-힣]{2,4}$/.test(String(s||'')),P=s=>String(s||'').replace(/\D/g,'');
+ const w=(m,e)=>console.warn('이름 연동 '+m,e);
+ return{
+ async feeT(ph,o,n){ph=P(ph);if(typeof sb==='undefined'||ph.length<8||!OK(n)||o===n)return;try{let q=sb.from('fees').update({t_name:n}).eq('phone',ph).not('del','is',true);q=OK(o)?q.or(`t_name.eq.${o},t_name.is.null`):q.is('t_name',null);const r=await q;if(r.error)w('fee',r.error)}catch(e){w('fee',e)}},
+ async feeL(lid,oo,no){const o=NM(oo),n=NM(no);if(typeof sb==='undefined'||!lid||!n||o===n)return;try{let q=sb.from('fees').update({l_name:n}).eq('listing_id',lid).not('del','is',true).is('split_to',null);q=o?q.or(`l_name.eq.${o},l_name.is.null`):q.is('l_name',null);const r=await q;if(r.error)w('feeL',r.error)}catch(e){w('feeL',e)}},
+ async client(ph,o,n){ph=P(ph);if(typeof sb==='undefined'||ph.length<8||!OK(n)||o===n)return false;try{const r=await sb.from('consult_logs').select('client_name,at').eq('phone',ph).order('at',{ascending:false}).limit(30);if(r.error||!(r.data&&r.data.length))return false;const cur=(r.data.find(x=>x.client_name)||{}).client_name||'';if(cur===n||(cur&&cur!==o))return false;
+   const who=((await sb.auth.getUser()).data.user||{}).email||null;const q=await sb.from('consult_logs').insert({phone:ph,client_name:n,kind:'name',text:'손님 이름: '+n+' (수수료 장부에서 고침)',by:who});if(q.error){w('consult',q.error);return false}
+   try{await api('/api/client_rename',{method:'POST',body:JSON.stringify({phone:ph,name:n})})}catch(_){}return true}catch(e){w('consult',e);return false}},
+ async owner(lid,o,n){if(!OK(n)||o===n||typeof ROWS==='undefined')return false;const l=(ROWS||[]).find(x=>x.id===lid);if(!l)return false;const cur=String(l.owner||'');let nw;if(!cur.trim())nw=n;else if(OK(o)&&cur.includes(o))nw=cur.replace(o,n);else return false;if(nw===cur)return false;
+   try{await api('/api/listings',{method:'POST',body:JSON.stringify({id:l.id,category:l.category,owner:nw})});l.owner=nw;return true}catch(e){w('owner',e);return false}}}})();
+async function saveForm(reopen){const d=collectForm();const __o0=(()=>{try{return (JSON.parse(FORM0||'{}')||{}).owner}catch(_){return undefined}})();if(JSON.stringify(d)===FORM0&&CUR.id){return null}
+ toast('저장 중…');let af=[];try{const t={...d};af=await Promise.race([autoFill(t),new Promise(z=>setTimeout(()=>z(null),8000))]);if(af)Object.assign(d,t);else af=[]}catch(e){af=[]}let bad=[];try{bad=await Promise.race([chkVals(d),new Promise(z=>setTimeout(()=>z([]),4000))])}catch(e){}const r=await api('/api/listings',{method:'POST',body:JSON.stringify(d)});if(CUR&&CUR.id&&__o0!==undefined&&(d.owner||'')!==(__o0||''))jeiNameSync.feeL(CUR.id,__o0,d.owner);ROWS=await api('/api/listings');renderList();FORM0=JSON.stringify(d);toast((reopen?'저장했습니다':'바뀐 내용을 자동 저장했습니다')+(af.length?' · 자동 입력: '+af.join(', '):'')+(bad.length?' · ⚠ 확인할 값: '+bad.map(x=>x.label).join(', '):''));if(reopen)openDrawer(r.id);return r}
 async function closeDrawer(){if(!$('#drawer').classList.contains('on'))return;const dirty=FORM0!==null&&JSON.stringify(collectForm())!==FORM0;$('#drawer').classList.remove('on');if(dirty){try{await saveForm(false)}catch(err){alert('자동 저장 실패: '+err.message+'\n다시 열어서 [저장]을 눌러 주세요.')}}FORM0=null;if(!window.__inPop&&(history.state||{}).jv==='drawer')await new Promise(r=>{window.__popres=r;history.back();setTimeout(r,400)})}
 $('#d-close').onclick=closeDrawer;
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeDrawer()});
@@ -3280,24 +3305,39 @@ let MB='연락할 때';
 let SSCAT='오피스텔',SSDJ='';
 async function renderSise(){
  if(!RTA){try{RTA=await api('/api/rt_apt')}catch(e){RTA=[]}}
- const d0=new Date();d0.setMonth(d0.getMonth()-6);const lim=d0.toISOString().slice(0,10);
+ // 12/26 가시성 개편: 단지별 카드 · 최근 6개월 가운데값 · 그 전 6개월과 비교(▲빨강/▼파랑) · 3개월씩 1년 흐름 선
+ const dAgo=m=>{const d=new Date();d.setMonth(d.getMonth()-m);return d.toISOString().slice(0,10)};const lim=dAgo(6),lim12=dAgo(12),q9=dAgo(9),q3=dAgo(3);
  const src=SSCAT==='아파트'?RTA:(RT||[]);
- const all=src.filter(x=>x['계약일']>=lim&&!x['해제']);
+ const all12=src.filter(x=>x['계약일']>=lim12&&!x['해제']),all=all12.filter(x=>x['계약일']>=lim);
  const dj=[...new Set(all.map(x=>x['단지']))].sort();if(SSDJ&&!dj.includes(SSDJ))SSDJ='';
  $('#sise-cat').innerHTML=['오피스텔','아파트'].map(c=>`<span class="chip ${c===SSCAT?'on':''}" data-v="${c}">${c}</span>`).join('');
  $('#sise-cat').querySelectorAll('.chip').forEach(c=>c.onclick=()=>{SSCAT=c.dataset.v;SSDJ='';renderSise()});
  $('#sise-dj').innerHTML='<option value="">단지 전체</option>'+dj.map(d=>`<option ${d===SSDJ?'selected':''}>${esc(d)}</option>`).join('');
  $('#sise-dj').onchange=e=>{SSDJ=e.target.value;renderSise()};
- const rs=all.filter(x=>!SSDJ||x['단지']===SSDJ);
- $('#sise-info').textContent=`${lim} ~ 오늘 · 신고 ${rs.length.toLocaleString()}건 (해제 제외, 중위값)`;
- const med=a=>{a=a.filter(v=>typeof v==='number'&&!isNaN(v)).sort((x,y)=>x-y);if(!a.length)return null;const m=a.length>>1;return a.length%2?a[m]:Math.round((a[m-1]+a[m])/2)};
- const G={};for(const x of rs){const a=Math.round(+x['전용㎡']);if(!a)continue;const k=x['단지']+'|'+a;(G[k]||(G[k]={dj:x['단지'],a,t:{매매:[],전세:[],월세:[]}})).t[x['거래']]?.push(x)}
- const cell=(l,kind)=>{if(!l.length)return'<td class="n mut">-</td>';l=l.slice().sort((p,q)=>p['계약일']<q['계약일']?1:-1);const L=l[0];
-  const f=x=>kind==='매매'?won(x['매매가(만)']):kind==='전세'?won(x['보증금(만)']):won(x['보증금(만)'])+'/'+x['월세(만)'];
-  const m=kind==='매매'?won(med(l.map(x=>+x['매매가(만)']))):kind==='전세'?won(med(l.map(x=>+x['보증금(만)']))):won(med(l.map(x=>+x['보증금(만)'])))+'/'+med(l.map(x=>+x['월세(만)']));
-  return `<td class="n" title="최근 ${L['계약일']} ${L['층']}층 ${f(L)}"><b>${m}</b> <span class="mut">(${l.length}건)</span><br><span class="mut" style="font-size:11px">최근 ${L['계약일'].slice(5)} ${L['층']}층 ${f(L)}</span></td>`};
- const rows=Object.values(G).sort((p,q)=>p.dj<q.dj?-1:p.dj>q.dj?1:p.a-q.a);
- $('#sise').innerHTML=rows.length?`<table><thead><tr><th>단지</th><th class="n">전용㎡(평)</th><th class="n">매매</th><th class="n">전세</th><th class="n">월세 보증/월</th></tr></thead><tbody>${rows.map(g=>`<tr style="cursor:default"><td>${esc(g.dj)}</td><td class="n">${g.a}㎡ (${(g.a/3.3058).toFixed(1)}평)</td>${cell(g.t.매매,'매매')}${cell(g.t.전세,'전세')}${cell(g.t.월세,'월세')}</tr>`).join('')}</tbody></table>`:'<div class="empty">최근 6개월 신고가 없어요</div>'}
+ const djs=new Set(dj),rs12=all12.filter(x=>djs.has(x['단지'])&&(!SSDJ||x['단지']===SSDJ)),rsN=rs12.filter(x=>x['계약일']>=lim).length;
+ $('#sise-info').textContent=`최근 6개월(${lim.slice(2).replace(/-/g,'.')}~) 신고 ${rsN.toLocaleString()}건 · 해제 제외`;
+ const med=a=>{a=a.filter(v=>typeof v==='number'&&!isNaN(v)&&v>0).sort((x,y)=>x-y);if(!a.length)return null;const m=a.length>>1;return a.length%2?a[m]:Math.round((a[m-1]+a[m])/2)};
+ const val=(x,k)=>+(k==='매매'?x['매매가(만)']:k==='전세'?x['보증금(만)']:x['월세(만)']);
+ const G={};for(const x of rs12){const a=Math.round(+x['전용㎡']);if(!a)continue;const k=x['단지']+'|'+a;(G[k]||(G[k]={dj:x['단지'],a,t:{매매:[],전세:[],월세:[]}})).t[x['거래']]?.push(x)}
+ const chg=(now,pre,unit)=>{if(now==null||pre==null)return '<span class="ss-c ss-0" title="그 전 6개월에 거래가 없어 비교할 수 없어요">비교 없음</span>';const d=now-pre,p=d/pre*100;
+  if(Math.abs(p)<1)return `<span class="ss-c ss-0" title="그 전 6개월 ${won(pre)}${unit}">→ 그대로</span>`;
+  return `<span class="ss-c ${d>0?'ss-up':'ss-dn'}" title="그 전 6개월 가운데값 ${won(pre)}${unit}">${d>0?'▲':'▼'} ${won(Math.abs(d))}${unit||(Math.abs(d)%10000?'만':'')} (${d>0?'+':'−'}${Math.abs(p).toFixed(1)}%)</span>`};
+ const spark=(l,k)=>{const B=[[lim12,q9],[q9,lim],[lim,q3],[q3,'9999']].map(([f,t])=>med(l.filter(x=>x['계약일']>=f&&x['계약일']<t).map(x=>val(x,k))));const v=B.filter(x=>x!=null);if(v.length<2)return '';if(k==='월세'){const D=[[lim12,q9],[q9,lim],[lim,q3],[q3,'9999']].map(([f,t])=>med(l.filter(x=>x['계약일']>=f&&x['계약일']<t).map(x=>+x['보증금(만)']))).filter(x=>x!=null);if(Math.max(...D)/Math.max(1,Math.min(...D))>1.43)return ''}
+  const lo=Math.min(...v),hi=Math.max(...v),W=84,H=22,pt=B.map((y,i)=>y==null?null:[6+i*24,hi===lo?H/2:H-3-(y-lo)/(hi-lo)*(H-6)]).filter(Boolean),up=v[v.length-1]>=v[0];
+  const tip=B.map((y,i)=>['1년~9개월 전','9~6개월 전','6~3개월 전','최근 3개월'][i]+' '+(y==null?'거래 없음':won(y))).join('\n');
+  return `<svg class="ss-sp" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-label="1년 흐름"><title>${tip}</title><polyline fill="none" stroke="${up?'#d0342c':'#1a56b0'}" stroke-width="2" points="${pt.map(p=>p.join(',')).join(' ')}"/>${pt.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="2.4" fill="${up?'#d0342c':'#1a56b0'}"/>`).join('')}</svg>`};
+ const blk=(l12,kind)=>{const l=l12.filter(x=>x['계약일']>=lim),pre=l12.filter(x=>x['계약일']<lim);
+  if(!l.length)return `<div class="ss-b ss-none"><span class="ss-k">${kind}</span><span class="mut">최근 6개월 거래 없음</span></div>`;
+  const L=l.slice().sort((p,q)=>p['계약일']<q['계약일']?1:-1)[0],f=x=>kind==='매매'?won(x['매매가(만)']):kind==='전세'?won(x['보증금(만)']):won(x['보증금(만)'])+'/'+x['월세(만)'];
+  const dep=a=>med(a.map(x=>+x['보증금(만)'])),dOk=(a,b)=>a==null||b==null||Math.max(a,b)/Math.max(1,Math.min(a,b))<=1.43,wsOk=kind!=='월세'||dOk(dep(l),dep(pre));
+  const now=med(l.map(x=>val(x,kind))),pv=wsOk?med(pre.map(x=>val(x,kind))):null,big=kind==='월세'?`${won(med(l.map(x=>+x['보증금(만)'])))}/<b>${now}</b>`:`<b>${won(now)}</b>`;
+  return `<div class="ss-b"><span class="ss-k">${kind}${kind==='월세'?' <small>보증/월</small>':''}</span><div class="ss-v">${big}</div><div>${wsOk?chg(now,pv,kind==='월세'?'만':''):'<span class="ss-c ss-0" title="보증금 가운데값이 30% 넘게 달라 월세만 비교하면 틀려요">보증금 달라 비교 안 함</span>'}${pv!=null&&l.length+pre.length<4?'<span class="ss-few">거래 적어 참고만</span>':''}${spark(l12,kind)}</div><div class="mut ss-l">${l.length}건 · 최근 ${L['계약일'].slice(5).replace('-','/')} ${L['층']}층 ${f(L)}</div></div>`};
+ const byDj={};Object.values(G).filter(g=>['매매','전세','월세'].some(k=>g.t[k].some(x=>x['계약일']>=lim))).forEach(g=>(byDj[g.dj]||(byDj[g.dj]=[])).push(g));
+ const djSum=gs=>['매매','전세','월세'].map(k=>{const l=gs.flatMap(g=>g.t[k]),pp=x=>val(x,k)/(+x['전용㎡']||1),n=med(l.filter(x=>x['계약일']>=lim).map(pp)),p=med(l.filter(x=>x['계약일']<lim).map(pp));if(n==null||p==null)return '';if(k==='월세'){const dp=x=>+x['보증금(만)']/(+x['전용㎡']||1),a=med(l.filter(x=>x['계약일']>=lim).map(dp)),b=med(l.filter(x=>x['계약일']<lim).map(dp));if(a&&b&&Math.max(a,b)/Math.min(a,b)>1.43)return ''}const c=(n-p)/p*100;
+  return `<span class="ss-c ${Math.abs(c)<1?'ss-0':c>0?'ss-up':'ss-dn'}" title="면적 차이를 없애려고 ㎡당 금액으로 비교">${k} ${Math.abs(c)<1?'→':c>0?'▲':'▼'}${Math.abs(c)<1?'':Math.abs(c).toFixed(1)+'%'}</span>`}).join('');
+ const names=Object.keys(byDj).sort();
+ $('#sise').innerHTML=(names.length?`<div class="ss-help"><b>보는 법</b> · 큰 숫자 = <b>최근 6개월 가운데값</b>(금액순으로 줄 세운 가운데, 튀는 거래 영향 적음) · <span class="ss-c ss-up">▲ 올랐어요</span><span class="ss-c ss-dn">▼ 내렸어요</span><span class="ss-c ss-0">→ 1% 안쪽</span> = 그 전 6개월과 비교 · 작은 선 = 3개월씩 묶은 1년 흐름(왼쪽이 1년 전) · 월세는 보증금이 비슷할 때만 월 금액으로 비교</div>`:'')+
+  (names.length?names.map(n=>{const gs=byDj[n].sort((p,q)=>p.a-q.a);return `<section class="ss-dj"><div class="ss-h"><b>${esc(n)}</b><span class="mut">${gs.length}개 평형</span><span class="ss-sum">${djSum(gs)}</span></div>${gs.map(g=>`<div class="ss-r"><div class="ss-a"><b>${g.a}㎡</b><span class="mut">${(g.a/3.3058).toFixed(1)}평</span></div><div class="ss-g">${blk(g.t.매매,'매매')}${blk(g.t.전세,'전세')}${blk(g.t.월세,'월세')}</div></div>`).join('')}</section>`}).join(''):'<div class="empty">최근 6개월 신고가 없어요</div>')}
 let MKCAT=new Set(),MKSORT={k:'manki',d:1};
 // ---- 12/19 광고·만기 통합: 전화 목록·네이버 광고대조·만기알림을 한 표로 (기존 세 탭은 그대로) ----
 let MGF='all',MGHIDE=false,MGFAKE=false,MGNOTEL=true;
@@ -3983,7 +4023,8 @@ async function syncConsult(){try{
  if(st.error||dl.error)return;
  const D={};(dl.data||[]).forEach(x=>{let v={};try{v=JSON.parse(x.text)}catch(_){}D[x.phone]={v,own:x.owner,nm:x.client_name}});
  const S={};(st.data||[]).forEach(x=>S[x.phone]=x);
- const ph=new Set([...Object.keys(S).filter(p=>/계약진행|계약완료/.test(S[p].stage)),...Object.keys(D).filter(p=>D[p].v.cd&&D[p].v.amt)]);
+ const NOK=p=>S[p]&&/상담중|상담종료/.test(S[p].stage||'');   // 12/26 단계를 상담중·상담종료로 되돌렸으면 계약일·금액이 적혀 있어도 계약 아님(취소)
+ const ph=new Set([...Object.keys(S).filter(p=>/계약진행|계약완료/.test(S[p].stage)),...Object.keys(D).filter(p=>D[p].v.cd&&D[p].v.amt&&!NOK(p))]);
  const byPh={};R.forEach(r=>{if(r.phone)byPh[r.phone]=r});
  const byLC={};R.forEach(r=>{if(r.listing_id&&r.cdate)byLC[r.listing_id+'|'+r.cdate]=r});
  const RW=(typeof ROWS!=='undefined')?ROWS:[];const Lf=id=>RW.find(x=>x.id===id);
@@ -3995,6 +4036,13 @@ async function syncConsult(){try{
   if(!cdate&&!amt)return;
   const l=lid?Lf(lid):null,title=l?[l.danji,l.dong?(String(l.dong).endsWith('동')?l.dong:l.dong+'동'):'',l.ho?(String(l.ho).endsWith('호')?l.ho:l.ho+'호'):''].filter(Boolean).join(' '):(d.nm||'');
   ins.push({src:'consult',src_key:'consult:'+p,phone:p,listing_id:lid,cat:l?l.category:null,title,cdate,jdate,deal,amt,split_to:co,l_name:co?co+' 공동':(OWN[lid]||null),t_name:NM[p]||d.nm||null,owner:(s&&s.owner)||d.own||UID,by_name:''})});
+ // 12/26 계약이 깨져 상담 단계가 계약진행·완료에서 빠지면(계약일·금액도 없음) 상담일지에서 자동으로 만든 줄은 숨김. 다시 계약으로 바뀌면 되살림. 손으로 고친 줄·돈 들어온 줄은 안 건드림
+ const AD='[자동숨김: 상담 단계가 계약 아님]';
+ const CX=window.__feeCancel||'';window.__feeCancel='';   // 방금 상담 단계를 계약에서 되돌린 번호: 손으로 고친 줄·예상 수수료 적힌 줄도 돈 받은 기록만 없으면 숨김
+ R.forEach(r=>{if(r.src!=='consult'||!r.phone)return;const s=S[r.phone],live=ph.has(r.phone),auto=String(r.memo||'').includes(AD),paid=r.st_p||r.fee_got||r.l_done||r.t_done;
+  if(!r.del&&!live&&s&&!/계약진행|계약완료/.test(s.stage||'')&&!paid&&((!r.edited&&!r.l_fee&&!r.t_fee)||r.phone===CX))upd.push([r.id,{del:true,memo:((r.memo||'')+' '+AD).trim()}]);
+  else if(r.del&&auto&&live)upd.push([r.id,{del:false,memo:String(r.memo||'').replace(AD,'').trim()||null}])});
+ window.__feeHid=upd.filter(u=>u[1].del===true).length;
  if(ins.length)await sb.from('fees').upsert(ins,{onConflict:'src_key',ignoreDuplicates:true});
  for(const [id,patch] of upd)await sb.from('fees').update(patch).eq('id',id);
  if(ins.length||upd.length)await load()}catch(e){console.warn('fees sync',e)}}
@@ -4218,7 +4266,7 @@ function editor(r){document.getElementById('evm')?.remove();const o=!!r;r=r||{cd
  const el=document.createElement('div');el.id='evm';const v=k=>E(r[k]??'');
  el.innerHTML=`<style>
 #evm .bx{width:min(640px,94vw);overflow-x:hidden;background:#f4f6fa;padding:14px 14px 16px}
-#evm .hd{display:flex;align-items:center;gap:8px;margin-bottom:10px}#evm .hd b{font-size:18px}
+#evm .hd{display:flex;align-items:center;gap:8px;margin:-14px -14px 10px;padding:10px 14px;position:sticky;top:-14px;z-index:3;background:inherit;border-bottom:1px solid #dfe3ea}#evm .hd b{font-size:18px}#evm .hd small{color:#6b7280;font-size:12px}
 #evm .cd{background:#fcf9f5;border:1px solid #dfe3ea;border-radius:12px;padding:12px 14px;margin-bottom:10px}
 #evm .ct{font-size:13px;font-weight:800;color:#1f3a8a;margin-bottom:6px;letter-spacing:-.2px}
 #evm .fg2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4px 12px}#evm .fg2>div{min-width:0}#evm .sp2{grid-column:1/3}
@@ -4230,21 +4278,24 @@ function editor(r){document.getElementById('evm')?.remove();const o=!!r;r=r||{cd
 #evm .pills{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px}
 #evm .pill{background:#fffbe9;border:1px solid #f0e2a8;border-radius:10px;padding:8px 10px}#evm .pill small{display:block;color:#7a6a1e;font-size:11.5px}#evm .pill b{font-size:16px}#evm .pill.ok{background:#eaf7ec;border-color:#bfe5c6}#evm .pill.bad b{color:#e03131}
 #evm .ck{display:flex;gap:6px 14px;flex-wrap:wrap;margin:8px 0 2px}#evm .ck label{cursor:pointer;font-size:14px}
-</style><div class="bx"><div class="hd"><b>💰 ${o?'계약 수정':'계약 추가'}</b></div>
+</style><div class="bx"><div class="hd"><b>💰 ${o?'계약 수정':'계약 추가'}</b><small>닫으면 바뀐 내용 자동 저장</small><span style="flex:1"></span><button class="b" id="x-x2">닫기</button><button class="b on" id="x-s2">저장</button></div>
 <div class="cd"><div class="ct">① 계약 정보</div><div class="fg2"><div><label class="l">계약일</label>${dtBox('id="x-cd"',v('cdate'),'','')}</div><div><label class="l">잔금일</label>${dtBox('id="x-jd"',v('jdate'),'','')}</div><div class="sp2"><label class="l">단지·호</label><input type="text" id="x-ti" value="${v('title')}"></div><div><label class="l">구분</label><select id="x-dl">${['월세','전세','매매','단기','기타'].map(x=>`<option ${x===r.deal?'selected':''}>${x}</option>`).join('')}</select></div><div><label class="l">분류</label><select id="x-ct">${['오피스텔','도시형생활주택','아파트','상가','오피스','전자상가','주택·빌딩·토지'].map(x=>`<option ${x===r.cat?'selected':''}>${x}</option>`).join('')}</select></div><div class="sp2"><label class="l">금액 (만원 · 월세는 보증금/월세 예: 5000/140)</label><input type="text" id="x-am" value="${v('amt')}"></div><div><label class="l">손님 전화 (상담일지 연결)</label><input type="text" id="x-ph" value="${String(v('phone')).replace(/^prev:/,'')}">${/^prev:/.test(v('phone'))?'<small class="mut">이전 계약으로 보관한 줄 (손님의 지금 계약과는 따로)</small>':''}</div>${BOSS?`<div><label class="l">담당</label><select id="x-ow">${PPL.map(p=>`<option value="${p.id}" ${p.id===(r.owner||UID)?'selected':''}>${E(p.name)}</option>`).join('')}</select></div>`:''}</div></div>
 <div class="cd"><div class="ct">② 수수료 (금액은 원 단위)</div><div class="pills" id="x-info"></div><div class="sd lc"><div class="sdh">임대인</div><div class="fg2"><div class="sp2"><label class="l">이름</label><input type="text" id="x-ln" value="${v('l_name')}" placeholder="이름·상호"></div><div><label class="l">수수료 일자</label>${dtBox('id="x-ld"',v('l_date'),'','')}</div><div><label class="l">수수료 (원)</label><input type="text" inputmode="numeric" id="x-lf" value="${v('l_fee')}" placeholder="부가세 제외"></div><div><label class="l">부가세 (원)</label><input type="text" inputmode="numeric" id="x-lv" value="${v('l_vat')}"></div><div><label class="l">총액 (자동)</label><div class="rd" id="x-lt">-</div></div><div class="sp2" style="margin-top:4px"><label class="l">증빙</label><select id="x-lk"><option value=""></option>${['현금','현금영수증','세금계산서'].map(x=>`<option value="${x}" ${x===r.l_kind?'selected':''}>${x==='현금'?'증빙 없음(현금)':x}</option>`).join('')}</select></div><div><label class="l">거래처 번호</label><input type="text" id="x-lbz" value="${v('l_biz')}" placeholder="사업자·휴대폰번호 (주민번호 X)"></div><div><label class="l">승인번호</label><input type="text" id="x-lap" value="${v('l_appr')}" placeholder="세금계산서·현금영수증"></div><div class="sp2" style="margin-top:6px"><label style="cursor:pointer;font-size:14px"><input type="checkbox" id="x-ldn" ${r.l_done?'checked':''}> 수수료 받고 월급 정산까지 완료</label></div></div></div><div class="sd tc"><div class="sdh">임차인</div><div class="fg2"><div class="sp2"><label class="l">이름</label><input type="text" id="x-tn" value="${v('t_name')}" placeholder="이름·상호"></div><div><label class="l">수수료 일자</label>${dtBox('id="x-td"',v('t_date'),'','')}</div><div><label class="l">수수료 (원)</label><input type="text" inputmode="numeric" id="x-tf" value="${v('t_fee')}" placeholder="부가세 제외"></div><div><label class="l">부가세 (원)</label><input type="text" inputmode="numeric" id="x-tv" value="${v('t_vat')}"></div><div><label class="l">총액 (자동)</label><div class="rd" id="x-tt">-</div></div><div class="sp2" style="margin-top:4px"><label class="l">증빙</label><select id="x-tkd"><option value=""></option>${['현금','현금영수증','세금계산서'].map(x=>`<option value="${x}" ${x===r.t_kind?'selected':''}>${x==='현금'?'증빙 없음(현금)':x}</option>`).join('')}</select></div><div><label class="l">거래처 번호</label><input type="text" id="x-tbz" value="${v('t_biz')}" placeholder="사업자·휴대폰번호 (주민번호 X)"></div><div><label class="l">승인번호</label><input type="text" id="x-tap" value="${v('t_appr')}" placeholder="세금계산서·현금영수증"></div><div class="sp2" style="margin-top:6px"><label style="cursor:pointer;font-size:14px"><input type="checkbox" id="x-tdn" ${r.t_done?'checked':''}> 수수료 받고 월급 정산까지 완료</label></div></div></div></div>
 <div class="cd"><div class="ct">③ 입금·진행</div><div class="fg2"><div><label class="l">입금일</label>${dtBox('id="x-pa"',v('paid_at'),'','')}</div><div><label class="l">받은 금액 (만원, 부가세 제외)</label><input type="text" inputmode="decimal" id="x-fg" value="${v('fee_got')}" placeholder="비우면 받을 금액과 같음"></div></div><div class="ck">${[['st_p','수수료 받음 — 임대인·임차인 둘 다 받았을 때 체크']].map(([k,l])=>`<label><input type="checkbox" data-k="${k}" ${r[k]?'checked':''}> ${l}</label>`).join('')}</div></div>
 <div class="cd"><div class="ct">④ 인센·나눔·메모</div><div class="fg2">${BOSS?`<div><label class="l">인센 비율(%) — 이 계약만</label><input type="text" inputmode="decimal" id="x-ir" value="${v('inc_rate')}" placeholder="비우면 직원 기본 ${rate(r)||0}%"></div><div><label class="l">인센 금액(만원) — 직접 입력</label><input type="text" inputmode="decimal" id="x-ia" value="${v('inc_amt')}" placeholder="비우면 자동 계산"></div>`:''}<div><label class="l">나눠 준 곳 (공동중개 등)</label><input type="text" id="x-st" value="${v('split_to')}"></div><div><label class="l">나눠 준 금액(만원)</label><input type="text" inputmode="decimal" id="x-sa" value="${v('split_amt')}"></div><div class="sp2"><label class="l">메모</label><textarea id="x-mm" rows="2">${v('memo')}</textarea></div></div></div>
 <div style="display:flex;gap:8px">${o?'<button class="b" id="x-del" style="color:#c0392b">삭제</button>':''}<span style="flex:1"></span><button class="b" id="x-x">닫기</button><button class="b on" id="x-s">저장</button></div></div>`;
  document.body.appendChild(el);const $=i=>el.querySelector('#'+i),num=i=>{const t=$(i).value.replace(/[,\s]/g,'');return t===''?null:(isNaN(+t)?null:+t)};
- $('x-x').onclick=()=>el.remove();
+ const sig=()=>[...el.querySelectorAll('.bx input,.bx select,.bx textarea')].map(i=>i.type==='checkbox'?i.checked:i.value).join('\u0001');let S0='';
+ const closeAuto=async()=>{if(sig()===S0){el.remove();return}if(!$('x-ti').value.trim()&&!$('x-am').value.trim()){if(confirm('단지·호나 금액이 없어 저장할 수 없어요. 저장하지 않고 닫을까요?'))el.remove();return}el.dataset.auto='1';await $('x-s').onclick()};
+ $('x-x').onclick=closeAuto;$('x-x2').onclick=closeAuto;$('x-s2').onclick=()=>$('x-s').onclick();
+ el.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();closeAuto()}});
  const gv=(i)=>{const t=$(i).value.replace(/[,\s]/g,'');return t===''?null:(isNaN(+t)?null:+t)};
  const calc=()=>{const tmp={cat:$('x-ct').value,deal:$('x-dl').value,amt:$('x-am').value,listing_id:orig.listing_id,title:$('x-ti').value,...($('x-ti').value===(orig.title||'')?{danji:orig.danji,dong:orig.dong,ho:orig.ho}:{})};const cap=capW(tmp);let tf=0,tv=0,any=false;
   ['l','t'].forEach(k=>{const f=gv('x-'+k+'f'),vv=gv('x-'+k+'v');$('x-'+k+'v').placeholder=f!=null?'비우면 10% '+WON(Math.round(f*.1)):'비우면 10%';if(f!=null){any=true;const vat=vv==null?Math.round(f*.1):vv;tf+=f;tv+=vat;$('x-'+k+'t').textContent=WON(f+vat)}else $('x-'+k+'t').textContent='-'});
   if(auto){const b=hasDue(orig)&&tmp.amt===(orig.amt||'')&&tmp.deal===orig.deal&&tmp.cat===orig.cat?Math.round(+orig.fee_due*10000/2):cap;$('x-lf').value=($('x-st')&&$('x-st').value.trim())?'':(b||'');$('x-tf').value=b||'';tf=0;tv=0;any=false;['l','t'].forEach(k=>{const f=gv('x-'+k+'f');if(f!=null){any=true;const vv=gv('x-'+k+'v'),vat=vv==null?Math.round(f*.1):vv;tf+=f;tv+=vat;$('x-'+k+'t').textContent=WON(f+vat);$('x-'+k+'v').placeholder='비우면 10% '+WON(Math.round(f*.1))}else $('x-'+k+'t').textContent='-'})}
   const ap=parseAmt(tmp.amt)*10000,rt=ap&&any?(tf/ap*100):0;
   $('x-info').innerHTML=`<div class="pill"><small>법정 상한 (한쪽 / 양쪽)</small><b>${cap?WON(cap)+' / '+WON(cap*2):'-'}</b></div><div class="pill ${any?'ok':''}"><small>설정 수수료 (부가세 포함)</small><b>${any?WON(tf+tv)+'원':'없음 → 상한 추정'}</b>${any?`<small>${WON(tf)} + 부가세 ${WON(tv)}</small>`:''}</div><div class="pill ${any&&cap&&tf>cap*2?'bad':''}"><small>환산 요율 (거래금액 대비)</small><b>${any&&ap?(Math.round(rt*1000)/1000)+'%':'-'}</b>${any&&cap&&tf>cap*2?'<small style="color:#e03131">상한 초과</small>':''}</div>`+(cap?`<div class="x-why" style="grid-column:1/-1;font-size:13px;line-height:1.6;color:#3d4652;word-break:keep-all">${capWhy(tmp)}</div>`:'')+(auto?'<div style="grid-column:1/-1;font-size:12.5px;color:#7a6a1e">※ 지금 금액은 추정치예요(없으면 법정 상한, 합계만 있으면 반반). 다르면 아래 칸을 직접 고치세요.</div>':'')};
- el.querySelectorAll('#x-lf,#x-lv,#x-tf,#x-tv').forEach(i=>i.addEventListener('input',()=>{auto=false;calc()}));el.querySelectorAll('#x-am,#x-dl,#x-ct').forEach(i=>i.addEventListener('input',calc));calc();
+ el.querySelectorAll('#x-lf,#x-lv,#x-tf,#x-tv').forEach(i=>i.addEventListener('input',()=>{auto=false;calc()}));el.querySelectorAll('#x-am,#x-dl,#x-ct').forEach(i=>i.addEventListener('input',calc));calc();S0=sig();
  if(o)$('x-del').onclick=async()=>{if(!confirm('이 계약 줄을 지울까요?'))return;const q=await sb.from('fees').update({del:true}).eq('id',r.id).select();if(q.error||!(q.data&&q.data.length))return alert('지울 수 없어요'+(q.error?': '+q.error.message:''));r.del=true;el.remove();render()};
  $('x-s').onclick=async()=>{const row={cdate:$('x-cd').value||null,jdate:$('x-jd').value||null,title:$('x-ti').value.trim(),deal:$('x-dl').value,cat:$('x-ct').value,amt:nAmt($('x-am').value.trim())||null,fee_got:num('x-fg'),paid_at:$('x-pa').value||null,split_to:$('x-st').value.trim()||null,split_amt:num('x-sa'),memo:$('x-mm').value.trim()||null,phone:(t=>t?(/^prev:/.test((o&&r.phone)||'')?'prev:':'')+t:null)(($('x-ph').value||'').replace(/\D/g,'')),edited:true};
   {const g=i=>{const t=$(i).value.replace(/[,\s]/g,'');return t===''?null:(isNaN(+t)?null:+t)};
@@ -4256,7 +4307,10 @@ function editor(r){document.getElementById('evm')?.remove();const o=!!r;r=r||{cd
   el.querySelectorAll('input[data-k]').forEach(c=>row[c.dataset.k]=c.checked);if(row.st_p&&!row.paid_at)row.paid_at=TODAY();if(BOSS&&$('x-ow'))row.owner=$('x-ow').value;
   if(!row.title&&!row.amt)return alert('단지·호 또는 금액을 넣어 주세요');
   let q;if(o)q=await sb.from('fees').update(row).eq('id',r.id).select().single();else{row.by_name=pn(UID)||'';row.src='manual';q=await sb.from('fees').insert(row).select().single()}
-  if(q.error)return alert('저장 실패: '+q.error.message);if(o)R=R.map(x=>x.id===r.id?q.data:x);else R.unshift(q.data);el.remove();render()};
+  if(q.error){el.dataset.auto='';return alert('저장 실패: '+q.error.message)}if(o)R=R.map(x=>x.id===r.id?q.data:x);else R.unshift(q.data);const wasAuto=el.dataset.auto==='1';el.remove();render();
+  if(wasAuto&&typeof toast==='function')toast('바뀐 내용을 자동 저장했어요');
+  if(o&&window.jeiNameSync){const ph=String(row.phone||'');if(row.t_name!==(orig.t_name||null)&&ph&&!/^prev:/.test(ph))jeiNameSync.client(ph,orig.t_name||'',row.t_name||'').then(x=>x&&typeof toast==='function'&&toast('상담일지 손님 이름도 '+row.t_name+'(으)로 바꿨어요'));
+   if(row.l_name!==(orig.l_name||null)&&orig.listing_id&&!row.split_to)jeiNameSync.owner(orig.listing_id,orig.l_name||'',row.l_name||'').then(x=>x&&typeof toast==='function'&&toast('매물 소유자 이름도 '+row.l_name+'(으)로 바꿨어요'))}};
  el.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&e.target.tagName==='INPUT'&&e.target.type!=='checkbox'){e.preventDefault();$('x-s').click()}});
  setTimeout(()=>$('x-ti').focus(),50)}
 T.addEventListener('click',async e=>{
@@ -4307,7 +4361,8 @@ window.jeiFee=(()=>{let ready=0;
   if(cb){const mo=new MutationObserver(()=>{if(!document.getElementById('evm')){mo.disconnect();ready=0;cb()}});mo.observe(document.body,{childList:true})}};
  const jd=async(p,d)=>{try{await init();let r=find(p);if(!r){await syncConsult();r=find(p)}r=await adopt(p,r);if(!r||!d||r.jdate===d)return{ok:!!r};const q=await sb.from('fees').update({jdate:d}).eq('id',r.id).select().single();if(q.error)return{ok:false,msg:q.error.message};R=R.map(x=>x.id===r.id?q.data:x);ready=0;return{ok:true,ch:true}}catch(e){return{ok:false,msg:e.message}}};
  const done=async p=>{try{await init();let r=find(p);if(!r){await syncConsult();r=find(p)}r=await adopt(p,r);if(!r)return{ok:false,none:true};if(r.l_done&&r.t_done)return{ok:true};const q=await sb.from('fees').update({l_done:true,t_done:true}).eq('id',r.id).select().single();if(q.error)return{ok:false,msg:q.error.message};R=R.map(x=>x.id===r.id?q.data:x);ready=0;return{ok:true,ch:true}}catch(e){return{ok:false,msg:e.message}}};
- return{get,stat,set,open,openId,jd,done}})();
+ const cancel=async p=>{try{await init();window.__feeCancel=p;window.__feeHid=0;await syncConsult();ready=0;window.__feeT=0;return{ok:true,hid:window.__feeHid||0}}catch(e){return{ok:false,msg:e.message}}};   // 12/26 계약 취소 연동
+ return{get,stat,set,open,openId,jd,done,cancel}})();
 document.querySelector('#tabs [data-t="fee"]')?.addEventListener('click',()=>draw());
 })();
 </script>
@@ -4404,7 +4459,7 @@ window.jeiAppr=(()=>{const is=t=>!t.all&&/\[승인번호:/.test(String(t&&t.note
 // 🏠 오늘
 // 12/25 접기: 날이 바뀌면 전부 접힌 채 시작, 같은 날에는 마지막에 펴고 접은 그대로 (이 브라우저에 저장)
 window.tdF=(()=>{const get=()=>{try{const o=JSON.parse(localStorage.tdFold||'{}');return o.d===TD()?o.o||{}:{}}catch(_){return{}}};
- const DEF={data:1},on=k=>{const v=get()[k];return v==null?!!DEF[k]:!!v},set=(k,v)=>{const o=get();if(on(k)===!!v)return;o[k]=v?1:0;try{localStorage.tdFold=JSON.stringify({d:TD(),o})}catch(_){}};
+ const DEF={data:1,ct:1},on=k=>{const v=get()[k];return v==null?!!DEF[k]:!!v},set=(k,v)=>{const o=get();if(on(k)===!!v)return;o[k]=v?1:0;try{localStorage.tdFold=JSON.stringify({d:TD(),o})}catch(_){}};
  document.addEventListener('toggle',e=>{const t=e.target,k=t.dataset&&t.dataset.tf;if(k&&t.isConnected)set(k,t.open)},true);
  const day=()=>{const T=document.getElementById('t-today');if(!document.hidden&&T&&!T.hidden&&T.dataset.day&&T.dataset.day!==TD())renderToday()};document.addEventListener('visibilitychange',day);window.addEventListener('focus',day);
  return{on,set,at:k=>`data-tf="${k}"${on(k)?' open':''}`,box:(k,t,b)=>`<details class="tdf" ${`data-tf="${k}"${on(k)?' open':''}`}><summary>${t}</summary>${b}</details>`}})();
@@ -4474,7 +4529,7 @@ if(location.hash==='#smoke'||window.__smoke){const errs=[];addEventListener('err
   for(const b of [...document.querySelectorAll('#tabs button[data-t]')]){const t=b.dataset.t;const e0=errs.length;try{b.click()}catch(x){errs.push(t+':'+x.message)}await sl(900);const s=document.getElementById('t-'+t);const has=()=>s&&!s.hidden&&s.innerText.trim().length>0;for(let i=0;i<30&&!has();i++)await sl(500);const ok=has();out.push(t+':'+(ok?'ok':'EMPTY')+(errs.length>e0?'(ERR)':''))}
   document.querySelector('#tabs button[data-t="list"]').click();await sl(500);const rl=document.querySelectorAll('#t-list table tbody tr').length;out.push('listrows='+rl);
   if(window.SB_URL)out.push('jeiFee='+(window.jeiFee?'ok':'ERR없음'));
-  try{if(typeof vendorOpen==='function'){vendorOpen();await sl(1500);const pb=document.querySelector('#promo .pb'),th=document.querySelector('#vd-t th');if(pb&&th){pb.scrollTop=400;await sl(300);const r=pb.getBoundingClientRect(),el=document.elementFromPoint(r.left+30,r.top+3);out.push('vdhead='+(el&&el.closest('th')?'ok':'ERR가려짐'))}else out.push('vdhead=ERR없음');document.getElementById('pm-x')?.click()}}catch(x){out.push('vdhead=ERR '+x.message)}
+  try{if(typeof vendorOpen==='function'){vendorOpen();let pb=null,th=null;for(let i=0;i<20&&!(pb&&th);i++){await sl(300);pb=document.querySelector('#promo .pb');th=document.querySelector('#vd-t th')}if(pb&&th){pb.scrollTop=400;await sl(300);const r=pb.getBoundingClientRect(),el=document.elementFromPoint(r.left+30,r.top+3);out.push('vdhead='+(el&&el.closest('th')?'ok':'ERR가려짐'))}else out.push('vdhead=ERR없음');document.getElementById('pm-x')?.click()}}catch(x){out.push('vdhead=ERR '+x.message)}
   const bad=out.filter(x=>/EMPTY|ERR/.test(x)).length+errs.length+(rl?0:1);const pre=document.createElement('pre');pre.id='smoke-out';pre.textContent='SMOKE '+(bad?'FAIL':'PASS')+' | '+out.join(' ')+' | errors='+JSON.stringify(errs);document.body.appendChild(pre)})()}
 })();
 </script>
