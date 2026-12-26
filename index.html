@@ -12,7 +12,7 @@
 @media(max-width:700px){#mg thead{display:none}#mg table,#mg tbody,#mg tr{display:block}#mg tr{padding:6px 10px}#mg td{display:inline-block;border:0;padding:2px 10px 2px 0!important;white-space:normal!important}#mg tr.rc-grp td,#mg tr.rc-sub td,#mg tr.mg-det td{display:block}#mg .lmc{flex-wrap:wrap!important;grid-template-columns:none!important;display:flex!important;row-gap:4px}
 #mg tr[data-mgid]{display:grid;grid-template-columns:1fr auto;gap:5px 10px;align-items:center;margin:0 0 10px;padding:12px!important;border:1px solid #e4dccf;border-radius:12px;background:#fff}#mg tr[data-mgid] td{display:block;padding:0!important}#mg tr[data-mgid] td:nth-child(1){grid-column:1/-1;font-size:16px}#mg tr[data-mgid] td:nth-child(2){grid-column:1/-1}#mg tr[data-mgid] td:nth-child(3){font-size:15px;font-weight:700}#mg tr[data-mgid] td:nth-child(4){text-align:right}#mg tr[data-mgid] td:nth-child(5){grid-column:1/-1;font-size:15px;padding-top:6px!important;border-top:1px dashed #e4dccf!important}#mg tr[data-mgid] td:nth-child(5) a{font-size:17px;font-weight:700}#mg tr[data-mgid] td:nth-child(6){grid-column:1/-1;display:flex!important;flex-wrap:wrap;gap:6px;white-space:normal!important}#mg tr[data-mgid] td:nth-child(6) .b{padding:6px 12px!important;font-size:13.5px!important}}
 #mg-filters #qa-open,#mg-filters #tr-open,#mg-filters #wl-open,#mg-filters #f-skel-wrap{display:none!important}
-</style><meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=0.5,maximum-scale=5"><style>html{-webkit-text-size-adjust:100%}@media(max-width:760px){#refresh,.fsb{display:none!important}input,select,textarea{font-size:16px!important}#t-cs{overflow:visible!important}#cs-list{max-height:none!important;overflow-x:auto!important;overflow-y:visible!important}#cspanel div:has(>#cs-detail:not(:empty)) #cs-list{display:none}#cs-detail .cshd{top:46px}.cs-back{display:inline-block!important}}.cs-back{display:none}#ftclr{display:none}@media(max-width:760px){#ftclr{display:inline-block;font:inherit;font-weight:800;padding:9px 16px;border:1.5px solid #d9b3b3;border-radius:999px;background:#fcf9f5;color:#b42318;margin:0 0 8px 6px}}</style>
+</style><meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=0.5,maximum-scale=5"><style>html{-webkit-text-size-adjust:100%}@media(max-width:760px){#refresh,.fsb{display:none!important}input,select,textarea{font-size:16px!important}#t-cs{overflow:visible!important}#cs-list{max-height:none!important;overflow-x:auto!important;overflow-y:visible!important}#cspanel div:has(>#cs-detail:not(:empty)) #cs-list{display:none}.cs-back{display:inline-block!important}}.cs-back{display:none}#ftclr{display:none}@media(max-width:760px){#ftclr{display:inline-block;font:inherit;font-weight:800;padding:9px 16px;border:1.5px solid #d9b3b3;border-radius:999px;background:#fcf9f5;color:#b42318;margin:0 0 8px 6px}}</style>
 <title>제이부동산 매물장</title><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="매물장"><meta name="mobile-web-app-capable" content="yes">
 <style>
 :root{--bg:#f6f7f9;--card:#fcf9f5;--line:#e3e6ea;--text:#1d2430;--mut:#6b7480;--acc:#1f6feb;--red:#d1242f;--org:#bc4c00;--grn:#1a7f37;--yel:#fff8c5}
@@ -97,8 +97,10 @@ html:has(#promo),html:has(#qa),html:has(#evm),html:has(#refroom),body:has(#promo
 /* 11/17 상담일지 가시성 (매물 상세와 같은 스타일) */
 #cs-detail{background:#eef1f6;border-radius:12px;padding:10px}
 #cs-bar{position:sticky;bottom:calc(8px + env(safe-area-inset-bottom,0px));z-index:5;display:flex;align-items:center;gap:10px;margin:10px 0 0;padding:10px 12px;background:#fff7ef;border:1.5px solid #E4742C;border-radius:12px;box-shadow:0 4px 18px #14213d33;font-weight:700}#cs-bar[hidden]{display:none}#cs-bar span{flex:1;min-width:0}#cs-bar button{flex:none;min-height:44px;padding:8px 22px}:root.dark #cs-bar{background:#38322e;color:#eee}
-#cs-detail .cshd{position:sticky;top:0;z-index:3;display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--navy);color:#fff;border-radius:10px;padding:10px 14px;margin:0 0 12px}
-#cs-detail .cshd h4{font-size:19px;font-weight:800;color:#fff}#cs-detail .cshd a{color:#ffd76a;font-weight:700}
+#cs-detail .cshd{position:sticky;top:calc(var(--hdh,46px) + 4px);z-index:3;display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--navy);color:#fff;border-radius:10px;padding:10px 14px;margin:0 0 12px}
+#cs-detail .cshd h4{font-size:19px;font-weight:800;color:#fff}
+@media(max-width:760px){#cs-detail .cshd{padding:8px 10px;gap:6px 8px}#cs-detail .cshd>span{order:1;flex:1 1 calc(100% - 100px);min-width:0;justify-content:flex-end}#cs-detail .cshd>h4,#cs-detail .cshd>a{order:2}#cs-detail .cshd h4{font-size:16px}#cs-detail .cshd .b{padding:6px 9px;white-space:nowrap}#cs-detail .cshd #cs-add{min-width:0;overflow:hidden;text-overflow:ellipsis}}
+#cs-detail .cshd a{color:#ffd76a;font-weight:700}
 #cs-detail .csec{background:#fcf9f5;border:1px solid #c9d1de;border-radius:10px;padding:10px 14px 12px;margin:0 0 12px;box-shadow:0 1px 3px #14213d14}
 #cs-detail .csec>h4{font-size:14px;font-weight:800;color:var(--navy);background:#fff6d6;border-left:5px solid var(--gold);border-radius:4px;padding:5px 10px;margin:0 0 10px}
 #cs-detail .csec div[style*="border:1px solid var(--line)"]{border:0!important;border-top:1px dashed #d5dbe6!important;border-radius:0!important;padding:8px 0 0!important;margin:8px 0 0!important}
@@ -976,7 +978,7 @@ async function api(u, o = {}) {
   }
 }
 </script>
-<style>#tabs button[data-t=io],#tg{display:none}</style><meta name="jei-build" content="1798261415"></head><body>
+<style>#tabs button[data-t=io],#tg{display:none}</style><meta name="jei-build" content="1798264197"></head><body>
 <style>
 /* 11/27 디자인 5번(주황) — 아래는 주간모드, 야간모드는 맨 끝 theme 스크립트가 이 색들을 어둡게 바꿔 줌 */
 :root{--navy:#231916;--gold:#E4742C;--gold2:#B4541A;--acc:#B4541A;--bg:#f8f5f3;--line:#e9e0da}
@@ -2508,6 +2510,8 @@ ${phone?'':`<div class="csec"><h4>👤 손님 정보·조건</h4><div style="dis
   if(!el.__barOn){el.__barOn=1;for(const k of ['input','change','click'])el.addEventListener(k,()=>setTimeout(()=>el.__bar&&el.__bar(),0))}}
  csRestore(el);el.__bar();if(CSL)drawCSList();if(keepAt)keepAt()}
 // 보던 자리 기억 → 다시 그린 뒤 같은 칸이 같은 높이에 오게. 늦게 채워지는 칸 때문에 잠깐 몇 번 더 맞추고, 손으로 움직이면 바로 그만둠
+// 12/26 위 메뉴 높이를 재서 손님 상세 머리줄(← 목록)이 메뉴 바로 아래에 붙게
+{const h=document.querySelector('header'),f=()=>document.documentElement.style.setProperty('--hdh',h.offsetHeight+'px');if(h){f();new ResizeObserver(f).observe(h)}}
 function csSpot(el){const y=scrollY,lg=e=>{const c=e.querySelector('.cslog');return c&&c.parentElement},ly=(lg(el)||{}).scrollTop||0,ck=e=>{const c=e.querySelector('#cs-chk');return c&&c.closest('details')},co=ck(el)?ck(el).open:null;
  const a=[...el.querySelectorAll('[id]')].find(e=>{if(e.closest('#cs-bar,.cshd')||!e.offsetParent)return false;const t=e.getBoundingClientRect().top;return t>=90&&t<innerHeight}),id=a&&a.id,top=a?a.getBoundingClientRect().top:0;
  return ()=>{const d=ck(el),l=lg(el);if(d&&co!=null)d.open=co;if(l)l.scrollTop=ly;let stop=false;const off=()=>{stop=true},ev=['wheel','touchstart','keydown','mousedown'];ev.forEach(k=>addEventListener(k,off,{passive:true,once:true}));
