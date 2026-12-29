@@ -997,7 +997,7 @@ async function api(u, o = {}) {
   }
 }
 </script>
-<style>#tabs button[data-t=io],#tg{display:none}</style><meta name="jei-build" content="1798524029"></head><body>
+<style>#tabs button[data-t=io],#tg{display:none}</style><meta name="jei-build" content="1798556425"></head><body>
 <style>
 /* 11/27 디자인 5번(주황) — 아래는 주간모드, 야간모드는 맨 끝 theme 스크립트가 이 색들을 어둡게 바꿔 줌 */
 :root{--navy:#231916;--gold:#E4742C;--gold2:#B4541A;--acc:#B4541A;--bg:#f8f5f3;--line:#e9e0da}
@@ -1482,6 +1482,8 @@ function rtPinOpen(key,lid,x,y){const r=ROWS.find(a=>a.id===lid),e=(RT||[]).find
   o.remove();if(await rtPinSave(e,v))toast(b.dataset.reset?'처음 추정으로 되돌렸어요':'저장했어요 · 되돌리기는 🪪 소유자 확인에서',3000)}}
 document.addEventListener('click',ev=>{const t=ev.target.closest?.('[data-rtpin]');if(!t)return;ev.preventDefault();ev.stopPropagation();clearTimeout(window.__ct);rtPinOpen(t.dataset.rtpin,+t.dataset.lid,ev.clientX,ev.clientY)},true);
 document.addEventListener('dblclick',ev=>{if(ev.target.closest?.('[data-rtpin]'))ev.stopPropagation()},true);
+// 12/29 창 안에서 글자를 드래그하다 바깥에서 손을 떼면 '바깥 클릭'으로 잡혀 창이 닫히던 것 막기 (바깥을 제대로 누르면 그대로 닫힘)
+(()=>{let dn=null;addEventListener('mousedown',e=>{dn=e.target},true);addEventListener('click',e=>{const t=e.target,d=dn;dn=null;if(!e.isTrusted||!d||d===t||!t.contains||!t.contains(d))return;const c=getComputedStyle(t);if(c.position!=='fixed')return;const b=t.getBoundingClientRect();if(b.width>=innerWidth*.95&&b.height>=innerHeight*.95){e.stopImmediatePropagation();e.preventDefault()}},true)})();
 // 광고 의뢰인명은 한 사람: 공동명의면 앞에 적힌 이름
 const ownerOne=v=>{let n=String(v||'').replace(/\([^)]*\)/g,'').replace(/^\s*공동\s*명의\s*:?/,'').split(/[,·\/&+\n]|\s외(?=\s|\d|$)|외\s*\d|\s*공동|\s*지분|\s및\s/)[0].trim().replace(/^([가-힣]{2,4})\s+\d+$/,'$1');if(/^[가-힣]{2,4}(\s+[가-힣]{2,4})+$/.test(n))n=n.split(/\s+/)[0];return n.length<=30?n:''};
 async function ownerOpen(){if(!CUR||!CUR.id)return;const r=CUR;const A=await bldAll(),key=bldPick(A,r).key,c=key?A[key]:null,B=c&&c.bld&&c.bld[0]?c.bld[0]:{},R=c&&c.recap||{};
@@ -5172,7 +5174,10 @@ function adWords(f,r){let w=String(f||'').split(/\s+/).filter(t=>t&&!DIRW.test(t
  let o='';for(const t of w){const n=o?o+' '+t:t;if(n.length<=38)o=n}return o}
 const adBody=(d,r)=>{let v=String(d||'').replace(/ ?· ?정?(?:남동|남서|동남|동북|서남|서북|북동|북서|남|북|동|서)향(?![가-힣])/g,'').replace(/(^|[ \/,(])정?(?:남동|남서|동남|동북|서남|서북|북동|북서|남|북|동|서)향(?=[ \/,)\n]|$)/gm,'$1');
  if(epiR(r)){v=v.replace(/\/?\s*준공\s*후\s*첫\s*입주/g,'');if([4,5].includes(epiFl(r)))v=v.replace(/\s*\/\s*테라스/g,'')}return v};
-function likeFeature(r,s){const epi=epiR(r),py=Math.ceil(+r.pyeong||0),cat=catOf(r);
+// 12/29 실장: 광고 글의 실·전용 평수는 반올림(아파트 평형은 그대로). 기억해 둔 옛 글은 올림·내림으로 적힌 숫자만 반올림값으로 바꾸고, 합친 평수처럼 직접 쓴 숫자는 그대로 둠
+const adPy=r=>catOf(r)==='아파트'?Math.ceil(+r.pyeong||0):Math.round(+r.pyeong||0);
+const adPyFix=(t,r)=>{const p=+r.pyeong||0;if(!p||catOf(r)==='아파트')return t;const lo=Math.floor(p),hi=Math.ceil(p),v=adPy(r);return String(t||'').replace(/(^|[^가-힣])(실|전용)( ?)(\d+)(?![\d.]|\s*(?:㎡|m|개|층|세대))/g,(m,a,b,c,n)=>+n===lo||+n===hi?a+b+c+v:m)};
+function likeFeature(r,s){const epi=epiR(r),py=adPy(r),cat=catOf(r);
  const base=/전호실보유|전매물보유|전입0|반려동물|단기|신축|역세권|용산|신용산|대로변|최고입지|입지최고|대단지|호텔식|커뮤니티|관리잘된|공원인근|통합재건축|호재|추천매물|사업자/;
  const type=/양창형|판상|드레스룸|투룸|분리형|방\d|화\d|[팬펜]트리|풀옵|통창|복층|단층|자주식|기계식|헬스장|인기타입|수납/;
  const w=[];let sized=false;
@@ -5189,14 +5194,14 @@ function bldFacts(r){try{const A=window.__bld;if(!A)return [];const P=bldPick(A,
  const hh=+R.hhldCnt||0,ho=+R.hoCnt||0;if(hh>0)out.push('🏘️ 총 '+hh+'세대');else if(ho>0)out.push('🏘️ 총 '+ho+'호실');
  const pk=(+R.indrAutoUtcnt||0)+(+R.oudrAutoUtcnt||0);if(pk>0)out.push('🅿️ 주차 '+pk+'대');
  const ev=c.bld?c.bld.reduce((a,b)=>a+(+b.rideUseElvtCnt||0),0):0;if(ev>0)out.push('🛗 승강기 '+ev+'대');return out}catch(e){return []}}
-function compose(r,x,n){if(!n){const e0=r.extra||{};if(e0['광고특징']&&e0['광고설명'])return {feature:adWords(e0['광고특징'],r),descr:adBody(e0['광고설명'],r)}}   // 기억해 둔 특징·설명이 있으면 그걸 먼저 씀(다시 쓰기는 새로 작성)
+function compose(r,x,n){if(!n){const e0=r.extra||{};if(e0['광고특징']&&e0['광고설명'])return {feature:adPyFix(adWords(e0['광고특징'],r),r),descr:adPyFix(adBody(e0['광고설명'],r),r)}}   // 기억해 둔 특징·설명이 있으면 그걸 먼저 씀(다시 쓰기는 새로 작성)
  const sb0=n?null:sibling(r);
  const cat=catOf(r),ex=r.extra||{},d=String(r.deal||''),dj=String(r.danji||''),co=!!String(r.co_office||'').trim();
  const man=v=>won(v)+(+v%10000?'만원':'원');
  const kinds=[],price=[];if(/매매(?!완료)|급매/.test(d)&&+r.sale){kinds.push('매매');price.push('매매가 '+man(r.sale))}
  if(/임대전세/.test(d)&&+r.jeonse){kinds.push('전세');price.push('전세 '+man(r.jeonse))}
  if((!d||/임대월세|반전세|단기/.test(d))&&+r.rent){kinds.push('월세');price.push((+r.deposit?'보증금 '+man(r.deposit)+' / ':'')+'월세 '+man(adRent(r)))}
- const py=Math.ceil(+r.pyeong||0);
+ const py=adPy(r);
  const size=!py?'':cat==='아파트'?String(py):cat==='오피스텔'?'실'+py:'전용'+py;
  const hit=(re,l)=>l.filter(t=>re.test(t)).length,use=re=>hit(re,x.mineTexts)>0||hit(re,x.texts)>=2;
  const own=String(ex['구조']||'').split(',').map(s=>s.trim()).filter(Boolean);
