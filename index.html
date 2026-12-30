@@ -997,7 +997,7 @@ async function api(u, o = {}) {
   }
 }
 </script>
-<style>#tabs button[data-t=io],#tg{display:none}</style><meta name="jei-build" content="1798556425"></head><body>
+<style>#tabs button[data-t=io],#tg{display:none}</style><meta name="jei-build" content="1798599632"></head><body>
 <style>
 /* 11/27 디자인 5번(주황) — 아래는 주간모드, 야간모드는 맨 끝 theme 스크립트가 이 색들을 어둡게 바꿔 줌 */
 :root{--navy:#231916;--gold:#E4742C;--gold2:#B4541A;--acc:#B4541A;--bg:#f8f5f3;--line:#e9e0da}
@@ -5172,7 +5172,7 @@ function adWords(f,r){let w=String(f||'').split(/\s+/).filter(t=>t&&!DIRW.test(t
  if(epiR(r)){const fl=catOf(r)==='오피스텔'?epiFl(r):0;w=w.filter(t=>!/^(전호실보유|전매물보유중?)$|첫입주/.test(t)&&!((fl===4||fl===5)&&/테라스/.test(t))&&!(fl&&/^전입|^사업자$/.test(t)));
   w=['전호실보유',...w];if(fl)w.splice(w.length>1?2:1,0,fl===5?'사업자':'전입가능')}
  let o='';for(const t of w){const n=o?o+' '+t:t;if(n.length<=38)o=n}return o}
-const adBody=(d,r)=>{let v=String(d||'').replace(/ ?· ?정?(?:남동|남서|동남|동북|서남|서북|북동|북서|남|북|동|서)향(?![가-힣])/g,'').replace(/(^|[ \/,(])정?(?:남동|남서|동남|동북|서남|서북|북동|북서|남|북|동|서)향(?=[ \/,)\n]|$)/gm,'$1');
+const adBody=(d,r)=>{let v=String(d||'').replace(/\n?🛗 승강기 \d+대/g,'').replace(/ ?· ?정?(?:남동|남서|동남|동북|서남|서북|북동|북서|남|북|동|서)향(?![가-힣])/g,'').replace(/(^|[ \/,(])정?(?:남동|남서|동남|동북|서남|서북|북동|북서|남|북|동|서)향(?=[ \/,)\n]|$)/gm,'$1');
  if(epiR(r)){v=v.replace(/\/?\s*준공\s*후\s*첫\s*입주/g,'');if([4,5].includes(epiFl(r)))v=v.replace(/\s*\/\s*테라스/g,'')}return v};
 // 12/29 실장: 광고 글의 실·전용 평수는 반올림(아파트 평형은 그대로). 기억해 둔 옛 글은 올림·내림으로 적힌 숫자만 반올림값으로 바꾸고, 합친 평수처럼 직접 쓴 숫자는 그대로 둠
 const adPy=r=>catOf(r)==='아파트'?Math.ceil(+r.pyeong||0):Math.round(+r.pyeong||0);
@@ -5193,7 +5193,20 @@ function bldFacts(r){try{const A=window.__bld;if(!A)return [];const P=bldPick(A,
  const out=[],ap=String(R.useAprDay||B.useAprDay||'').replace(/\D/g,'');if(ap.length>=8)out.push('🏗️ 사용승인 '+ap.slice(0,4)+'년 '+(+ap.slice(4,6))+'월');
  const hh=+R.hhldCnt||0,ho=+R.hoCnt||0;if(hh>0)out.push('🏘️ 총 '+hh+'세대');else if(ho>0)out.push('🏘️ 총 '+ho+'호실');
  const pk=(+R.indrAutoUtcnt||0)+(+R.oudrAutoUtcnt||0);if(pk>0)out.push('🅿️ 주차 '+pk+'대');
- const ev=c.bld?c.bld.reduce((a,b)=>a+(+b.rideUseElvtCnt||0),0):0;if(ev>0)out.push('🛗 승강기 '+ev+'대');return out}catch(e){return []}}
+ return out}catch(e){return []}}   // 12/30 실장: 승강기 대수는 단지 전체 합계라 광고 글에서 뺌
+// 12/30 실장: 승강기 대신 단지별 내용. 실장이 준 단지별 상세설명 파일+주소 기준 자료. [단지, 위치, 커뮤니티·옵션(주거만), 아파트일 때 커뮤니티]. 에피소드는 매물 정보 줄에 이미 있어 뺌
+const DJ_ADD=[
+ [/래미안/,'4호선 신용산역 연결, 용산역 도보권','커뮤니티 : 피트니스·골프연습장·라운지·카페테리아','커뮤니티 : 피트니스·골프연습장·사우나·라운지'],
+ [/센트럴파크|해링턴/,'4호선 신용산역·1호선 용산역 도보권','커뮤니티 : 피트니스·사우나·골프연습장·게스트룸·카페테리아'],
+ [/아스테리움/,'4호선 신용산역 지하 연결','커뮤니티 : 피트니스·골프연습장·독서실·세대별 창고'],
+ [/호반|에이디션/,'4호선 신용산역·1호선 용산역 도보권','16층 공원 / 17층 커뮤니티 : 골프연습장·피트니스·라운지'],
+ [/푸르지오써밋|^써밋$/,'1호선 용산역·4호선 신용산역 도보권','14층 커뮤니티 : 피트니스·골프연습장·라운지·정원'],
+ [/시티파크/,'4호선 신용산역·이촌역 도보권','국립중앙박물관·용산가족공원 인근'],
+ [/파크타워/,'4호선·경의중앙선 이촌역 인근','국립중앙박물관·이촌한강공원 인근'],
+ [/벽산/,'4호선 신용산역·삼각지역 도보권',''],
+ [/^DK$|디케이/,'4호선 신용산역 도보권',''],
+ [/에테르/,'6호선·경의중앙선 효창공원앞역 도보 약 5분','시스템에어컨·빌트인 풀옵션']];
+function djFacts(r){const a=DJ_ADD.find(x=>x[0].test(String(r.danji||'')));if(!a)return '';const c=catOf(r),b=c==='아파트'?(a[3]||a[2]):c==='오피스텔'?a[2]:'';return '🏙️ 단지 정보\n'+[a[1],b].filter(Boolean).map(v=>'▪️ '+v).join('\n')}
 function compose(r,x,n){if(!n){const e0=r.extra||{};if(e0['광고특징']&&e0['광고설명'])return {feature:adPyFix(adWords(e0['광고특징'],r),r),descr:adPyFix(adBody(e0['광고설명'],r),r)}}   // 기억해 둔 특징·설명이 있으면 그걸 먼저 씀(다시 쓰기는 새로 작성)
  const sb0=n?null:sibling(r);
  const cat=catOf(r),ex=r.extra||{},d=String(r.deal||''),dj=String(r.danji||''),co=!!String(r.co_office||'').trim();
@@ -5220,9 +5233,9 @@ function compose(r,x,n){if(!n){const e0=r.extra||{};if(e0['광고특징']&&e0['�
  const claims=['🤝 한 번 상담하면 다시 찾는 부동산','✅ 가격·조건은 최대한 협의해 드립니다','✅ 계약부터 잔금까지 꼼꼼하게','✅ 아파트·오피스텔·오피스·상가 접수 중'].join('\n');
  const intro=I?'🏢 단지 소개\n'+I.l.filter(s=>!/단기가능|층|[A-Z], ?[A-Z]동|\d{3}동|래미안|센트럴|아스테리움|써밋|에테르|에피소드|호반|삼성물산|^\S{2}건설|\d세대(?!당)|^총|평수|타입|호실|이벤트/.test(s)).map(s=>'▪️ '+s.replace(/\(\d+월중오픈\)/,'')).join('\n'):'';
  const areas=A?Object.keys(A).map((s,i)=>(i?'':'🌈 인근지역 정보\n')+`${{'교통':'🚇','편의시설':'🛍️','개발 호재':'🚀'}[s]||'📍'} ${s}\n`+A[s].map(v=>'▪️ '+v).join('\n')):[];
- const use2=new Set([top,claims,unit,bfx].filter(Boolean));const len=()=>[feature,...use2].join('\n\n').length;
+ const djx=djFacts(r),use2=new Set([top,claims,unit,bfx,djx].filter(Boolean));const len=()=>[feature,...use2].join('\n\n').length;
  for(const b of AD_FACT_ONLY?[]:[areas[0],areas[1],areas[2],intro]){if(!b)continue;use2.add(b);if(len()>1000)use2.delete(b)}
- const descr=[feature,...[top,claims,unit,bfx,intro,...areas].filter(b=>b&&use2.has(b))].join('\n\n').slice(0,1000);
+ const descr=[feature,...[top,claims,unit,bfx,djx,intro,...areas].filter(b=>b&&use2.has(b))].join('\n\n').slice(0,1000);
  return {feature,descr:adBody(descr,r)}}
 // 12/12: 확인 안 된 단지소개·인근지역 문구는 광고 상세설명에 넣지 않음(팩트만). 확인된 정보만 채운 뒤 false 로
 const AD_FACT_ONLY=true;
