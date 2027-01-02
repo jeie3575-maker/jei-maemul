@@ -997,7 +997,7 @@ async function api(u, o = {}) {
   }
 }
 </script>
-<style>#tabs button[data-t=io],#tg{display:none}</style><meta name="jei-build" content="1798642825"></head><body>
+<style>#tabs button[data-t=io],#tg{display:none}</style><meta name="jei-build" content="1798858830"></head><body>
 <style>
 /* 11/27 디자인 5번(주황) — 아래는 주간모드, 야간모드는 맨 끝 theme 스크립트가 이 색들을 어둡게 바꿔 줌 */
 :root{--navy:#231916;--gold:#E4742C;--gold2:#B4541A;--acc:#B4541A;--bg:#f8f5f3;--line:#e9e0da}
@@ -3562,7 +3562,7 @@ $('#refresh').onclick=async()=>{const b=$('#refresh');if(b.disabled)return;b.dis
   const [d,l]=await Promise.all([sb.from('work_days').select('*').eq('email',WHO).gte('work_date',a).lt('work_date',b),sb.from('work_logs').select('*').eq('email',WHO).gte('work_date',a).lt('work_date',b)]);
   if(d.error)throw new Error(d.error.message);DAYS={};LOGS={};(d.data||[]).forEach(r=>DAYS[r.work_date]=r);(l.data||[]).forEach(r=>LOGS[r.work_date]=r);
   if(BOSS){const p=await sb.from('work_logs').select('email,work_date,status').eq('status','상신').order('work_date');PEND=p.data||[];
-  const [ad,al]=await Promise.all([sb.from('work_days').select('email,work_date,kind,clock_in,clock_out,break_min').gte('work_date',a).lt('work_date',b),sb.from('work_logs').select('email,work_date,status').gte('work_date',a).lt('work_date',b)]);ALLD=ad.data||[];ALLL=al.data||[]}}
+  const [ad,al]=await Promise.all([sb.from('work_days').select('email,work_date,kind,clock_in,clock_out,break_min,note').gte('work_date',a).lt('work_date',b),sb.from('work_logs').select('email,work_date,status').gte('work_date',a).lt('work_date',b)]);ALLD=ad.data||[];ALLL=al.data||[]}}
 
  function roster(y,m,last,today){const staff=Object.keys(NM).filter(e=>(ADMIN||e!==ME)&&!(ADMIN&&/daepyo/i.test(e)));if(!staff.length)return'';const R={};ALLD.forEach(r=>R[r.email+'|'+r.work_date]=r);const L={};ALLL.forEach(r=>L[r.email+'|'+r.work_date]=r);
   const tot={};staff.forEach(e=>tot[e]={t:0,c:0});
@@ -3570,7 +3570,7 @@ $('#refresh').onclick=async()=>{const b=$('#refresh');if(b.disabled)return;b.dis
   for(let i=1;i<=last;i++){const d=y+'-'+String(m).padStart(2,'0')+'-'+String(i).padStart(2,'0'),wk=new Date(y,m-1,i).getDay();
    let row=`<td style="white-space:nowrap;${wk===0?'color:#e03131':wk===6?'color:#1a4fd6':''}">${i}일 (${YO[wk]})</td>`;
    staff.forEach(e=>{const r=R[e+'|'+d],l=L[e+'|'+d],mm=mins(r);let tx='',bg='',ttl='';
-    if(r&&r.kind==='휴무'||(!r&&wk===0)){tx='휴무';bg='#f1f3f5'}else if(r&&r.clock_in){tx=hm(r.clock_in)+'~'+(hm(r.clock_out)||'')+(mm!=null?' <b>'+fh(mm)+'</b>':'');if(mm!=null){tot[e].t+=mm;tot[e].c++}bg=l?(l.status==='승인'?'#d3f9d8':l.status==='상신'?'#fff3bf':l.status==='반려'?'#ffe3e3':'#e7f5ff'):'#e7f5ff'}
+    if(r&&r.kind==='공휴일'){tx='<span style="color:#e03131">공휴일'+(r.note?' '+E(r.note):'')+'</span>';bg='#fff5f5'}else if(r&&r.kind==='휴무'||(!r&&wk===0)){tx='휴무';bg='#f1f3f5'}else if(r&&r.clock_in){tx=hm(r.clock_in)+'~'+(hm(r.clock_out)||'')+(mm!=null?' <b>'+fh(mm)+'</b>':'');if(mm!=null){tot[e].t+=mm;tot[e].c++}bg=l?(l.status==='승인'?'#d3f9d8':l.status==='상신'?'#fff3bf':l.status==='반려'?'#ffe3e3':'#e7f5ff'):'#e7f5ff'}
     row+=`<td data-go="${e}|${d}" style="text-align:center;cursor:pointer;background:${bg}">${tx}</td>`});
    rows+=(d===today?'<tr style="outline:2px solid #e8590c">':'<tr>')+row+'</tr>'}
   const sum='<tr style="font-weight:800;background:#f7f9fc"><td>합계</td>'+staff.map(e=>`<td style="text-align:center">${tot[e].c}일 · ${fh(tot[e].t)||'0h00m'}</td>`).join('')+'</tr>';
@@ -3580,7 +3580,7 @@ $('#refresh').onclick=async()=>{const b=$('#refresh');if(b.disabled)return;b.dis
   const today=ymd(Date.now()),td=DAYS[today]||{},mine=WHO===ME,[y,m]=MON.split('-').map(Number),last=new Date(y,m,0).getDate();
   let rows='',tot=0,n=0;for(let i=1;i<=last;i++){const d=MON+'-'+String(i).padStart(2,'0'),r=DAYS[d],l=LOGS[d],mm=mins(r),wk=new Date(d+'T12:00:00+09:00').getDay();if(mm!=null){tot+=mm;n++}
    const st=l?`<span class="wst wst-${l.status}">${l.status}</span>`:(r&&r.kind==='근무'&&r.clock_in&&d<today?'<span class="mut">일지 없음</span>':'');
-   rows+=`<tr data-d="${d}" class="${d===SEL?'wsel':''}${wk===0?' wsun':''}"><td>${i}일 (${YO[wk]})</td><td>${r?.kind==='휴무'?'<span class="mut">휴무</span>':(!r&&wk===0)?'<span class="mut">휴무(일요일 고정)</span>':hm(r?.clock_in)}${r?.edited?' <span title="시각을 직접 고침" style="color:#e8590c">✎</span>':''}</td><td>${(r?.kind==='휴무'||(!r&&wk===0))?'':hm(r?.clock_out)}</td><td>${fh(mm)}</td><td>${st}</td></tr>`}
+   rows+=`<tr data-d="${d}" class="${d===SEL?'wsel':''}${wk===0?' wsun':''}"><td>${i}일 (${YO[wk]})</td><td>${r?.kind==='공휴일'?`<span style="color:#e03131">공휴일${r.note?' '+E(r.note):''}</span>`:r?.kind==='휴무'?'<span class="mut">휴무</span>':(!r&&wk===0)?'<span class="mut">휴무(일요일 고정)</span>':hm(r?.clock_in)}${r?.edited?' <span title="시각을 직접 고침" style="color:#e8590c">✎</span>':''}</td><td>${(r?.kind==='휴무'||r?.kind==='공휴일'||(!r&&wk===0))?'':hm(r?.clock_out)}</td><td>${fh(mm)}</td><td>${st}</td></tr>`}
   const sel=DAYS[SEL]||(new Date(SEL+'T12:00:00+09:00').getDay()===0?{kind:'휴무'}:{}),sl=LOGS[SEL],lock=sl&&sl.status==='승인'||(sl&&sl.status==='상신'&&mine);
   const pend=SV&&PEND.length?`<div class="box" style="margin-bottom:10px;border-color:#e8590c"><b>🔔 승인 대기 ${PEND.length}건</b> ${PEND.map(p=>`<button class="b" data-go="${p.email}|${p.work_date}">${NM[p.email]||p.email} ${p.work_date.slice(5)}</button>`).join(' ')}</div>`:'';
   T.innerHTML=`<style>#t-work .wst{padding:1px 7px;border-radius:9px;font-size:12px;background:#eee}#t-work .wst-상신{background:#fff3bf}#t-work .wst-승인{background:#d3f9d8}#t-work .wst-반려{background:#ffe3e3}#t-work tr.wsel{background:#fff7e6}#t-work tr.wsun td:first-child{color:#e03131}#t-work tbody tr,#t-work table tr[data-d]{cursor:pointer}#t-work .wg{display:grid;grid-template-columns:minmax(300px,420px) 1fr;gap:14px;align-items:start}@media(max-width:800px){#t-work .wg{grid-template-columns:1fr}}#t-work textarea{width:100%;min-height:220px;font:inherit;padding:8px;box-sizing:border-box}</style>
@@ -3594,7 +3594,7 @@ $('#refresh').onclick=async()=>{const b=$('#refresh');if(b.disabled)return;b.dis
   <div class="wg"><div><table style="width:100%"><tr><th>날짜</th><th>출근</th><th>퇴근</th><th>실근무</th><th>일지</th></tr>${rows}</table></div>
   <div class="box"><b>${SEL.slice(5).replace('-','/')} (${dow(SEL)}) ${NM[WHO]||''} ${sl?`<span class="wst wst-${sl.status}">${sl.status}</span>`:''}</b>
    ${sl&&sl.status==='반려'&&sl.reject_reason?`<div style="color:#e03131;margin:4px 0">반려 사유: ${E(sl.reject_reason)}</div>`:''}
-   <div style="margin:8px 0;display:flex;gap:8px;flex-wrap:wrap;align-items:center"><label>구분 <select id="w-kind" ${mine?'':'disabled'}><option ${sel.kind!=='휴무'?'selected':''}>근무</option><option ${sel.kind==='휴무'?'selected':''}>휴무</option></select></label>
+   <div style="margin:8px 0;display:flex;gap:8px;flex-wrap:wrap;align-items:center"><label>구분 <select id="w-kind" ${mine?'':'disabled'}><option ${sel.kind!=='휴무'&&sel.kind!=='공휴일'?'selected':''}>근무</option><option ${sel.kind==='휴무'?'selected':''}>휴무</option><option ${sel.kind==='공휴일'?'selected':''}>공휴일</option></select></label>
    <label>출근 ${window.tmSel('w-ci',hm(sel.clock_in),mine?'':'disabled')}</label><label>퇴근 ${window.tmSel('w-co',hm(sel.clock_out),mine?'':'disabled')}</label>
    <label>휴게 <input type="number" id="w-br" value="${sel.break_min??60}" style="width:60px" ${mine?'':'disabled'}>분</label>${mine?'<button class="b" id="w-sd">시간 저장</button>':''}</div>
    <textarea id="w-body" placeholder="오늘 한 일을 적어요. 예)\n- 현장 안내 2건 (신용산 ○○오피스텔)\n- 매물 사진·자료 정리, 전화 응대\n(중개보조원 업무: 현장안내·일반서무·단순 보조만. 광고등록·계약서 작성·잔금 처리는 쓰지 않아요)" ${mine&&!lock?'':'readonly'}>${E(sl?.body||'')}</textarea>
@@ -3615,7 +3615,7 @@ $('#refresh').onclick=async()=>{const b=$('#refresh');if(b.disabled)return;b.dis
   $('#w-ok')&&($('#w-ok').onclick=()=>go(async()=>{const r=await sb.from('work_logs').update({status:'승인'}).eq('id',sl.id);if(r.error)throw r.error;toast&&toast('승인했어요')}));
   $('#w-no')&&($('#w-no').onclick=()=>{const why=prompt('반려 사유');if(why===null)return;go(async()=>{const r=await sb.from('work_logs').update({status:'반려',reject_reason:why||'수정 필요'}).eq('id',sl.id);if(r.error)throw r.error})});
   $('#w-sd')&&($('#w-sd').onclick=()=>go(async()=>{const kind=$('#w-kind').value,ci=$('#w-ci').value,co=$('#w-co').value,br=+$('#w-br').value||0;
-   if(ci&&co&&co<=ci)throw new Error('퇴근이 출근보다 빨라요');const v={kind,clock_in:kind==='휴무'?null:tm(ci,SEL),clock_out:kind==='휴무'?null:tm(co,SEL),break_min:br};
+   if(ci&&co&&co<=ci)throw new Error('퇴근이 출근보다 빨라요');const off=kind==='휴무'||kind==='공휴일',v={kind,clock_in:off?null:tm(ci,SEL),clock_out:off?null:tm(co,SEL),break_min:br};
    const r=sel.id?await sb.from('work_days').update(v).eq('id',sel.id):await sb.from('work_days').insert({email:ME,work_date:SEL,...v});if(r.error)throw r.error;toast&&toast('저장했어요')}));
   $('#w-fill')&&($('#w-fill').onclick=async()=>{try{const a=SEL+'T00:00:00+09:00',b=new Date(new Date(a).getTime()+864e5).toISOString(),au=localStorage.author||NM[ME]||'';
     const [c,l,h]=await Promise.all([sb.from('consult_logs').select('at,text,kind,client_name,by').gte('at',a).lt('at',b).not('kind','in','(check,deal,stage,staff,cat,view,page,smsq,smstpl,vendor,pw,inquiry,name,terms,doctpl,smsmark,rtpin)'),sb.from('logs').select('at,text,listing_id').eq('author',au).gte('at',a).lt('at',b),sb.from('history').select('at,listing_id,action').eq('who',ME).gte('at',a).lt('at',b)]);
