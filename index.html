@@ -997,7 +997,7 @@ async function api(u, o = {}) {
   }
 }
 </script>
-<style>#tabs button[data-t=io],#tg{display:none}</style><meta name="jei-build" content="1798875221"></head><body>
+<style>#tabs button[data-t=io],#tg{display:none}</style><meta name="jei-build" content="1798876702"></head><body>
 <style>
 /* 11/27 디자인 5번(주황) — 아래는 주간모드, 야간모드는 맨 끝 theme 스크립트가 이 색들을 어둡게 바꿔 줌 */
 :root{--navy:#231916;--gold:#E4742C;--gold2:#B4541A;--acc:#B4541A;--bg:#f8f5f3;--line:#e9e0da}
@@ -5418,7 +5418,7 @@ function gadOpenUnit(id){const sig=()=>{const r=L(id);return r?[r.ad_type,r.deal
  const mo=new MutationObserver(()=>{if(dw.classList.contains('on'))return;mo.disconnect();let last=s0;[800,3000].forEach(ms=>setTimeout(()=>{if(F!=='목표'||sig()===last)return;last=sig();GMC=null;const g=GAD;gKeep(()=>T.querySelector(`[data-gid="${id}"]`)||(g&&gadCell(g.k,g.d)),draw)},ms))});
  setTimeout(()=>mo.observe(dw,{attributes:true,attributeFilter:['class']}),300)}
 // 12/30 제외·되살리기를 눌러도 단지 순서·구역을 그대로 둠(GFZ). 탭을 다시 열거나 분류·광고타입·새로고침을 누르면 새 순서로
-let GFZ=null,GORD=null,GY=0;
+let GFZ=null,GORD=null,GY=0,AROWS=null;
 function goalRows(){const G=(SLOT.counts||{}).gap,X=(SLOT.counts||{}).gapx||{},n=SLOT.e_count,left=n==null?null:Math.max(0,100-n-reAdj());
  if(!G||!(G.cells||[]).length)return '<div class="mut" style="padding:14px">목표 현황이 아직 없어요. 네이버 수집 뒤 자동으로 채워져요.</div>';
  const MK=m=>m==='모바일V2'?'V2':m,nw=goalNew().nw,csAll=gapCells(x=>nw[x.k]||0).map(x=>({...x,plan:(x.plan||0)+(nw[x.k]||0),ex:!!X[x.k]||x.lock,mk:x.mk||{}}));   // 12/30 올리면 바로 반영
@@ -5450,7 +5450,7 @@ function goalRows(){const G=(SLOT.counts||{}).gap,X=(SLOT.counts||{}).gapx||{},n
   return `<div class="gsc"><div class="gst">${ct}</div><div>필요 <b>${nd}</b>건 · 이번 대상 <b>${tg}</b>건</div><div>뱅크 광고 <b>${bk.all??'?'}</b>건 (전자 ${bk.e??'?'} · 신 ${bk.h??'?'} · V2 ${bk.m??'?'})</div><div class="gmu">매물장 광고타입(가능 매물): 전자 <b>${mk['전자홍보']||0}</b> · 신 <b>${mk['신홍보']||0}</b> · V2 <b>${mk['V2']||0}</b> · 미분류 <b>${mk['미분류']||0}</b></div></div>`}).join('')}</div>
  ${goalPlan(G,ord.filter(x=>inCT(x.cat)&&(lf=>lf!=null&&cumOf[x.k]<=lf)(leftOf(x.cat))))}
  ${gl.map((g,i)=>`${i&&gl[i-1].st===g.st?'':g.st===0?`<div class="gsec">진행 중 ${gN[0]}단지 <small>완료 ${gN[1]} / ${gN[0]+gN[1]}단지 · 더 필요 적은 순</small></div>`:g.st===1?`<div class="gsec dn">✓ 완료 ${gN[1]}단지 <small>지금 뜬 광고로 목표를 채운 단지</small></div>`:`<div class="gsec ot">목표 밖 ${gN[2]}단지 <small>3위까지 3건 넘게 모자라거나 제외한 단지(참고)</small></div>`}<div class="gh">${g.st===1?'<span class="gok">✓</span> ':''}${E(g.a[0].nm.replace('(도생)',''))}${/\(도생\)$/.test(g.a[0].nm)?' <span class="gds">도생</span>':''}${g.core?' ★':''} <small>${DSN[g.a[0].nm]||g.a[0].cat} · ${g.st===1?'완료':'더 필요 '+g.sum+'건'+(g.todo?' · 올릴 것 '+g.todo+'건':'')}</small></div><div class="gtw"><table class="gtb"><colgroup>${[150,64,0,90,210,90,80,170].map(w=>`<col${w?` style="width:${w}px"`:''}>`).join('')}</colgroup><thead><tr><th></th><th>거래</th><th>1·2·3위 부동산 (수)</th><th>우리</th><th title="매물장 상세에 광고타입을 표시한 가능 매물">매물장 광고타입</th><th title="매물장에 광고타입을 표시했거나 작성·서명 대기인데 아직 네이버에 안 뜬 수">올릴 것</th><th title="올릴 것을 다 올려도 목표까지 모자란 수. 새로 구해야 하는 매물">더 필요</th><th>상태</th></tr></thead><tbody>${g.a.map(cell).join('')}</tbody></table></div>`).join('')}`}
-function draw(){alloc();const n=SLOT.e_count,rows=ERR?'':F==='목표'?goalRows():F==='후보'?candRows():F==='재업로드'?reRows():queueRows();
+function draw(){AROWS=ROWS;alloc();const n=SLOT.e_count,rows=ERR?'':F==='목표'?goalRows():F==='후보'?candRows():F==='재업로드'?reRows():queueRows();
  T.innerHTML=`<div class="aqs">${tally()}<span title="${n==null?'':E(new Date(SLOT.at).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'numeric',minute:'2-digit'}))+' '+E(SLOT.by_name||'')+' 기준'}">${resTot()!=null?'':`공동주택 전자홍보 ${n==null?'<b>미입력</b>':`남음 <b class="${n+reAdj()>=100?'aqfull':''}">${Math.max(0,100-n-reAdj())}</b><span class="mut">/100</span>`}`}</span>${resTot()!=null?'':'<button class="b" id="aq-slot">고치기</button>'}${quota()}</div>
  <div class="bar chips"><span class="chip goalchip ${F==='목표'?'on':''}" data-f="목표" title="단지·거래별 1~3위 목표와 부족분">★ 목표 현황</span><span style="width:1px;height:22px;background:#d6d9de;margin:0 4px;align-self:center"></span>${['후보','작성 대기','서명 대기','등록 완료'].map(x=>`<span class="chip ${F===x?'on':''}" data-f="${x}">${LB(x)} ${x==='후보'?cands().length:Q.filter(q=>q.status===x||(x==='서명 대기'&&q.status==='입력 대기')).length}</span>`).join('')}<span class="chip ${F==='재업로드'?'on':''}" data-f="재업로드">재업로드 ${RL().filter(x=>RS(x.id).s!=='done').length}</span><span class="chip ${F==='보관'?'on':''}" data-f="보관">보관 ${QA.length}</span><span class="chip ${POPF?'on':''}" data-pf="1" title="주력매물로 체크한 광고만 보기">주력만 ${Q.filter(q=>q.pop_checked||isPop(L(q.listing_id))).length}</span><button class="b" id="aq-re">새로고침</button></div>
  <div class="bar" id="aq-tools">${F==='후보'||F==='재업로드'?`<input id="aq-q" placeholder="단지 동 호" value="${E(KEY)}">`:''}<span id="aq-tl">${F==='재업로드'?reTools():tools()}</span></div>${F==='후보'?afPanel():''}
@@ -5460,6 +5460,34 @@ function draw(){alloc();const n=SLOT.e_count,rows=ERR?'':F==='목표'?goalRows()
 const open=async()=>{draw();await load();SEL=new Set([...SEL].filter(i=>Q.some(q=>q.id===i)));draw()};
 const openTab=()=>{F='목표';KEY='';PG=1;GFZ=null;return open()};
 NAV.addEventListener('click',openTab);
+// 2027-01-02 사용자 승인: 광고 탭을 열어 둔 동안 30초마다 '바뀌었나'만 묻고(약 3KB), 바뀐 줄만 받아 다시 그림. 탭을 안 보거나 10분 동안 손대지 않으면 쉬고, 글을 쓰는 중·단추 처리 중이면 다음 번으로 미룸
+let ASY=false,AACT=Date.now(),ACLK=0,ALAST=0,ABLK=0;
+const SMK=['re','px','gapx','renew','prep'];
+['pointerdown','pointermove','keydown','wheel','touchstart'].forEach(v=>addEventListener(v,()=>{const w=Date.now()-AACT>6e5;AACT=Date.now();if(w)autoAd()},{passive:true}));
+['click','change'].forEach(v=>T.addEventListener(v,()=>{ACLK=Date.now()},true));
+function aBusy(){const a=document.activeElement;if(BUSY||Date.now()-ACLK<8000||T.querySelector('#aq-re:disabled,#afm')||(a&&T.contains(a)&&a.id!=='aq-q'&&a.matches('textarea,select,input:not([type=checkbox])')))return true;
+ if(T.querySelector('#aq-body button:disabled:not(.aq-rel)')){if(!ABLK)ABLK=Date.now();if(Date.now()-ABLK<12e4)return true}ABLK=0;return false}
+function aDraw(gapNew){const y=scrollY,fq=document.activeElement?.id==='aq-q',X='#aq-body .gtw,#aq-body .aqw',D='#aq-body details',xs=[...T.querySelectorAll(X)].map(e=>e.scrollLeft),ds=[...T.querySelectorAll(D)].map(d=>d.open);
+ if(F==='목표')GFZ=gapNew?null:GFZ||GORD;if(!['목표','후보','재업로드'].includes(F))SEL=new Set([...SEL].filter(i=>[...Q,...QA].some(q=>q.id===i)));GMC=null;AROWS=ROWS;
+ fq?body():draw();const e1=[...T.querySelectorAll(X)],d1=[...T.querySelectorAll(D)];if(e1.length===xs.length)e1.forEach((e,i)=>{if(xs[i])e.scrollLeft=xs[i]});if(d1.length===ds.length)d1.forEach((d,i)=>{if(d.open!==ds[i])d.open=ds[i]});scrollTo(0,y)}
+async function autoAd(){if(ASY||T.hidden||document.hidden||ERR||!SLOT.id||Date.now()-AACT>6e5||aBusy())return;ASY=true;ALAST=Date.now();try{
+ const q0=Q,s0=SLOT,all=[...Q,...QA],mx=all.reduce((a,q)=>q.updated_at>a?q.updated_at:a,''),c0=SLOT.counts||{};
+ const [a,b]=await Promise.all([sb.from('ad_queue').select('id,updated_at',{count:'exact'}).order('updated_at',{ascending:false,nullsFirst:false}).limit(1),sb.from('ad_slot').select('at,e_count,by_name,listAt:counts->listAt,gapAt:counts->gap->at,'+SMK.map(k=>k+':counts->'+k).join(',')).eq('id',1)]);
+ if(a.error||b.error||!b.data?.length)return;
+ const sl=b.data[0],top=((a.data||[])[0]||{}).updated_at||'',N=Math.min(a.count??all.length,1000);let rows=all,nq=0;
+ if(top>mx||N!==all.length){const m=new Map(all.map(q=>[q.id,q]));
+  if(top>mx){const r=await sb.from('ad_queue').select('*').gte('updated_at',mx||'2000-01-01').limit(1000);if(r.error)return;r.data.forEach(q=>{if((m.get(q.id)||{}).updated_at!==q.updated_at)nq++;m.set(q.id,q)})}
+  if(m.size!==N){const r=await sb.from('ad_queue').select('id').order('created_at',{ascending:false}).limit(1000);if(r.error)return;const k=new Set(r.data.map(x=>x.id));[...m.keys()].forEach(i=>{if(!k.has(i)){m.delete(i);nq++}})
+   if(r.data.some(x=>!m.has(x.id))){const f=await sb.from('ad_queue').select('*').order('created_at',{ascending:false}).limit(1000);if(f.error)return;m.clear();f.data.forEach(q=>m.set(q.id,q));nq++}}
+  rows=[...m.values()].sort((x,z)=>x.created_at<z.created_at?1:-1)}
+ const big=(sl.listAt||'')!==(c0.listAt||'')||(sl.gapAt||'')!==((c0.gap||{}).at||''),js=v=>JSON.stringify(v??null);let c=c0,sc=sl.at!==SLOT.at||sl.e_count!==SLOT.e_count;
+ if(big){const r=await sb.from('ad_slot').select('counts').eq('id',1);if(r.error||!r.data?.length)return;c=r.data[0].counts||{};sc=true}
+ else{SMK.forEach(k=>{if(js(sl[k])!==js(c0[k])){c={...c,[k]:sl[k]};sc=true}});
+  if(nq||rows.some(q=>q.status==='입력 대기'&&['req','run'].includes(((c0.fill||{})[q.id]||{}).s))){const r=await sb.from('ad_slot').select('fill:counts->fill').eq('id',1);if(r.error||!r.data?.length)return;if(js(r.data[0].fill)!==js(c0.fill)){c={...c,fill:r.data[0].fill||{}};sc=true}}}
+ const rw=AROWS!==ROWS;if(!nq&&!sc&&!rw)return;if(aBusy()||T.hidden||Q!==q0||SLOT!==s0||(SLOT.counts||c0)!==c0)return;
+ Q=rows.filter(x=>!x.canceled_at);QA=rows.filter(x=>x.canceled_at);SLOT={...SLOT,at:sl.at,e_count:sl.e_count,by_name:sl.by_name,counts:c};if(rw)NV.clear();
+ aDraw(big&&(sl.gapAt||'')!==((c0.gap||{}).at||''));if(nq)toastS('광고 목록 바뀐 것 '+nq+'건 반영')}catch(e){}finally{ASY=false}}
+setInterval(autoAd,30000);['focus','visibilitychange'].forEach(v=>(v==='focus'?window:document).addEventListener(v,()=>{if(Date.now()-ALAST>10000){AACT=Date.now();autoAd()}}));
 const upd=async(ids,patch)=>{const r=await sb.from('ad_queue').update(patch).in('id',ids);if(r.error)toastS('바꾸지 못했어요: '+r.error.message);await open()};
 const busyTxt=()=>`올리는 중 ${BUSY.i}/${BUSY.n} · ${BUSY.stop?'멈추는 중':'누르면 멈춤'}`;
 const busyDraw=()=>{const b=T.querySelector('#aq-upall');if(b&&BUSY){b.disabled=false;b.textContent=busyTxt()}};
@@ -5604,9 +5632,9 @@ T.addEventListener('click',async e=>{const t=e.target,f=t.closest('[data-f]'),th
  else if(t.id==='aq-more'){PG++;body()}
  else if(t.id==='aq-re'){GFZ=null;NV.clear();t.disabled=true;const t0=t.textContent;
   // 12/12: 새로고침 = 뱅크 서비스중 목록 읽기 요청(1분 안에 맥이 받아 처리) → 서명 대기 자동 이동 → 목록 다시 불러오기
-  let msg='';try{await load();const c=SLOT.counts||{},ts=new Date().toISOString();const r=await sb.from('ad_slot').update({counts:{...c,refresh:{...(c.refresh||{}),s:'req',at:ts}}}).eq('id',1).select();
+  let msg='';try{await load();const c=SLOT.counts||{},ts=new Date().toISOString();const r=await sb.from('ad_slot').update({counts:{...c,refresh:{...(c.refresh||{}),s:'req',at:ts,goal:1,msg:''}}}).eq('id',1).select();
    if(r.error||!r.data?.length)msg='뱅크 읽기를 요청하지 못했어요('+(r.error?.message||'권한 확인')+')';
-   else{for(let i=0;i<48;i++){t.textContent='뱅크 광고 읽는 중… '+(i<12?i*5:60+(i-12)*10)+'초';await new Promise(f=>setTimeout(f,i<12?5000:10000));const g=await sb.from('ad_slot').select('refresh:counts->refresh').eq('id',1);const rf=((g.data||[])[0]||{}).refresh||{};if(rf.s==='done'){msg='뱅크 광고 상태를 읽었어요 · '+(rf.msg||'');break}if(rf.s==='err'){msg='뱅크 읽기 실패: '+(rf.msg||'');break}}
+   else{let sg='뱅크 광고 읽는 중';for(let i=0;i<66;i++){t.textContent=sg+'… '+(i<12?i*5:60+(i-12)*10)+'초';await new Promise(f=>setTimeout(f,i<12?5000:10000));const g=await sb.from('ad_slot').select('refresh:counts->refresh').eq('id',1);const rf=((g.data||[])[0]||{}).refresh||{};if(rf.s==='done'){msg='뱅크 광고 상태를 읽었어요 · '+(rf.msg||'');break}if(rf.s==='err'){msg='뱅크 읽기 실패: '+(rf.msg||'');break}if(rf.s==='run'&&rf.msg)sg=rf.msg;}
     if(!msg)msg='뱅크 읽기가 아직 끝나지 않았어요. 잠시 뒤 다시 눌러 주세요'}}catch(e){msg='뱅크 읽기 오류: '+e.message}
   await open();toastS(msg+' · 광고 '+Q.length+'건, 보관 '+QA.length+'건')}
  else if(t.id==='aq-del'){if(!SEL.size)return toastS('먼저 매물을 선택하세요');if(!confirm(SEL.size+(F==='작성 대기'?'건을 삭제할까요? (매물장 원본은 그대로예요)':'건을 목록에서 뺄까요? (매물은 그대로 남고, 광고번호가 있는 건은 삭제하지 않고 보관해요)')))return;const r=await dropQ([...SEL]);if(r.err)toastS('빼지 못했어요: '+r.err);else if(r.keep)toastS(r.keep+'건은 지우지 않고 보관했어요');SEL.clear();open()}
