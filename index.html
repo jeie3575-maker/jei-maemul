@@ -997,7 +997,7 @@ async function api(u, o = {}) {
   }
 }
 </script>
-<style>#tabs button[data-t=io],#tg{display:none}</style><meta name="jei-build" content="1798874248"></head><body>
+<style>#tabs button[data-t=io],#tg{display:none}</style><meta name="jei-build" content="1798875221"></head><body>
 <style>
 /* 11/27 디자인 5번(주황) — 아래는 주간모드, 야간모드는 맨 끝 theme 스크립트가 이 색들을 어둡게 바꿔 줌 */
 :root{--navy:#231916;--gold:#E4742C;--gold2:#B4541A;--acc:#B4541A;--bg:#f8f5f3;--line:#e9e0da}
@@ -4902,9 +4902,10 @@ async function me(){const u=(await sb.auth.getUser()).data.user;try{const r=awai
 async function load(){ERR='';bldAll().catch(()=>{});const [a,b]=await Promise.all([sb.from('ad_queue').select('*').order('created_at',{ascending:false}).limit(1000),sb.from('ad_slot').select('*').eq('id',1)]);
  if(a.error){ERR=a.error.message;Q=[];QA=[]}else{Q=(a.data||[]).filter(x=>!x.canceled_at);QA=(a.data||[]).filter(x=>x.canceled_at)}SLOT=(b.data&&b.data[0])||{};alloc()}
 const KSEL={};
-async function add(id,quiet,ta,pv0,reNo){const r=L(id);if(!r)return false;await load();if(ERR){toastS('목록을 불러오지 못했어요: '+ERR);return false}
+async function add(id,quiet,ta,pv0,reNo,rev){const r=L(id);if(!r)return false;await load();if(ERR){toastS('목록을 불러오지 못했어요: '+ERR);return false}
  const td=ta?String(ta.dong||''):'',th=ta?String(ta.ho||''):'';
- if(Q.some(q=>q.listing_id===id&&q.status!=='등록 완료'&&String(q.ad_dong||'')===td&&String(q.ad_ho||'')===th)){if(!quiet)toastS('이미 올리기 목록에 있어요'+(ta?' (같은 광고용 호실)':''));return false}
+ const op=Q.find(q=>q.listing_id===id&&q.status!=='등록 완료'&&String(q.ad_dong||'')===td&&String(q.ad_ho||'')===th),hq=rev&&op&&op.status==='작성 대기'?op:null; // 2027-01-02 rev: [대기]에 빼 둔 줄이면 새로 담지 않고 그 줄을 되살려 올림
+ if(op&&!hq){if(!quiet)toastS('이미 올리기 목록에 있어요'+(ta?' (같은 광고용 호실)':''));return false}
  if(ta){const kk=taKey(r,{ad_dong:td,ad_ho:th});if(Q.some(q=>!(ta.re&&q.status==='등록 완료')&&L(q.listing_id)&&taKey(L(q.listing_id),q)===kk)){toastS('같은 호실이 이미 올리기 목록에 있거나 등록 완료됐어요');return false}}
  // 12/18 실험용: '가능' 없는 매물은 광고타입·거래유형·가격을 직접 골라 올림 (매물장 값은 그대로 두고 이 광고에만 적용)
  let xp=pv0?{...pv0,method:ta?'전자홍보':auto(r)}:null; // 12/30 pv0 = 다시 올리기에서 정한 광고 금액(매물장 금액은 그대로 두고 이 광고에만)
@@ -4941,7 +4942,8 @@ async function add(id,quiet,ta,pv0,reNo){const r=L(id);if(!r)return false;await 
   if(mi.includes('이름 확인 체크')){const v=prompt(hd+'임대인 이름 (맞으면 [확인], 다르면 고쳐 쓰세요):',d0.seller_nm||'');if(v===null)return false;const n1=v.trim();d0.seller_nm=n1;conf.seller_nm=n1;conf.name_ok=!!n1}
   if(mi.includes('번호 확인 체크')&&(q0.method!=='전자홍보'||d0.seller_tel)){const v=prompt(nm(ta?{...r,dong:td,ho:th}:r)+'\n\n임대인 휴대폰'+(d0.seller_co?' ('+d0.seller_co+')':'')+' (맞으면 [확인], 다르면 고쳐 쓰세요):',d0.seller_tel||'');if(v===null)return false;const n2=v.trim();d0.seller_tel=n2;conf.seller_tel=n2;conf.seller_co=d0.seller_co||null;conf.tel_ok=!!n2}
   mi.length=0}
- const go=!mi.length;if(!go){toastS('빠진 항목이 있어 올리지 못했어요 ('+mi.join(', ')+'): '+nm(ta?{...r,dong:td,ho:th}:r));return false}const res=await sb.from('ad_queue').insert({listing_id:id,method:ta?'전자홍보':(xp?xp.method:auto(r)),status:'입력 대기',...(epiR(r)?{seller_nm:EPI_NM,name_ok:true}:{}),...conf,...(ta?{ad_dong:td||null,ad_ho:th||null,ad_confirmed:true,ad_confirmed_by:by,ad_confirmed_at:new Date().toISOString()}:{}),feature:w.feature,descr:w.descr,by_name:by}).select('id');
+ const go=!mi.length;if(!go){toastS('빠진 항목이 있어 올리지 못했어요 ('+mi.join(', ')+'): '+nm(ta?{...r,dong:td,ho:th}:r));return false}const nr={listing_id:id,method:ta?'전자홍보':(xp?xp.method:auto(r)),status:'입력 대기',...(epiR(r)?{seller_nm:EPI_NM,name_ok:true}:{}),...conf,...(ta?{ad_dong:td||null,ad_ho:th||null,ad_confirmed:true,ad_confirmed_by:by,ad_confirmed_at:new Date().toISOString()}:{}),feature:w.feature,descr:w.descr,by_name:by},res=hq?await sb.from('ad_queue').update(nr).eq('id',hq.id).eq('status','작성 대기').is('canceled_at',null).select('id'):await sb.from('ad_queue').insert(nr).select('id');
+ if(hq&&!res.error&&!(res.data||[]).length){toastS('방금 다른 곳에서 바뀐 광고예요. 새로고침한 뒤 다시 눌러 주세요');await load();return false}
  if(res.error){toastS('담지 못했어요: '+res.error.message);return false}
  const k=tk?[tk]:xp?[xp.kind]:KSEL[id]?[KSEL[id]]:fillKinds(r),qid=res.data&&res.data[0]&&res.data[0].id;let ask=false;
  if(xp&&qid){try{await load();const c=SLOT.counts||{},{kind,method,...pv}=xp,px={...(c.px||{}),[qid]:{kind,...pv}},fill={...(c.fill||{}),[qid]:{s:'req',kind,...(reNo?{re:reNo}:{}),at:new Date().toISOString()}};const u=await sb.from('ad_slot').update({counts:{...c,px,fill}}).eq('id',1).select('id');if(!u.error&&u.data?.length){SLOT.counts={...c,px,fill};ask=true}}catch(e){}}
@@ -5337,8 +5339,8 @@ function goalPlan(G,ups){const P=G.plan;if(!P)return '<div class="gpl-n">중개�
  const KC=k=>k==='사무실'?'오피스':k,okc=x=>inCT(KC(x.kind)),ln=x=>x.lid?(x.ta?'<b>타호실 '+E(x.ta.ho)+'호</b> · 원본 ':'')+`<a href="#" data-gplid="${x.lid}">${E(x.unit||'매물')}</a>`+(x.ta?(x.olive?' (원본 광고도 떠 있음)':' (원본 광고 없음)'):''):'<span class="gmu">매물장 연결 없음</span>';
  const it=x=>`<div class="gpi"><div><b>${E(x.t)}</b> · ${E(x.deal)} ${E(x.price||'')}</div><div class="gmu">${E(x.why)}${x.views!=null&&!/조회/.test(x.why||'')?' · 조회 '+x.views:''} · 네이버 ${E(x.no)} · ${ln(x)}</div></div>`;
  // 12/30 사용자 승인: 다시 올릴 것 = '곧 내려감(먼저)' / '순위 밀림(천천히)' 두 묶음 + 매물장 연결된 줄에 [올리기]
- const reB=x=>{const r=x.lid&&L(x.lid);if(!r)return '';const k=reK(x.deal),td=x.ta?x.ta.dong:'',th=x.ta?x.ta.ho:'',q=Q.find(q=>q.listing_id===x.lid&&q.status!=='등록 완료'&&String(q.ad_dong||'')===td&&String(q.ad_ho||'')===th);
-  if(q)return `<span class="gmu">올리기 목록에 있음 (${E(q.status)})</span>`;if(!isAvail(r.title))return `<span class="gmu">매물장에 '가능' 표시 없음</span>`;if(!fillKinds(r).includes(k))return `<span class="gmu">매물장에 ${E(k)} 표시·금액 없음</span>`;
+ const reB=x=>{const r=x.lid&&L(x.lid);if(!r)return '';const k=reK(x.deal),td=x.ta?x.ta.dong:'',th=x.ta?x.ta.ho:'',q=Q.find(q=>q.listing_id===x.lid&&q.status!=='등록 완료'&&q.status!=='작성 대기'&&String(q.ad_dong||'')===td&&String(q.ad_ho||'')===th);
+  if(q)return `<span class="gmu">${E(upSt(q))}</span>`;if(!isAvail(r.title))return `<span class="gmu">매물장에 '가능' 표시 없음</span>`;if(!fillKinds(r).includes(k))return `<span class="gmu">매물장에 ${E(k)} 표시·금액 없음</span>`;
   return `<button class="b p gre" data-lid="${x.lid}" data-kind="${E(k)}" data-price="${E(x.price||'')}" data-no="${E(x.no)}" data-ad="${E(x.t+' '+x.deal+' '+(x.price||''))}"${x.ta?` data-td="${E(td)}" data-th="${E(th)}"`:''}>올리기</button>`};
  const itA=x=>it(x).replace(/<\/div>$/,()=>`<div style="margin-top:3px">${reB(x)}</div></div>`),agH=(t,s,a)=>`<div style="margin:8px 0 2px;padding:5px 8px;border-radius:8px;background:#eef4fc;font-weight:700;font-size:13.5px">${t} ${a.length}건 <span class="gmu" style="font-weight:400">${s}</span></div>${a.length?a.map(itA).join(''):'<div class="gmu" style="padding:4px 8px">없어요</div>'}`,
   agB=a=>{const s=x=>/노출 종료/.test(x.why||'');return a.length?agH('곧 내려감 (먼저)','7일 안에 끝나는 광고',a.filter(s))+agH('순위 밀림 (천천히)','떠 있지만 뒤로 밀린 광고',a.filter(x=>!s(x))):''};
@@ -5396,14 +5398,16 @@ function gKeep(find,fn){const y=find()?.getBoundingClientRect().top;fn();const e
 const gadCell=(k,d)=>[...T.querySelectorAll('[data-gad]')].find(e=>e.dataset.gad===k&&e.dataset.gadd===d);
 function gadToggle(k,d){const on=GAD&&GAD.k===k&&GAD.d===d;gKeep(()=>gadCell(k,d),()=>{GAD=on?null:{k,d,n:GPG};draw()})}
 // 2027-01-02 사용자 "타호실 말고 원본매물 여기서 올리려면": 펼친 목록 줄에서 원본 호실 그대로 올림(add 재사용). 못 올리는 줄은 이유만 보임
-function gadUp(r,d){const q=Q.find(q=>q.listing_id===r.id&&q.status!=='등록 완료'&&!isTa(q)),n=t=>`<span class="gxs gxu">${E(t)}</span>`;
- if(q)return n('올리기 목록에 있음 ('+q.status+')');if(!r.ho)return n('호수 없음');if(!isAvail(r.title))return n("'가능' 표시 없음");if(!fillKinds(r).includes(d))return n(d+' 금액 없음');
+// 이미 올리는 중인 줄의 쉬운 말 상태. '작성 대기'(화면 [대기])는 보류라 여기 해당 없음
+function upSt(q){if(q.status==='서명 대기')return '임시저장됨 (서명 대기)';if(q.status!=='입력 대기')return '올리기 목록에 있음 ('+LB(q.status)+')';const f=((SLOT.counts||{}).fill||{})[q.id]||{};return f.s==='err'?'뱅크 작성 실패 (서명 대기 탭에서 확인)':f.s==='req'||f.s==='run'?'뱅크 작성 중':'뱅크 작성 전 (서명 대기 탭에 있음)'}
+function gadUp(r,d){const q=Q.find(q=>q.listing_id===r.id&&q.status!=='등록 완료'&&q.status!=='작성 대기'&&!isTa(q)),n=t=>`<span class="gxs gxu">${E(t)}</span>`;
+ if(q)return n(upSt(q));if(!r.ho)return n('호수 없음');if(!isAvail(r.title))return n("'가능' 표시 없음");if(!fillKinds(r).includes(d))return n(d+' 금액 없음');
  if(String((r.extra||{})['광고번호']||'').trim())return n('이미 광고 중');
  const st=check({id:'',listing_id:r.id,method:auto(r),status:'작성 대기'}).stop;if(st.length)return n(st.join(', '));
  return `<button type="button" class="b p gxu" data-gadu="${d}" title="원본 호실 그대로 뱅크에 임시저장">올리기</button>`}
 async function gadUpGo(b){const id=+b.closest('[data-gid]').dataset.gid,k=b.dataset.gadu,r=L(id);if(!r)return;derive(r);const w=n=>{n=+n||0;const e=Math.floor(n/1e4),m=n%1e4;return (e?e+'억':'')+(m?(e?' ':'')+m.toLocaleString()+'만':e?'':'0')+'원'},pr=k==='매매'?w(r.sale):k==='전세'?w(r.jeonse):'보증금 '+w(r.deposit)+' / 월 '+w(r.rent);
  if(!confirm('이 매물을 원본 호실 그대로 올릴까요?\n\n'+unitName(r)+' '+k+' '+pr+'\n광고타입: '+auto(r)+'\n\n[확인]을 누르면 뱅크에 임시저장하고 서명 대기로 옮겨요. 서명·등록은 직접 하셔야 광고가 떠요.'))return;
- b.disabled=true;KSEL[id]=k;try{await add(id)}finally{delete KSEL[id]}GMC=null;if(F==='목표')gKeep(()=>T.querySelector(`[data-gid="${id}"]`),draw)}
+ b.disabled=true;KSEL[id]=k;try{await add(id,false,null,null,null,true)}finally{delete KSEL[id]}GMC=null;if(F==='목표')gKeep(()=>T.querySelector(`[data-gid="${id}"]`),draw)}
 function gadRow(k,d){const rs=gList(k,d),n={},nDs=rs.filter(dsHi).length;rs.forEach(r=>{const m=adSet(r).filter(t=>GMT.includes(t));(m.length?m:['미분류']).forEach(t=>n[t]=(n[t]||0)+1)});const more=rs.length-GAD.n;
  return `<tr class="gxr"><td colspan="8"><div class="gxl"><div class="gxh"><b>가능 매물 ${rs.length}건</b> · ${[...GMT,'미분류'].filter(t=>n[t]).map(t=>t+' '+n[t]).join(' · ')||'없음'}${nDs?' · 도생 '+nDs:''}<button type="button" class="b" data-gadx>접기</button><div class="gxs">호실을 누르면 매물 상세가 열려요. 광고타입은 누르면 바로 저장되고, 다 끄면 미분류예요. [올리기]는 원본 호실 그대로 뱅크에 임시저장해요.</div></div>${rs.slice(0,GAD.n).map(r=>{const on=adSet(r);return `<div class="gx3" data-gid="${r.id}"><div class="gxn"><a href="#" data-gado="${r.id}">${E(unitName(r))}</a>${dsHi(r)?' <span class="gds">도생</span>':''}<div class="gxs">${E([price(r),r.title,r.typ].filter(Boolean).join(' · '))}${kinds(r.deal).length>1?' · '+kinds(r.deal).join('·')+' 같이 바뀜':''}${telOk(r)?'':' · <b style="color:#c04f00">임대인 번호 없음(전자홍보만)</b>'}</div></div><div class="gxb">${GOK.map(t=>`<button type="button" class="gxt${on.includes(t)?' on':''}" data-gadt="${t}" aria-pressed="${on.includes(t)}">${t}</button>`).join('')}${gadUp(r,d)}</div></div>`}).join('')}${more>0?`<button type="button" class="b" data-gadm style="margin:10px 0">나머지 ${more}건 더 보기</button>`:''}</div></td></tr>`}
 async function gadSet(b){const box=b.closest('.gxl'),id=+b.closest('[data-gid]').dataset.gid,r=L(id);if(!r)return;const v=b.dataset.gadt,cur=adSet(r),nx=cur.includes(v)?cur.filter(x=>x!==v):[...cur,v],val=[...GOK.filter(x=>nx.includes(x)),...nx.filter(x=>!GOK.includes(x))].join(', ');
@@ -5590,7 +5594,7 @@ T.addEventListener('click',async e=>{const t=e.target,f=t.closest('[data-f]'),th
   if(df){const ap=t.dataset.price||'',v=prompt('다시 올릴 금액을 확인해 주세요.\n\n지금 광고: '+t.dataset.ad+'\n매물장: '+nm(r)+' '+k+' '+pr+' (만원)\n\n지금 광고 금액을 넣어 뒀어요. 다르게 올리려면 고쳐 쓰세요. 매물장 금액은 바뀌지 않아요.',ap);if(v===null)return;const a=v.split('/').map(man);if(a.length!==(k==='월세'?2:1)||a.some(n=>!(n>=0))||!(a[a.length-1]>0)){toastS('금액을 읽지 못했어요. 예: 21억 7,000 또는 1억/3,500');return}
    pv0=k==='매매'?{kind:k,sale:a[0]}:k==='전세'?{kind:k,jeonse:a[0]}:{kind:k,deposit:a[0],rent:a[1]}}
   if(!confirm('이 광고를 다시 올릴까요?\n\n지금 광고: '+t.dataset.ad+'\n매물장: '+nm(r)+' '+k+' '+pr+(pv0?'\n올릴 금액: '+(k==='월세'?w(pv0.deposit)+'/'+w(pv0.rent):w(pv0.sale||pv0.jeonse)):'')+(ta?'\n타호실: '+ta.ho+'호로 올림':'')+'\n\n[확인]을 누르면 뱅크에서 「종료 및 재등록」으로 처리해요.\n1. 지금 광고(네이버 '+t.dataset.no+')를 바로 내려요 (되돌릴 수 없어요)\n2. 사진·면적은 그대로 복사하고, 금액과 글은 새로 넣어 임시저장해요\n3. 뱅크에서 서명·등록하기 전까지는 광고가 안 떠 있어요'))return;
-  t.disabled=true;const y=scrollY;KSEL[i]=k;try{await add(i,false,ta,pv0,t.dataset.no)}finally{delete KSEL[i]}draw();scrollTo(0,y)}
+  t.disabled=true;const y=scrollY;KSEL[i]=k;try{await add(i,false,ta,pv0,t.dataset.no,true)}finally{delete KSEL[i]}draw();scrollTo(0,y)}
  else if(t.classList.contains('gg')){GY=scrollY;GFZ=GFZ||GORD;goGoal(t.dataset.gk,t.dataset.deal);toastS(t.dataset.dj+' '+t.dataset.deal+' 후보를 보여 드려요. 타호실로 올릴 호실을 골라 주세요')}
  else if(t.classList.contains('gx')){const k=t.dataset.k;t.disabled=true;GFZ=GFZ||GORD;await load();const c=SLOT.counts||{},gx={...(c.gapx||{})};if(t.dataset.on==='1')gx[k]=1;else delete gx[k];const r=await sb.from('ad_slot').update({counts:{...c,gapx:gx}}).eq('id',1).select('id');if(r.error||!r.data?.length)toastS('저장하지 못했어요');else SLOT.counts={...c,gapx:gx};draw()}
  else if(t.classList.contains('aq-fill')){t.disabled=true;await fillReq(id,t.dataset.kind)}
